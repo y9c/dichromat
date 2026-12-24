@@ -50,32 +50,60 @@ Create a `config.yaml` with your references and samples. If using Method A below
 # Container image path
 container: "./dichromat.sif"
 
-# Reference files
+# One entry for each layer in the default mapping configuration
 reference:
-  contamination:  # E.coli, etc. (optional)
-    - ~/ref/contamination.fa
-  genes:          # rRNA, tRNA, spike-ins for masking (optional)
-    - ~/ref/rRNA_tRNA.fa
-  genome:
-    fa: ~/ref/GRCh38.fa
-    gtf: ~/ref/GRCh38.gtf
-    hisat3n: ~/ref/GRCh38_hisat3n_index
+  - key: contamination
+    fa: ["/data/ref/contamination.fa"]
+    mutation: false
+  - key: genes
+    fa: ["/data/ref/rRNA_tRNA.fa"]
+  - key: transcript
+    gtf: /data/ref/GRCh38.gtf
+    liftover: genome
+  - key: genome
+    fa: /data/ref/GRCh38.fa
+    gtf: /data/ref/GRCh38.gtf
+    hisat3n: /data/ref/index/GRCh38.3n
 
-# Samples: paired-end (R1+R2) or single-end (R1 only)
 samples:
   sample1:
+    adapter: TAKARAV3  # choose the cutseq scheme matching your library
     data:
-      - R1: ~/data/sample1_R1.fq.gz
-        R2: ~/data/sample1_R2.fq.gz
-
-# Options
-is_etam: true              # eTAM analysis mode
-adapter: "AGATCGGA..."     # Custom adapter OR use libtype: "TAKARAV3"
+      - R1: /data/sample1_R1.fq.gz
+        R2: /data/sample1_R2.fq.gz
 ```
 
 </details>
 
-See `default.yaml` for all available options. 
+### Mapping with PrismAlign
+
+Snakemake writes the `mapping` block to `mapping.generated.yaml` and runs
+`prismalign -p mapping.generated.yaml`. Each layer key needs a reference.
+See [default.yaml](default.yaml) for the four-layer cascade and
+[config_ecoli.yaml](config_ecoli.yaml) for a genome-only MK example.
+Replace the example paths before running. A custom `mapping` replaces the
+entire block. Snakemake limits `mapping.threads` to the available cores,
+then passes the allocation to one aligner process.
+
+The workflow sorts each layer BAM downstream and converts the final unmapped
+BAM into separate gzipped FASTQs. To check these steps up to FASTQ extraction
+with synthetic trimmed reads, run `python test_mapping.py` with Snakemake,
+PrismAlign, pysam, PyYAML and samtools installed. The test uses native
+bwamem and skips trimming, downstream sorting and site calling.
+
+The default image installs PrismAlign 0.3.8. To include the local profile
+and routing fixes before publication, run these commands from the Dichromat
+checkout with both repositories side by side.
+
+```sh
+git -C ../prismalign archive --format=tar.gz --prefix=prismalign/ HEAD > local/prismalign.tar.gz
+docker build --build-arg PRISMALIGN_SPEC=/tmp/aligner/prismalign.tar.gz -t dichromat:local .
+```
+
+The companion checkout also supports standalone mapping with
+`prismalign -p MK -r ref.fa -o reads.bam reads.fq`. The workflow retains
+its YAML to preserve layer-specific filters and engine choices.
+
 
 ### 3. Run the Pipeline
 
@@ -108,7 +136,7 @@ In this mode, you run the container directly, which internally executes Snakemak
 
 ## 📁 Output Structure
 *   `report_reads/`: Mapping statistics and read-level QC dashboards.
-*   `report_sites/`: Site-level analysis and motif dashboards. Output is `sites.tsv.gz` (or `filtered.tsv` for eTAM mode).
+*   `report_sites/`: Site-level analysis and motif dashboards. Output is `sites.tsv.gz` (and `filtered.tsv` after filtering).
 *   `internal_files/`: Intermediate alignments and statistical summaries.
 
 ---

@@ -439,13 +439,17 @@ rule prepare_mapping:
     """
     output:
         pipeline=PIPELINE_PATH,
+    params:
+        mapping=yaml.safe_dump(_mapping_cfg, sort_keys=False),
     benchmark:
         BENCHDIR / "prepare_mapping.benchmark.txt"
     run:
         import yaml as _yaml
         import os
-        cfg = dict(_mapping_cfg)
-        cfg.setdefault("threads", 128)
+        cfg = _yaml.safe_load(params.mapping)
+        # Snakemake supplies the actual allocation via -t. Older PrismAlign
+        # releases fall back to the YAML value when explicitly given -t 1.
+        cfg["threads"] = 1
         cfg.setdefault("index_dir", "internal_files/ref/map_index")
         _dir = os.path.dirname(str(output.pipeline))
         if _dir:
@@ -553,12 +557,12 @@ rule prepare_reference:
         os.makedirs(outdir, exist_ok=True)
         if input.gtf:
             shell(
-                "{PATH.coralsnake} prepare -g {input.gtf} -f {input.fa} "
+                "{PATH.coralsnake} prepare -g {input.gtf:q} -f {input.fa:q} "
                 "-o {output.info} -s {output.fa} -c -n -x -t -z"
             )
             shell("{PATH.samtools} faidx {output.fa} --fai-idx {output.fai}")
         else:
-            shell("cat {input.fa} > {output.fa}")
+            shell("cat {input.fa:q} > {output.fa:q}")
             shell("{PATH.samtools} faidx {output.fa} --fai-idx {output.fai}")
             # Non-GTF-derived references have no liftover annotation; write an
             # empty <key>.tsv so downstream consumers can rely on it existing.
@@ -684,7 +688,7 @@ rule report_qc_trimmed:
 # 3a'. Competitive mapping cascade (single prismalign pipeline command)
 #
 # Replaces the old premap_align_* + mainmap_align_* + remap_align_* rules with
-# one ``prismalign -p pipeline_m6A.yaml`` invocation. The pipeline config
+# one ``prismalign -p mapping.generated.yaml`` invocation. The pipeline config
 # describes the layered logic (contamination -> genes -> transcript -> genome);
 # references, reads and outputs are bound here via each layer's ``key``. It
 # emits one BAM per layer (contamination/genes/transcript/genome) plus the
@@ -710,37 +714,35 @@ rule map_cascade:
         genes=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.genes.bam") if has_layer("genes") else [],
         tx=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.transcript.bam") if has_layer("transcript") else [],
         genome=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.genome.bam"),
-        unmap=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.final_unmap.fq"),
+        unmap=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.final_unmap.bam"),
         summary=INTERNALDIR / "stats/map/{libmode}/{sample}_{rn}.summary",
-    threads: 128
+    threads: int(_mapping_cfg.get("threads", 128))
     benchmark:
         BENCHDIR / "map_cascade_{libmode}_{sample}_{rn}.benchmark.txt"
     params:
-        # The prismalign pipeline YAML (declares which layers run).
-        pipeline=PIPELINE_PATH,
         max_mismatches=MAX_MISMATCHES,
+        min_mapping_ratio=MIN_MAPPING_RATIO,
         # Build the -r key=path bindings from the active layers.  The genome
         # hisat-3n index prefix is a directory-style prefix (not a single file)
         # so it is appended after the FASTA; the contamination hisat-3n index
         # is likewise referenced by prefix.
-        ref_bindings=lambda wildcards, input: " ".join(
-            f"-r {k}={_layer_ref_binding(k)}" for k in LAYER_KEYS
-        ),
-        out_bindings=lambda wildcards, output: " ".join(
-            f"-o {k}={getattr(output, _out_attr(k))}" for k in LAYER_KEYS
-        ),
-        r2=lambda wildcards, input: (
-            f"-2 {input.fq2}" if is_pe(wildcards.sample, wildcards.rn) else ""
-        ),
+        ref_bindings=lambda wildcards: [
+            arg for k in LAYER_KEYS for arg in ("-r", f"{k}={_layer_ref_binding(k)}")
+        ],
+        out_bindings=lambda wildcards, output: [
+            arg for k in LAYER_KEYS for arg in ("-o", f"{k}={getattr(output, _out_attr(k))}")
+        ],
+        r2=lambda wildcards, input: ["-2", str(input.fq2)] if input.fq2 else [],
     shell:
         """
         set -eo pipefail
-        {PATH.prismalign} -p {params.pipeline} \
-            {params.ref_bindings} \
-            -1 {input.fq1} {params.r2} \
-            {params.out_bindings} \
-            -u {output.unmap} -R {output.summary} \
-            -t {threads} -m {params.max_mismatches}
+        {PATH.prismalign} -p {input.pipeline:q} \
+            {params.ref_bindings:q} \
+            -1 {input.fq1:q} {params.r2:q} \
+            {params.out_bindings:q} \
+            -u {output.unmap:q} -R {output.summary:q} \
+            -t {threads} --processes 1 -m {params.max_mismatches} \
+            --min-mapping-ratio {params.min_mapping_ratio}
         """
 
 
@@ -768,7 +770,7 @@ rule finalize_unmapped_fq:
     input:
         lambda wildcards: (
             TEMPDIR
-            / f"map/{get_lib_subdir(wildcards.sample, wildcards.rn)}/{wildcards.sample}_{wildcards.rn}.final_unmap.fq"
+            / f"map/{get_lib_subdir(wildcards.sample, wildcards.rn)}/{wildcards.sample}_{wildcards.rn}.final_unmap.bam"
         ),
     output:
         INTERNALDIR / "fastq/unmapped/{sample}_{rn}_{rd}.fq.gz",
@@ -784,7 +786,10 @@ rule finalize_unmapped_fq:
             else ("-1" if wildcards.rd == "R1" else "-2")
         ),
         # PE: the other mate stream is discarded; SE has no other stream.
-        other=lambda wildcards: "-0 /dev/null" if is_pe(wildcards.sample, wildcards.rn) else "",
+        other=lambda wildcards: (
+            ("-2" if wildcards.rd == "R1" else "-1") + " /dev/null -0 /dev/null"
+            if is_pe(wildcards.sample, wildcards.rn) else ""
+        ),
     benchmark:
         BENCHDIR / "finalize_unmapped_fq_{sample}_{rn}_{rd}.benchmark.txt"
     shell:
