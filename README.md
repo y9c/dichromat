@@ -85,13 +85,29 @@ Replace the example paths before running. A custom `mapping` replaces the
 entire block. Snakemake limits `mapping.threads` to the available cores,
 then passes the allocation to one aligner process.
 
+To allow up to 3% unexpected substitutions, set this at the top level
+of your run configuration.
+
+```yaml
+max_mismatch_ratio: 0.03
+```
+
+This replaces the default limit of two substitutions. Set `max_mismatches`
+explicitly alongside the ratio to enforce both limits. A ratio of zero
+allows only expected conversions and matches at substitution sites.
+PrismAlign divides unexpected substitutions by the full length of the
+scored read or the combined lengths of the scored mates. A layer's
+`filter.max_nm_ratio` can tighten this limit. The top-level ratio takes
+precedence over `mapping.max_mismatch_ratio`. The downstream
+`countmut.max_sub` setting is independent.
+
 The workflow sorts each layer BAM downstream and converts the final unmapped
 BAM into separate gzipped FASTQs. To check these steps up to FASTQ extraction
 with synthetic trimmed reads, run `python test_mapping.py` with Snakemake,
 PrismAlign, pysam, PyYAML and samtools installed. The test uses native
 bwamem and skips trimming, downstream sorting and site calling.
 
-The image installs **[PrismAlign 0.4.1](https://pypi.org/project/prismalign/0.4.1/)**
+The image installs **[PrismAlign 0.4.2](https://pypi.org/project/prismalign/0.4.2/)**
 from PyPI. The build checks that the native sequence extension loads and the
 CLI starts. For standalone MK mapping, run
 `prismalign -p MK -r ref.fa -o reads.bam reads.fq`. Dichromat uses the

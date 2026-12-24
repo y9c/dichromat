@@ -250,7 +250,24 @@ else:
 # ``filter:`` in the mapping block overrides these for the layer that declares
 # them.
 MIN_MAPPING_RATIO = config.get("min_mapping_ratio", 0.8)
-MAX_MISMATCHES = config.get("max_mismatches", 2)
+# The container passes default.yaml to Snakemake before the run config.
+# Apply the legacy count only after resolving both optional thresholds.
+MAX_MISMATCHES = config.get("max_mismatches")
+MAX_MISMATCH_RATIO = config.get("max_mismatch_ratio")
+if MAX_MISMATCH_RATIO is None:
+    MAX_MISMATCH_RATIO = _mapping_cfg.get("max_mismatch_ratio")
+if MAX_MISMATCHES is None and MAX_MISMATCH_RATIO is None:
+    MAX_MISMATCHES = 2
+
+MISMATCH_ARGS = []
+if MAX_MISMATCHES is not None:
+    if type(MAX_MISMATCHES) is not int or MAX_MISMATCHES < 0:
+        raise ValueError("max_mismatches must be a nonnegative integer")
+    MISMATCH_ARGS.extend(["-m", str(MAX_MISMATCHES)])
+if MAX_MISMATCH_RATIO is not None:
+    if type(MAX_MISMATCH_RATIO) not in (int, float) or not 0 <= MAX_MISMATCH_RATIO <= 1:
+        raise ValueError("max_mismatch_ratio must be a fraction in [0, 1]")
+    MISMATCH_ARGS.extend(["--max-mismatch-ratio", str(MAX_MISMATCH_RATIO)])
 
 # countmut read-gate parameters (the -e group router).  Consolidated into a
 # single ``countmut:`` block; defaults mirror the legacy 0.0.8 gate.
@@ -720,7 +737,7 @@ rule map_cascade:
     benchmark:
         BENCHDIR / "map_cascade_{libmode}_{sample}_{rn}.benchmark.txt"
     params:
-        max_mismatches=MAX_MISMATCHES,
+        mismatch_args=MISMATCH_ARGS,
         min_mapping_ratio=MIN_MAPPING_RATIO,
         # Build the -r key=path bindings from the active layers.  The genome
         # hisat-3n index prefix is a directory-style prefix (not a single file)
@@ -741,7 +758,7 @@ rule map_cascade:
             -1 {input.fq1:q} {params.r2:q} \
             {params.out_bindings:q} \
             -u {output.unmap:q} -R {output.summary:q} \
-            -t {threads} --processes 1 -m {params.max_mismatches} \
+            -t {threads} --processes 1 {params.mismatch_args:q} \
             --min-mapping-ratio {params.min_mapping_ratio}
         """
 
