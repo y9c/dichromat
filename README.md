@@ -91,19 +91,11 @@ with synthetic trimmed reads, run `python test_mapping.py` with Snakemake,
 PrismAlign, pysam, PyYAML and samtools installed. The test uses native
 bwamem and skips trimming, downstream sorting and site calling.
 
-The default image installs PrismAlign 0.3.8. To include the local profile
-and routing fixes before publication, run these commands from the Dichromat
-checkout with both repositories side by side.
-
-```sh
-git -C ../prismalign archive --format=tar.gz --prefix=prismalign/ HEAD > local/prismalign.tar.gz
-docker build --build-arg PRISMALIGN_SPEC=/tmp/aligner/prismalign.tar.gz -t dichromat:local .
-```
-
-The companion checkout also supports standalone mapping with
-`prismalign -p MK -r ref.fa -o reads.bam reads.fq`. The workflow retains
-its YAML to preserve layer-specific filters and engine choices.
-
+The image installs **[PrismAlign 0.4.1](https://pypi.org/project/prismalign/0.4.1/)**
+from PyPI. The build checks that the native sequence extension loads and the
+CLI starts. For standalone MK mapping, run
+`prismalign -p MK -r ref.fa -o reads.bam reads.fq`. Dichromat uses the
+generated YAML to preserve layer-specific filters and engine choices.
 
 ### 3. Run the Pipeline
 

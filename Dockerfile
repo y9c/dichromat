@@ -86,14 +86,13 @@ ENV VENV_PATH=/opt/venv
 # strand and drops the spurious complement-strand rows (correct '-'-strand
 # m6A A-sites) without --target-base.
 # coralsnake 0.2.1: minus-transcript SEQ/QUAL liftover fix + t2g CIGAR fixes.
-# Optional local source archive for testing a companion PrismAlign checkout.
-ARG PRISMALIGN_SPEC=prismalign==0.3.8
-COPY local/ /tmp/aligner/
 RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache \
         snakemake==9.26.1 cutseq==0.0.71 markdup==0.0.29 \
-        countmut==0.2.5 coralsnake==0.2.1 "${PRISMALIGN_SPEC}" \
+        countmut==0.2.5 coralsnake==0.2.1 prismalign==0.4.1 \
         duckdb==1.5.5 polars==1.33.1 scipy==1.18.1 numpy==2.5.2 pysam==0.24.0 pyyaml==6.0.3 && \
+    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; assert prismalign.__version__ == "0.4.1"' && \
+    ${VENV_PATH}/bin/prismalign --help > /dev/null && \
     for t in snakemake cutseq markdup countmut coralsnake prismalign; do \
         ln -s ${VENV_PATH}/bin/$t /usr/local/bin/$t; \
     done && \
@@ -136,7 +135,7 @@ RUN curl -L --retry 5 --retry-all-errors --retry-delay 5 ${GH_BASEURL}/smithlabc
     chmod +x /usr/local/bin/falco && \
     rm -rf /build/falco
 
-# --- Install bwa-mem2 prebuilt Linux binary (`engine: bwa-mem2` path) ---
+# --- Install bwa-mem2 prebuilt Linux binary (`--adapter bwa-mem2` path) ---
 WORKDIR /build
 RUN curl -L --http1.1 --retry 5 --retry-all-errors --retry-delay 5 ${GH_BASEURL}/bwa-mem2/bwa-mem2/releases/download/v${BWA_MEM2_VERSION}/bwa-mem2-${BWA_MEM2_VERSION}_x64-linux.tar.bz2 -o bwa-mem2.tar.bz2 && \
     tar -xjvf bwa-mem2.tar.bz2 --strip-components 1 -C /usr/local/bin && \
