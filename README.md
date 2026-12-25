@@ -107,7 +107,7 @@ with synthetic trimmed reads, run `python test_mapping.py` with Snakemake,
 PrismAlign, pysam, PyYAML and samtools installed. The test uses native
 bwamem and skips trimming, downstream sorting and site calling.
 
-The image installs **[PrismAlign 0.4.2](https://pypi.org/project/prismalign/0.4.2/)**
+The image installs **[PrismAlign 0.4.3](https://pypi.org/project/prismalign/0.4.3/)**
 from PyPI. The build checks that the native sequence extension loads and the
 CLI starts. For standalone MK mapping, run
 `prismalign -p MK -r ref.fa -o reads.bam reads.fq`. Dichromat uses the
