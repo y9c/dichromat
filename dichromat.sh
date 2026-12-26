@@ -1,17 +1,6 @@
 #!/bin/bash
 
-logo="
-\033[1;31m     ▄████▄   \033[1;37m▄████▄   \033[1;31m▄████▄   \033[1;37m▄████▄   \033[1;31m▄████▄
-\033[1;31m    ██  ▀██▄ \033[1;37m██  ▀██▄ \033[1;31m██  ▀██▄ \033[1;37m██  ▀██▄ \033[1;31m██  ▀██▄  \033[1;37m
-\033[1;31m    ▀██████▀ \033[1;37m ▀██████▀ \033[1;31m ▀██████▀ \033[1;37m ▀██████▀ \033[1;31m ▀██████▀
-
-\033[1;37m    \033[38;2;255;0;0mD \033[38;2;255;32;0mI \033[38;2;255;64;0mC \033[38;2;255;96;0mH \033[38;2;255;128;0mR \033[38;2;255;160;0mO \033[38;2;255;192;0mM \033[38;2;255;224;0mA \033[38;2;255;255;0mT\033[0m
-\033[1;34m  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m
-\033[1;32m   General Pipeline for eTAM-seq, CAM-seq, GLORI, BS-seq, etc. \033[0m
-\033[1;34m  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m
-"
-
-printf "$logo\n"
+printf '%s\n' 'LITMUS | RNA modification analysis from conversion sequencing'
 
 # Get project directory
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -54,13 +43,17 @@ for ((i=1; i<=$#; i++)); do
 done
 
 # Validate batch name
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+    echo "Usage: ./litmus --batch NAME [--config FILE] [Snakemake options]"
+    exit 0
+fi
 if [ -z "$BATCH" ]; then
     echo "Error: --batch is required"
-    echo "Usage: ./dichromat.sh --batch <batch_name> [--config <config_file>] [snakemake_args...]"
+    echo "Usage: ./litmus --batch <batch_name> [--config <config_file>] [snakemake_args...]"
     echo ""
     echo "Examples:"
-    echo "  ./dichromat.sh --batch mytest"
-    echo "  ./dichromat.sh --batch mytest --config myconfig.yaml"
+    echo "  ./litmus --batch mytest"
+    echo "  ./litmus --batch mytest --config myconfig.yaml"
     exit 1
 fi
 

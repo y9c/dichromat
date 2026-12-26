@@ -1,4 +1,4 @@
-# dichromat Pipeline Build and Publish
+# LITMUS build and packaging
 
 # Project Naming
 NAME=dichromat
@@ -8,6 +8,7 @@ DOCKER_IMAGE=ghcr.io/$(DOCKER_ORG)/$(NAME)
 
 # Files
 SIF_FILE=development/$(NAME).sif
+ARCHIVE=litmus-$(VERSION)-$(shell git rev-parse --short HEAD)
 DEF_FILE=$(NAME).def
 DOCKER_FILE=Dockerfile
 
@@ -43,31 +44,25 @@ build: def ## Submit a SLURM job to build the SIF on the cluster
 
 # --- Testing & Cleanup ---
 
-test: $(SIF_FILE) ## Run a Snakemake dry-run inside the container
-	./run_pipeline.sh -n
+test: ## Exercise the mapping workflow and site reports in the active environment
+	python test_mapping.py
+	python test_liftover.py
+	python test_reports.py
+
+.PHONY: package
+package: ## Archive committed sources only, excluding local runs and credentials
+	mkdir -p dist
+	git archive --format=tar.gz --prefix=$(ARCHIVE)/ -o dist/$(ARCHIVE).tar.gz HEAD
+	cd dist && shasum -a 256 $(ARCHIVE).tar.gz > $(ARCHIVE).tar.gz.sha256
 
 clean: ## Remove intermediate build files and temporary data
 	rm -f $(DEF_FILE)
 	rm -rf .tmp/
 
 help: ## Show this help message
-	@echo "$(NAME) Pipeline Build System (v$(VERSION))"
+	@echo "LITMUS build system (v$(VERSION))"
 	@echo ""
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "Targets:"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
-
-# --- Skill-based Build Targets ---
-
-# Build SIF using skill (auto-detects best method: local fakeroot or VM)
-sif-skill: ## Build SIF using skill (auto-detect method)
-	python3 development/skills/dichromat-sif-builder/scripts/build_sif.py --method auto --output $(SIF_FILE)
-
-# Build SIF locally (requires fakeroot permission)
-sif-local: ## Build SIF locally with fakeroot
-	python3 development/skills/dichromat-sif-builder/scripts/build_sif.py --method local --output $(SIF_FILE)
-
-# Build SIF using VM (no root/fakeroot required)
-sif-vm: ## Build SIF using temporary VM
-	python3 development/skills/dichromat-sif-builder/scripts/build_sif.py --method vm --output $(SIF_FILE)

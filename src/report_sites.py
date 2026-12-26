@@ -23,6 +23,10 @@ import argparse
 import os
 import subprocess
 import sys
+import shlex
+import gzip
+from collections import Counter
+from pathlib import Path
 import tempfile
 
 REPORT_HTML = os.environ.get("REPORT_HTML", "report_html")
@@ -30,8 +34,38 @@ CORALSNAKE = os.environ.get("CORALSNAKE", "coralsnake")
 MOTIF_ENRICH = os.environ.get("MOTIF_ENRICH", "motif_enrich")
 
 
-def run(cmd):
-    subprocess.run(cmd, shell=True, check=True)
+def run(tool, *args):
+    subprocess.run([*shlex.split(tool), *args], check=True)
+
+
+def site_context(sites):
+    """Sum depth once per motif before handing weights to CoralSnake."""
+    weights = Counter()
+    present = False
+    with gzip.open(sites, "rt") as fh:
+        header = next(fh, "").rstrip("\r\n").split("\t")
+        depth = [i for i, h in enumerate(header) if h.startswith("Depth_")]
+        motif_col = header.index("Motif") if "Motif" in header else 5
+        for line in fh:
+            if not line.strip():
+                continue
+            present = True
+            row = line.rstrip("\r\n").split("\t")
+            motif = row[motif_col].upper()
+            if not motif or set(motif) - set("ACGTUN"):
+                continue
+            total = sum(
+                float(row[i]) for i in depth if row[i] not in ("", ".", "NA", "null")
+            )
+            if total > 0:
+                weights[motif] += total
+    return present, weights
+
+
+def has_rows(path):
+    with open(path) as fh:
+        next(fh, None)
+        return any(line.strip() for line in fh)
 
 
 def main():
@@ -46,77 +80,87 @@ def main():
     ap.add_argument("--filtered", required=True)
     ap.add_argument("--samples", nargs="+", required=True)
     ap.add_argument("--reftypes", nargs="+", default=[])
+    ap.add_argument("--base", default="A")
     args = ap.parse_args()
+    if args.by_motif_genome and len(args.by_motif_genome) != len(args.samples):
+        ap.error("provide one genome motif file per sample")
 
     tmpdir = tempfile.mkdtemp(prefix="report_sites_")
     try:
         sections = []
 
-        # Detect whether the sites table has any data rows (metagene/logo need
-        # at least one site; coralsnake errors on an empty table).
-        import gzip
-        _has_sites = False
-        with gzip.open(args.sites, "rt") as _fh:
-            next(_fh, None)  # skip header
-            for _line in _fh:
-                if _line.strip():
-                    _has_sites = True
-                    break
+        has_sites, weights = site_context(args.sites)
+        root = Path(tmpdir)
+        table = root / "tables.html"
+        run(REPORT_HTML, "tables", table, *args.mqc, *args.motif_ratio)
+        sections.append(table)
 
-        # 1. site table
-        table_html = os.path.join(tmpdir, "table.html")
-        run(f"{REPORT_HTML} tables {table_html} " + " ".join(args.mqc)
-            + " " + " ".join(args.motif_ratio))
-        sections.append(table_html)
+        if has_sites:
+            profile = root / "profile.tsv"
+            run(
+                CORALSNAKE,
+                "metagene",
+                "-i",
+                args.sites,
+                "-g",
+                args.gtf,
+                "-H",
+                "--meta-columns",
+                "1,2,3",
+                "--bins",
+                "100",
+                "--export-profile",
+                profile,
+            )
+            meta = root / "metagene.html"
+            run(REPORT_HTML, "metagene", meta, profile)
+            sections.append(meta)
 
-        # 2. metagene (skip if no sites; coralsnake errors on an empty table)
-        if _has_sites:
-            prof = os.path.join(tmpdir, "metagene.tsv")
-            run(f"{CORALSNAKE} metagene -i {args.sites} -g {args.gtf} -H "
-                f"--meta-columns 1,2,3 --bins 100 --export-profile {prof}")
-            meta_html = os.path.join(tmpdir, "metagene.html")
-            run(f"{REPORT_HTML} metagene {meta_html} {prof}")
-            sections.append(meta_html)
+        if weights:
+            motifs = root / "weights.tsv"
+            with motifs.open("w") as fh:
+                for motif, weight in weights.items():
+                    print(motif, weight, sep="\t", file=fh)
+            matrix = root / "logo.tsv"
+            run(CORALSNAKE, "logo", "-i", motifs, "--matrix", matrix)
+            logo = root / "logo.html"
+            run(REPORT_HTML, "logo", logo, matrix)
+            sections.append(logo)
 
-        # 3. sequence logo (skip if no sites)
-        if _has_sites:
-            logo_html = os.path.join(tmpdir, "logo.html")
-            run(f"zcat {args.sites} | awk -F '\\t' 'NR==1{{for(i=7;i<=NF;i++) "
-                f"if($i ~ /^Depth_/) d[i]=1; next}} "
-                f"{{s=0; for(i in d) s+=$i; if($6 ~ /^[ACGTUNn]+$/ && s>0) "
-                f"print $6 \"\\t\" s}}' | {CORALSNAKE} logo -i - --matrix {logo_html}")
-            sections.append(logo_html)
+        if any(map(has_rows, args.by_motif)):
+            conversion = root / "conversion.html"
+            run(REPORT_HTML, "motifconv", conversion, *args.by_motif)
+            sections.append(conversion)
 
-        # 4. per-sample motif conversion + enrichment (skip if no motif data)
-        _has_motif = False
-        for _mf in args.by_motif:
-            with open(_mf) as _fh:
-                next(_fh, None)  # skip header
-                for _line in _fh:
-                    if _line.strip():
-                        _has_motif = True
-                        break
-            if _has_motif:
-                break
-        if _has_motif:
-            for si, sample in enumerate(args.samples):
-                for reftype in args.reftypes:
-                    motif_html = os.path.join(tmpdir, f"motif_{sample}_{reftype}.html")
-                    run(f"{REPORT_HTML} motifconv {motif_html} " + " ".join(args.by_motif))
-                    sections.append(motif_html)
-            if si < len(args.by_motif_genome):
-                enrich_tsv = os.path.join(tmpdir, f"enrich_{sample}.tsv")
-                run(f"{MOTIF_ENRICH} -i {args.by_motif_genome[si]} -f {args.filtered} "
-                    f"-s {sample} -o {enrich_tsv}")
-                enrich_html = os.path.join(tmpdir, f"enrich_{sample}.html")
-                run(f"{REPORT_HTML} motiffig {enrich_html} {enrich_tsv} {sample}")
-                sections.append(enrich_html)
+        with open(args.filtered) as fh:
+            columns = next(fh, "").rstrip("\r\n").split("\t")
+        for i, genome in enumerate(args.by_motif_genome):
+            sample = args.samples[i]
+            if f"p_{sample}" not in columns or not has_rows(genome):
+                continue
+            enriched = root / f"enrichment_{i}.tsv"
+            run(
+                MOTIF_ENRICH,
+                "-i",
+                genome,
+                "-f",
+                args.filtered,
+                "-s",
+                sample,
+                "-b",
+                args.base,
+                "-o",
+                enriched,
+            )
+            panel = root / f"enrichment_{i}.html"
+            run(REPORT_HTML, "motiffig", panel, enriched, sample)
+            sections.append(panel)
 
-        # 5. assemble
-        os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
-        run(f"{REPORT_HTML} assemble {args.output} " + " ".join(sections))
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        run(REPORT_HTML, "assemble", args.output, *sections)
     finally:
         import shutil
+
         shutil.rmtree(tmpdir, ignore_errors=True)
     print(f"[report_sites] wrote {args.output}")
 

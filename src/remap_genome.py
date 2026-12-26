@@ -11,7 +11,6 @@ that is cleaner outside SQL), then writes the TSV(.gz) directly.
 
 import argparse
 import csv
-import gzip
 import logging
 import os
 import re
@@ -169,7 +168,6 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
 
     Path0 = os.path.dirname(os.path.abspath(output_file))
     os.makedirs(Path0, exist_ok=True)
-    cnt_keep = ", ".join(f'"{c}"' for c in count_cols)
     cnt_cast = ", ".join(f'CAST("{c}" AS BIGINT) AS "{c}"' for c in count_cols)
     cnt_sum = ", ".join(f'SUM("{c}") AS "{c}"' for c in count_cols)
     dep_sum = " + ".join(f'SUM("{c}")' for c in depth_cols)

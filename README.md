@@ -1,8 +1,45 @@
-# dichromat
+# LITMUS
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18803090.svg)](https://doi.org/10.5281/zenodo.18803090)
 
-`dichromat` is a general, containerized pipeline for conversion sequencing of RNA modifications (e.g., eTAM-seq, CAM-seq, GLORI, BS-seq). It handles everything from competitive mapping to site-calling and aggregated reporting.
+**LITMUS: a unified pipeline for site-specific quantification of RNA modifications from conversion sequencing data**
+
+**L**ibrary-aware **I**ntegrated **T**oolkit for RNA **M**odification quantification **U**sing **S**equencing
+
+Litmus paper reveals a chemical change through a shift in color. In RNA
+conversion sequencing, the readout is a change in the base observed at a
+specific position. LITMUS counts those changes in the context of the
+library design and the chemistry of the assay.
+
+## How it works
+
+1. **Prepare references and reads.** Trim the libraries and check read
+   quality. Supply FASTA files directly or derive transcript sequences and
+   exon coordinates from a genome and GTF with CoralSnake.
+2. **Map in layers.** PrismAlign applies the conversion profile, reference
+   channels and library orientation. The first layer with a passing hit
+   claims each fragment. Only the remaining fragments reach later layers.
+3. **Unify coordinates.** Sort and deduplicate each alignment set. For
+   transcript-based runs, CoralSnake projects the alignments back onto
+   genomic coordinates before the workflow combines them with genome hits.
+4. **Count and report.** Count converted and unconverted bases by strand
+   and site. Apply the configured filters, annotate retained sites and
+   summarize coverage, sequence context and sample quality in HTML.
+
+A site with 20 converted and 80 unchanged informative bases has an observed
+conversion fraction of 20%. Whether that signal indicates a high or low
+modification level depends on the assay. Report the conversion direction
+and control measurements when estimating modification stoichiometry.
+
+The example configurations cover a layered human workflow and a genome-only
+bacterial workflow. Configure the chemistry and filters for each assay,
+including GLORI, eTAM-seq, CAM-seq or RNA bisulfite sequencing.
+
+## Migration from Dichromat
+
+This project was previously called Dichromat. The GitHub address, GHCR image,
+SIF filename and `dichromat.sh` launcher remain available for existing runs.
+New host-side workflows can use `./litmus`.
 
 ## 📋 Requirements
 
@@ -101,17 +138,31 @@ scored read or the combined lengths of the scored mates. A layer's
 precedence over `mapping.max_mismatch_ratio`. The downstream
 `countmut.max_sub` setting is independent.
 
-The workflow sorts each layer BAM downstream and converts the final unmapped
-BAM into separate gzipped FASTQs. To check these steps up to FASTQ extraction
-with synthetic trimmed reads, run `python test_mapping.py` with Snakemake,
-PrismAlign, pysam, PyYAML and samtools installed. The test uses native
-bwamem and skips trimming, downstream sorting and site calling.
+### Mapping and coordinate conversion
 
-The image installs **[PrismAlign 0.4.3](https://pypi.org/project/prismalign/0.4.3/)**
-from PyPI. The build checks that the native sequence extension loads and the
-CLI starts. For standalone MK mapping, run
-`prismalign -p MK -r ref.fa -o reads.bam reads.fq`. Dichromat uses the
-generated YAML to preserve layer-specific filters and engine choices.
+The image pins [PrismAlign 0.5.0](https://pypi.org/project/prismalign/0.5.0/)
+for alignment and [CoralSnake e52be51](https://github.com/y9c/coralsnake/commit/e52be51e7d001a62778fd29d57d548d937ccb383)
+for transcript preparation, coordinate conversion, RNA-seq QC, annotation,
+metagene profiles and sequence logos. The latter includes fixes for unnumbered
+exons, Polars 1.33 and MD reversal on Python 3.12. Installing the unpatched
+CoralSnake 0.3.2 release omits those fixes.
+
+The workflow writes the ordered layers to `mapping.generated.yaml`. Set
+`mapping.library` to `F`, `R` or `U` for sense, antisense or unstranded R1.
+Set `ref_strand` separately on each layer. Use `mapping.max_hits` to limit
+reported alignments. A single reported alignment may still be ambiguous.
+LITMUS sorts each layer BAM downstream and converts the final unmapped
+BAM into separate gzipped FASTQs.
+
+The report shows observed base conversions. Estimating the fraction of
+modified molecules requires the conversion direction, efficiency and
+background specific to the assay. Compare rates only after matching filters
+and denominators.
+
+Run `make test` with the container tools on PATH to check single- and
+paired-end mapping, transcript projection and site reports. Run
+`make package` to create a versioned source archive and SHA-256 checksum
+from the current commit. See [DEVELOP.md](DEVELOP.md) for coverage.
 
 ### 3. Run the Pipeline
 
@@ -123,10 +174,10 @@ In this mode, Snakemake runs on your host and manages the container execution fo
 *   **Command**:
     ```bash
     # Using the default config.yaml in the project directory:
-    ./dichromat.sh --batch your_batch_name
+    ./litmus --batch your_batch_name
 
     # Or with a custom config:
-    ./dichromat.sh --batch your_batch_name --config /path/to/config.yaml
+    ./litmus --batch your_batch_name --config /path/to/config.yaml
     ```
 
 #### Method B: Container-Controlled (Zero Setup)

@@ -1,10 +1,10 @@
-# Developer Guide for dichromat
+# LITMUS developer guide
 
-This document provides instructions for maintaining, building, and publishing the `dichromat` pipeline components.
+This document provides instructions for maintaining, building, and publishing the LITMUS pipeline components.
 
 ## 🛠 Building the Docker Image
 
-The `dichromat` pipeline uses a multi-stage Docker build to package all dependencies (`samtools`, `hisat-3n`, `countmut`, etc.).
+The LITMUS pipeline uses a multi-stage Docker build to package all dependencies (`samtools`, `hisat-3n`, `countmut`, etc.).
 
 ### Build Locally
 ```bash
@@ -44,3 +44,19 @@ Update the `VERSION` file in the root directory before publishing a new release.
 ```bash
 echo "0.1.1" > VERSION
 ```
+
+## Reproducing the integration checks
+
+Run `make test` at the repository root with the tools pinned in Dockerfile
+and samtools on PATH. Each script creates disposable synthetic inputs.
+
+| Script | Checks |
+| --- | --- |
+| test_mapping.py | Native BWA, SE and PE, absolute and fractional mismatch limits, unmapped FASTQ routing |
+| test_liftover.py | Multi-FASTA preparation, unnumbered GTF exons, transcript-to-genome CIGAR, sorted and indexed BAM |
+| test_reports.py | Metagene and sequence logo exports, two independent enrichment panels, header-only input |
+
+These are integration checks. Trimming, full-scale external aligner runs and
+site-level biological accuracy require separate datasets. The image builds
+use Docker BuildKit. The source archive from `make package` contains only
+committed files. The container and SIF include the runtime dependencies.

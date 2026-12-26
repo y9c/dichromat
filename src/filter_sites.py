@@ -175,11 +175,11 @@ def calculate_background_fitting(df_sites, libraries):
                 y_mean = np.mean(y_array)
                 
                 if y_range < 1e-10:
-                    skip_reason = f"no variance in data"
+                    skip_reason = "no variance in data"
                 elif y_mean > 0 and y_range / y_mean < 0.05:
-                    skip_reason = f"insufficient variation"
+                    skip_reason = "insufficient variation"
                 elif len(set(x_list)) < 3:
-                    skip_reason = f"insufficient unique GC values"
+                    skip_reason = "insufficient unique GC values"
             
             if skip_reason:
                 logging.info(f"    Skipping fit for motif {m}: {skip_reason}")

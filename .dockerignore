@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!Snakefile
+!VERSION
+!default.yaml
+!entrypoint
+!src/
+!src/*.py
+!test_mapping.py
+!test_reports.py
+src/__pycache__/
+!test_liftover.py

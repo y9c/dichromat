@@ -85,14 +85,16 @@ ENV VENV_PATH=/opt/venv
 # 0.2.5 evaluates -p PER STRAND, so `base == 'A'` keeps only the A-site
 # strand and drops the spurious complement-strand rows (correct '-'-strand
 # m6A A-sites) without --target-base.
-# coralsnake 0.2.1: minus-transcript SEQ/QUAL liftover fix + t2g CIGAR fixes.
+# CoralSnake 0.3.2 plus Polars compatibility and native MD fixes.
 RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache \
         snakemake==9.26.1 cutseq==0.0.71 markdup==0.0.29 \
-        countmut==0.2.5 coralsnake==0.2.1 prismalign==0.4.3 \
+        countmut==0.2.5 prismalign==0.5.0 \
+        "coralsnake @ git+${GH_BASEURL}/y9c/coralsnake.git@e52be51e7d001a62778fd29d57d548d937ccb383" \
         duckdb==1.5.5 polars==1.33.1 scipy==1.18.1 numpy==2.5.2 pysam==0.24.0 pyyaml==6.0.3 && \
-    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; assert prismalign.__version__ == "0.4.3"' && \
-    ${VENV_PATH}/bin/prismalign --help > /dev/null && \
+    uv pip check --python ${VENV_PATH}/bin/python && \
+    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import reverse_md; assert prismalign.__version__ == "0.5.0" and reverse_md("3A5") == "5T3"' && \
+    ${VENV_PATH}/bin/prismalign map --help > /dev/null && \
     for t in snakemake cutseq markdup countmut coralsnake prismalign; do \
         ln -s ${VENV_PATH}/bin/$t /usr/local/bin/$t; \
     done && \
@@ -150,12 +152,8 @@ RUN curl -L --http1.1 --retry 5 --retry-all-errors --retry-delay 5 ${GH_BASEURL}
 # and `strip` breaks page alignment of scipy's bundled OpenBLAS
 # (libscipy_openblas64_*.so) so `import numpy/scipy` fails at runtime
 # (caught by the SIF smoke-test).
-# pulp is a snakemake transitive dep we don't use (default scheduler); the
-# kaleido/pyarrow entries are now empty since MultiQC was removed - kept as a
-# defensive catch-all.
 RUN find /opt -name "__pycache__" -type d -exec rm -rf {} + && \
     find /opt -name "*.pyc" -delete && \
-    (find ${VENV_PATH}/lib -maxdepth 4 -type d \( -iname 'kaleido*' -o -iname 'pyarrow*' -o -iname 'pulp*' \) -exec rm -rf {} + 2>/dev/null || true) && \
     (find /opt -type d \( -name tests -o -name test -o -name docs -o -name doc -o -name examples \) -prune -exec rm -rf {} + 2>/dev/null || true) && \
     rm -f /usr/local/bin/uv /usr/local/bin/uvx
 
@@ -164,6 +162,8 @@ RUN find /opt -name "__pycache__" -type d -exec rm -rf {} + && \
 FROM python:3.13-slim-bookworm AS final
 
 ENV DEBIAN_FRONTEND=noninteractive
+LABEL org.opencontainers.image.title="LITMUS"
+LABEL org.opencontainers.image.description="Library-aware RNA modification analysis from conversion sequencing"
 ENV PIPELINE_HOME=/pipeline
 ENV APP_VENV_PATH=/opt/app_venv
 ENV PATH="${APP_VENV_PATH}/bin:/usr/local/bin:$PATH"
@@ -186,6 +186,11 @@ COPY ./src/ ${PIPELINE_HOME}/src/
 COPY ./Snakefile ./default.yaml ./entrypoint ./VERSION ${PIPELINE_HOME}/
 
 RUN chmod +x ${PIPELINE_HOME}/entrypoint
+# Exercise installed tools on synthetic data without shipping test files.
+RUN --mount=type=bind,source=test_mapping.py,target=/pipeline/test_mapping.py \
+    --mount=type=bind,source=test_reports.py,target=/pipeline/test_reports.py \
+    --mount=type=bind,source=test_liftover.py,target=/pipeline/test_liftover.py \
+    python test_mapping.py && python test_liftover.py && python test_reports.py
 
 WORKDIR /workspace
 ENTRYPOINT ["/pipeline/entrypoint"]

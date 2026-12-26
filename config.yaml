@@ -1,5 +1,5 @@
 # ============================================================================
-# dichromat pipeline config — Homo sapiens m6A (GLORI), multi-layer
+# LITMUS pipeline config — Homo sapiens m6A (GLORI), multi-layer
 #
 # Mirrors the classic dichromat mapping cascade (see the reference Snakefile):
 #   premap  (contamination, hisat3n) -> mainmap (genes + transcript, bwa-mem2)

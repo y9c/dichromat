@@ -1,20 +1,9 @@
 #!/usr/bin/env bash
 #
-# Entrypoint for dichromat Pipeline
+# Entrypoint for LITMUS
 #
 
-logo="
-\033[1;31m   ▄████▄   \033[1;37m▄████▄   \033[1;31m▄████▄   \033[1;37m▄████▄   \033[1;31m▄████▄
-\033[1;31m  ██  ▀██▄ \033[1;37m██  ▀██▄ \033[1;31m██  ▀██▄ \033[1;37m██  ▀██▄ \033[1;31m██  ▀██▄  \033[1;37m
-\033[1;31m  ▀██████▀ \033[1;37m ▀██████▀ \033[1;31m ▀██████▀ \033[1;37m ▀██████▀ \033[1;31m ▀██████▀
-
-\033[1;37m    \033[38;2;255;0;0mD \033[38;2;255;32;0mI \033[38;2;255;64;0mC \033[38;2;255;96;0mH \033[38;2;255;128;0mR \033[38;2;255;160;0mO \033[38;2;255;192;0mM \033[38;2;255;224;0mA \033[38;2;255;255;0mT\033[0m
-\033[1;34m  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m
-\033[1;32m   General Pipeline for eTAM-seq, CAM-seq, GLORI, BS-seq, etc. \033[0m
-\033[1;34m  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m
-"
-
-printf "$logo\n"
+printf '%s\n' 'LITMUS | RNA modification analysis from conversion sequencing'
 
 # Set default values
 snake="/pipeline/Snakefile"
@@ -54,11 +43,11 @@ fi
 
 # --- Dynamic Path Validation ---
 # Detects if paths specified in the config are accessible within the container.
-missing_paths=$($VENV_PYTHON - <<EOF
-import yaml, os
+missing_paths=$("$VENV_PYTHON" - "$conf" <<'EOF'
+import yaml, os, sys
 try:
     cwd = os.getcwd()
-    with open("${conf}") as f:
+    with open(sys.argv[1]) as f:
         cfg = yaml.safe_load(f)
     
     batch = cfg.get("batch", "dichromat_run")
@@ -125,12 +114,12 @@ LOGFILE="dichromat_LOG_$(date +"%F-%H%M%S").txt"
 echo -e "\033[0;32m📝 LOG FILE:\033[0m ${LOGFILE}"
 printf "\033[0;33m ⚙️  Analyzing DAG and executing jobs...\033[0m"
 
-snakemake --rerun-incomplete --quiet rules --jobs "${cores}" --snakefile "${snake}" --configfiles /pipeline/default.yaml "${conf}" "$@" 1>"${LOGFILE}" 2>"${LOGFILE}"
-
-if [ $? -eq 0 ]; then
+if snakemake --rerun-incomplete --quiet rules --jobs "${cores}" --snakefile "${snake}" --configfiles /pipeline/default.yaml "${conf}" "$@" >"${LOGFILE}" 2>&1; then
   printf "\r\033[K"
   echo -e "\033[0;32m✅ Pipeline finished successfully!\033[0m"
 else
+  rc=$?
   printf "\r\033[K"
   echo -e "\033[0;31m❌ Pipeline failed. Check the log file for details.\033[0m"
+  exit "$rc"
 fi

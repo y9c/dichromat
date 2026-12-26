@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-contained HTML report builder for dichromat (MultiQC replacement).
+"""Self-contained HTML report builder for LITMUS (MultiQC replacement).
 
 Stdlib-only (html.escape + inline SVG). Reads the pipeline's QC products -
 falco fastqc_data.txt / summary.txt, the mqc_* TSV tables and HISAT2-style
@@ -359,7 +359,7 @@ def render_fastqc(dir_or_file, name):
 
     m = mods.get("Overrepresented sequences")
     if m and m["rows"]:
-        parts.append(f"<h3 style='font-size:14px;margin:14px 0 4px'>Overrepresented sequences</h3>"
+        parts.append("<h3 style='font-size:14px;margin:14px 0 4px'>Overrepresented sequences</h3>"
                      + table_html(m["header"] or ["Sequence", "Count", "Percentage", "Possible Source"],
                                   m["rows"], wrap_cols={0}))
 
@@ -395,10 +395,10 @@ def page(title, meta, nav, body_plain):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><style>{CSS}</style></head>
-<body><header><div><h1>{esc(title)}</h1><div class="sub">dichromat self-contained report</div></div>
+<body><header><div><h1>{esc(title)}</h1><div class="sub">LITMUS self-contained report</div></div>
 <div class="meta"><div>generated {stamp}</div>{meta}</div></header>
 <nav>{nav}</nav><main>{body_plain}</main>
-<footer>dichromat report • self-contained • no external assets</footer></body></html>"""
+<footer>LITMUS report • self-contained • no external assets</footer></body></html>"""
 
 
 TINY_JS = """
@@ -460,7 +460,7 @@ def cmd_rnaseq(out, files):
     header = ["Metric"] + sample_names
     rows = [[k] + [v.get(s, "") for s in sample_names] for k, v in metrics.items()]
     body = table_html(header, rows, sortable=False)
-    nav = "".join(f'<a href="#rnaseq">RNA-seq QC</a>')
+    nav = "".join('<a href="#rnaseq">RNA-seq QC</a>')
     Path(out).write_text(page(Path(out).stem, "", nav, body))
     print(f"[report_html] wrote {out} ({len(sample_names)} samples, {len(metrics)} metrics)")
 
@@ -562,11 +562,11 @@ def cmd_metagene(out, files):
         marks += "".join(f'<line x1="{40 + s * 680:.0f}" y1="20" x2="{40 + s * 680:.0f}" y2="190" '
                          f'stroke="#c92a2a" stroke-dasharray="4,3" stroke-width="1.5"/>'
                          for s in splits)
-        body = body.replace("<svg ", f'<svg style="position:relative" ', 1).replace(
+        body = body.replace("<svg ", '<svg style="position:relative" ', 1).replace(
             "</svg>", f"{marks}</svg>", 1)
     if not body:
         body = '<p class="small">No metagene profile points to render.</p>'
-    nav = f'<a href="#metagene">Metagene</a>'
+    nav = '<a href="#metagene">Metagene</a>'
     Path(out).write_text(page("Metagene coverage", "", nav,
                               section("Metagene coverage distribution",
                                       f'<div class="svgwrap">{body}</div>',
@@ -610,7 +610,7 @@ def cmd_logo(out, files):
     if not base_cols or not rows:
         print(f"[report_html] logo: no base columns found in {files[0]}", file=sys.stderr)
         return 1
-    ncols, nrows = len(base_cols), len(rows)
+    nrows = len(rows)
     colw, colh, pad_l, pad_b, pad_t = 34, 160, 22, 26, 12
     # x-axis advances per POSITION (one row of the matrix), not per base column
     width = pad_l + nrows * colw + 14
@@ -705,13 +705,13 @@ def cmd_motifconv(out, files):
         return 1
 
     # bar chart (one row per motif, grouped per source file)
-    bar_w, row_h, pad_l, pad_r, pad_t = 8, 20, 96, 56, 8
+    row_h, pad_l, pad_r, pad_t = 20, 96, 56, 8
     height = pad_t + len(all_rows) * row_h + 8
     width = 720
     svg_parts = [f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}">']
     for i, (tag, m, v, _v2) in enumerate(all_rows):
         y = pad_t + i * row_h
-        c = PALETTE[hash(tag) % len(PALETTE)]
+        c = PALETTE[sum(tag.encode()) % len(PALETTE)]
         bw = max(1.0, min(1.0, v) * (width - pad_l - pad_r))
         svg_parts.append(f'<text x="{pad_l - 6}" y="{y + row_h * 0.68}" text-anchor="end" '
                          f'font-size="9.5" fill="var(--fg)">{esc(m)}</text>')
@@ -770,7 +770,7 @@ def cmd_motiffig(out, files):
                      _num(r[idx["ConvHQ"]]),
                      _num(r[idx["ConvAll"]])))
     sample = files[1] if len(files) > 1 else ""
-    anchor = "motiffig"
+    anchor = "motiffig_" + sample.encode().hex() if sample else "motiffig"
     if not data:
         Path(out).write_text(page("Motif enrichment & conversion", sample,
                                   f'<a href="#{anchor}">Motif enrichment</a>',
@@ -798,7 +798,7 @@ def cmd_motiffig(out, files):
             f'<div style="font-size:11px;color:var(--muted);padding-left:8px">{ev}</div></div>')
     leg_a = ('<div style="display:flex;gap:14px;font-size:10.5px;color:var(--muted);margin:4px 0 5px">'
              '<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;'
-             f'background:var(--accent);margin-right:4px"></i>top 3 enriched</span>'
+             'background:var(--accent);margin-right:4px"></i>top 3 enriched</span>'
              '<span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;'
              'background:#d9480f;margin-right:4px"></i>other</span></div>')
 
@@ -880,7 +880,7 @@ def cmd_motiffig(out, files):
             "high-quality = m1/(u1+m1); all reads = (m1+m0)/(u1+u0+m1+m0).</p>")
     src = (f'<p class="small" style="margin-top:10px;color:var(--muted)">source &middot; '
            f'by_motif {esc(sample)}.genome.tsv + filtered.tsv &middot; 3-mer centered on the '
-           f'target base (T&rarr;U) &middot; dichromat pipeline</p>')
+           f'target base &middot; LITMUS pipeline</p>')
     body = (note + panels
             + '<h3 style="font-size:13.5px;margin:14px 0 4px">C &middot; per-motif summary '
               '<span class="small" style="font-weight:400">enrichment &amp; conversion</span></h3>'
@@ -896,7 +896,7 @@ def cmd_motiffig(out, files):
 
 def _body_ids(bodies):
     """Collect stable element ids from rendered bodies for the TOC."""
-    ids = ["overview"]
+    ids = []
     for m in re.finditer(r'\bid="([A-Za-z0-9_-]+)"', "".join(bodies)):
         if m.group(1) not in ids:
             ids.append(m.group(1))
@@ -904,27 +904,32 @@ def _body_ids(bodies):
 
 
 def cmd_assemble(out, sections):
-    styles = [m.group(1) for m in
-              (re.search(r"<style>(.*?)</style>", Path(s).read_text(errors="replace"), re.S) for s in sections)
-              if m]
+    styles = {}
     bodies = []
-    for s in sections:
-        txt = Path(s).read_text(errors="replace")
-        m = re.search(r"<body>(.*)</body>", txt, re.S)
-        if m:
-            bodies.append(m.group(1))
+    for path in sections:
+        txt = Path(path).read_text()
+        for css in re.findall(r"<style>(.*?)</style>", txt, re.S):
+            extra = css.replace(CSS, "").strip()
+            if extra:
+                styles[extra] = None
+        match = re.search(r"<main>(.*?)</main>", txt, re.S)
+        if match is None:
+            match = re.search(r"<body[^>]*>(.*)</body>", txt, re.S)
+        if not match:
+            raise ValueError(f"Missing HTML content in {path}")
+        bodies.append(match.group(1).replace(TINY_JS, ""))
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     toc = " ".join(f'<a href="#{i}">{esc(i.replace("_", " ").title())}</a>'
                    for i in _body_ids(bodies))
     html_out = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-                f'<title>dichromat final report</title>'
+                f'<title>LITMUS final report</title>'
                 f'<style>{CSS}\n{" ".join(styles)}</style></head>'
-                f'<body><header><div><h1>dichromat final report</h1>'
+                f'<body><header><div><h1>LITMUS final report</h1>'
                 f'<div class="sub">QC • mapping • sites</div></div>'
                 f'<div class="meta"><div>{stamp}</div><div>pipeline-generated</div></div></header>'
                 f'<nav>{toc}</nav>'
                 f'<main>{"".join(bodies)}</main>'
-                f'<footer>dichromat report • self-contained</footer>{TINY_JS}</body></html>')
+                f'<footer>LITMUS report • self-contained</footer>{TINY_JS}</body></html>')
     Path(out).write_text(html_out)
     print(f"[report_html] assembled {out} from {len(sections)} sections")
 
@@ -937,21 +942,21 @@ def main():
     mode, out, rest = args[0], args[1], args[2:]
     try:
         if mode == "qc":
-            cmd_qc(out, rest)
+            return cmd_qc(out, rest)
         elif mode == "tables":
-            cmd_tables(out, rest)
+            return cmd_tables(out, rest)
         elif mode == "rnaseq":
-            cmd_rnaseq(out, rest)
+            return cmd_rnaseq(out, rest)
         elif mode == "assemble":
-            cmd_assemble(out, rest)
+            return cmd_assemble(out, rest)
         elif mode == "metagene":
-            cmd_metagene(out, rest)
+            return cmd_metagene(out, rest)
         elif mode == "logo":
-            cmd_logo(out, rest)
+            return cmd_logo(out, rest)
         elif mode == "motifconv":
-            cmd_motifconv(out, rest)
+            return cmd_motifconv(out, rest)
         elif mode == "motiffig":
-            cmd_motiffig(out, rest)
+            return cmd_motiffig(out, rest)
         else:
             print(f"unknown mode {mode}", file=sys.stderr)
             return 1

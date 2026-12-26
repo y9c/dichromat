@@ -55,7 +55,7 @@ def main():
     args = ap.parse_args()
 
     con = duckdb.connect()
-    pcol = f"p_{args.sample}"
+    pcol = ("p_" + args.sample).replace('"', '""')
     # by_motif 3-mers are DNA; show RNA (T->U) only for A-target runs.
     to_rna = (
         "replace(upper(m), 'T', 'U')" if args.base.upper() == "A" else "upper(m)"
@@ -68,11 +68,11 @@ def main():
                CAST("Unconverted" AS DOUBLE)    AS uncon1,
                CAST("Depth_all" AS DOUBLE)      AS depth_all,
                CAST("Unconverted_all" AS DOUBLE) AS uncon_all
-        FROM read_csv('{args.input}', delim='\\t', header=true)
+        FROM read_csv(?, delim='\\t', header=true)
     ),
     f AS (
         SELECT upper(substr("Motif", 15, 3)) AS m, count(*) AS filtered
-        FROM read_csv('{args.filtered}', delim='\\t', header=true)
+        FROM read_csv(?, delim='\\t', header=true)
         WHERE "{pcol}" < 1
         GROUP BY 1
     )
@@ -92,7 +92,7 @@ def main():
     WHERE bm.candidates > 0
     ORDER BY enrichment DESC, f.filtered DESC, motif
     """
-    rows = con.execute(q).fetchall()
+    rows = con.execute(q, [args.input, args.filtered]).fetchall()
 
     with open(args.output, "w") as fh:
         fh.write("Motif\tCandidates\tFiltered\tEnrichment\tConvHQ\tConvAll\n")

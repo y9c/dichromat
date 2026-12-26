@@ -11,7 +11,6 @@ import csv
 import json
 import os
 import re
-import sys
 
 
 def parse_dedup_log(f):

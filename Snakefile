@@ -1,4 +1,4 @@
-"""dichromat pipeline DAG.
+"""LITMUS pipeline DAG.
 
 General conversion-based RNA-seq pipeline (eTAM-seq / CAM-seq / GLORI /
 BS-seq, etc.).  High-level phases:
@@ -118,6 +118,8 @@ if isinstance(_raw_ref, list):
         if not isinstance(entry, dict) or "key" not in entry:
             raise SystemExit("each 'reference' entry needs a 'key'")
         k = str(entry["key"])
+        if k in REF:
+            raise ValueError(f"Duplicate reference key: {k}")
         REF[k] = {kk: vv for kk, vv in entry.items() if kk != "key"}
 else:
     # Legacy dict form: {genome: {fa: ...}, contamination: [...]}
@@ -303,6 +305,8 @@ _liftover_targets = {
     for r in REF.values()
     if r.get("liftover")
 }
+if len(_liftover_targets) > 1:
+    raise ValueError("All lifted references must share one genome coordinate system")
 SITE_REF_KEY = next(iter(_liftover_targets), "genome")
 HAS_GENOME = SITE_REF_KEY in LAYER_KEYS
 # The site reference layer's engine decides how its reference is bound: a
@@ -485,7 +489,7 @@ rule internal_readme:
         cat <<'EOF' > {output}
 # Internal Pipeline Files
 
-This directory contains intermediate files for the `dichromat` pipeline.
+This directory contains intermediate files for the LITMUS pipeline.
 
 ## Data Flow & Directory Structure
 
@@ -549,7 +553,7 @@ def _prepare_ref_inputs(key):
     if _ref_is_gtf(key):
         # GTF-derived: genome FASTA comes from the liftover target (e.g. genome).
         target = ref.get("liftover")
-        genome_fa = REF[target]["fa"] if target else None
+        genome_fa = str(INTERNALDIR / f"ref/{target}.fa") if target else None
         return {"fa": genome_fa or [], "gtf": ref["gtf"]}
     fa = ref.get("fa")
     return {"fa": fa or [], "gtf": []}
@@ -964,22 +968,17 @@ rule rnaseq_qc:
     benchmark:
         BENCHDIR / "rnaseq_qc_{sample}.benchmark.txt"
     run:
-        # coralsnake qc writes into --outdir; run it there and move outputs.
-        import shutil
+        # coralsnake qc writes into --outdir; the declared paths already match.
         outdir = INTERNALDIR / "qc/rnaseq"
         outdir.mkdir(parents=True, exist_ok=True)
         # PE if any run of the sample is paired-end.
         is_pe_sample = any(is_pe(wildcards.sample, rn) for rn in SAMPLE2DATA[wildcards.sample])
         unpaired = "" if is_pe_sample else "--unpaired"
         shell(
-            "{PATH.coralsnake} qc --bam {input.bam} --gtf {input.gtf} "
-            "--outdir {outdir} --sample {wildcards.sample} {unpaired} "
+            "{PATH.coralsnake} qc --bam {input.bam:q} --gtf {input.gtf:q} "
+            "--outdir {outdir:q} --sample {wildcards.sample:q} {unpaired} "
             "--mapping-quality 20"
         )
-        shutil.move(outdir / f"{wildcards.sample}.metrics.tsv", output.metrics)
-        shutil.move(outdir / f"{wildcards.sample}.gene_reads.tsv", output.genes)
-        shutil.move(outdir / f"{wildcards.sample}.gene_tpm.tsv", output.tpm)
-        shutil.move(outdir / f"{wildcards.sample}.exon_reads.tsv", output.exons)
 
 
 rule liftover_bam:
@@ -1004,48 +1003,28 @@ rule liftover_bam:
             for k, _t in _lifted_refs()
         ],
         target=INTERNALDIR / f"bam/{{sample}}.{SITE_REF_KEY}.bam",
+        fai=INTERNALDIR / f"ref/{SITE_REF_KEY}.fa.fai" if _lifted_refs() else [],
     output:
         bam=INTERNALDIR / "liftover_bam/{sample}.bam",
         bai=INTERNALDIR / "liftover_bam/{sample}.bam.bai",
-    params:
-        fai=REF[SITE_REF_KEY]["fa"] + ".fai",
     threads: 8
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
     run:
-        import subprocess, tempfile, os, glob
-        lifted = list(zip(input.lifted, input.infos))
-        if lifted:
-            tmpdir = tempfile.mkdtemp()
-            try:
-                lifted_bams = []
-                for i, (bam, info) in enumerate(lifted):
-                    out = os.path.join(tmpdir, f"lifted_{i}.bam")
-                    subprocess.run(
-                        f"{PATH.coralsnake} liftover -t {threads} -i {bam} "
-                        f"-o {out} -a {info} -f {params.fai}",
-                        shell=True, check=True,
-                    )
-                    lifted_bams.append(out)
-                cat = " ".join(lifted_bams + [input.target])
-                subprocess.run(
-                    f"{PATH.samtools} cat {cat} | "
-                    f"{PATH.samtools} sort -@ {threads} -m 3G -O BAM -o {output.bam}",
-                    shell=True, check=True,
-                )
-            finally:
-                import shutil
-                shutil.rmtree(tmpdir, ignore_errors=True)
-        else:
-            subprocess.run(
-                f"{PATH.samtools} sort -@ {threads} -m 3G -O BAM "
-                f"-o {output.bam} {input.target}",
-                shell=True, check=True,
-            )
-        subprocess.run(
-            f"{PATH.samtools} index -@ {threads} {output.bam}",
-            shell=True, check=True,
-        )
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lifted_bams = []
+            for i, (bam, info) in enumerate(zip(input.lifted, input.infos, strict=True)):
+                out = str(Path(tmpdir) / f"lifted_{i}.bam")
+                shell("{PATH.coralsnake} liftover -t {threads} -i {bam:q} "
+                      "-o {out:q} -a {info:q} -f {input.fai:q}")
+                lifted_bams.append(out)
+            if lifted_bams:
+                shell("set -o pipefail; {PATH.samtools} cat {lifted_bams:q} {input.target:q} | "
+                      "{PATH.samtools} sort -@ {threads} -m 3G -O BAM -o {output.bam:q} -")
+            else:
+                shell("{PATH.samtools} sort -@ {threads} -m 3G -O BAM -o {output.bam:q} {input.target:q}")
+            shell("{PATH.samtools} index -@ {threads} {output.bam:q}")
 
 
 rule count_reads:
@@ -1101,8 +1080,12 @@ rule count_reads:
         if [ -n '{input.count4}' ] && [ -s '{input.count4}' ]; then
             printf "Masking_Dedup\\t"$(cat {input.count4})"\\n" >> {output}
         fi
-        printf "Transcript_Passed\\t"$(cat {input.count5})"\\n" >> {output}
-        printf "Transcript_Dedup\\t"$(cat {input.count6})"\\n" >> {output}
+        if [ -s '{input.count5}' ]; then
+            printf "Transcript_Passed\\t"$(cat {input.count5})"\\n" >> {output}
+        fi
+        if [ -s '{input.count6}' ]; then
+            printf "Transcript_Dedup\\t"$(cat {input.count6})"\\n" >> {output}
+        fi
         printf "Genome_Passed\\t"$(cat {input.count7})"\\n" >> {output}
         printf "Genome_Dedup\\t"$(cat {input.count8})"\\n" >> {output}
         """
@@ -1481,6 +1464,10 @@ rule report_sites:
             sample=SAMPLE2DATA.keys(),
             reftype=SITE_REFTYPES,
         ),
+        by_genome=expand(
+            INTERNALDIR / f"stats/ratio/by_motif/{{sample}}.{SITE_REF_KEY}.tsv",
+            sample=SAMPLE2DATA.keys(),
+        ) if SITE_REF_KEY in SITE_REFTYPES else [],
         filtered="report_sites/filtered.tsv",
     output:
         "report_sites/sites.html",
@@ -1488,20 +1475,22 @@ rule report_sites:
     benchmark:
         BENCHDIR / "report_sites.benchmark.txt"
     params:
-        samples=" ".join(SAMPLE2DATA.keys()),
-        reftypes=" ".join(SITE_REFTYPES),
+        samples=list(SAMPLE2DATA),
+        genome_args=lambda wildcards, input: ["--by-motif-genome", *input.by_genome] if input.by_genome else [],
+        target_base=BASE_CHANGE.split(",")[0].upper(),
+        reftypes=SITE_REFTYPES,
     shell:
         """
         export REPORT_HTML="{PATH.report_html}"
         export CORALSNAKE="{PATH.coralsnake}"
         export MOTIF_ENRICH="{PATH.motif_enrich}"
-        {PATH.report_sites} {output} \
-            --mqc {input.mqc} \
-            --motif-ratio {input.motif_ratio} \
-            --sites {input.sites} --gtf {input.gtf} \
-            --by-motif {input.by_motif} \
-            --filtered {input.filtered} \
-            --samples {params.samples} --reftypes {params.reftypes}
+        {PATH.report_sites} {output:q} \
+            --mqc {input.mqc:q} \
+            --motif-ratio {input.motif_ratio:q} \
+            --sites {input.sites:q} --gtf {input.gtf:q} \
+            --by-motif {input.by_motif:q} \
+            --filtered {input.filtered:q} {params.genome_args:q} --base {params.target_base:q} \
+            --samples {params.samples:q} --reftypes {params.reftypes:q}
         """
 
 

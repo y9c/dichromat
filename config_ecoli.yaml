@@ -1,5 +1,5 @@
 # ============================================================================
-# dichromat pipeline config — E. coli GLORI m6A, GENOME-ONLY single layer
+# LITMUS pipeline config — E. coli GLORI m6A, GENOME-ONLY single layer
 #
 # Uses the genome-only prismalign pipeline (``pipeline_genome_only.yaml``),
 # MK scheme (A->G + C->T), single bwa-mem2 genome layer.  No contamination /
