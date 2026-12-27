@@ -80,8 +80,9 @@ ENV VENV_PATH=/opt/venv
 RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache \
         snakemake==9.26.1 cutseq==0.0.73 markdup==0.0.29 \
-        countmut==0.3.4 prismalign==0.6.8 bwa3==0.3.2 \
-        coralsnake==0.3.3 \
+        countmut==0.3.4 bwa3==0.3.2 \
+        "prismalign @ git+https://github.com/y9c/prismalign.git@f4f82e96af6d6cef5ebfc1123c797e2acbbe123b" \
+        "coralsnake @ git+https://github.com/y9c/coralsnake.git@ddac3c2167b8bbf438fb1f135f7f1f67327fff8a" \
         duckdb==1.5.5 polars==1.33.1 scipy==1.18.1 numpy==2.5.2 pysam==0.24.0 pyyaml==6.0.3 && \
     uv pip check --python ${VENV_PATH}/bin/python && \
     ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert prismalign.__version__ == "0.6.8" and reverse_md("3A5") == "5T3"' && \
