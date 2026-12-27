@@ -78,23 +78,6 @@ else
     SNAKEMAKE_BIN="snakemake"
 fi
 
-# --- Trap Setup ---
-# This ensures that if the script is interrupted (Ctrl-C),
-# it properly cleans up Snakemake locks.
-cleanup_locks() {
-    echo -e "\n\033[1;33m⚠️  Interrupt received. Cleaning up Snakemake locks...\033[0m"
-    "$SNAKEMAKE_BIN" \
-        --configfile "$CONFIG_FILE" \
-        -s "${PROJECT_DIR}/Snakefile" \
-        --directory "${WORKSPACE_DIR}" \
-        --config batch="$BATCH" project_dir="${PROJECT_DIR}" \
-        --unlock >> "${LOGFILE}" 2>&1
-    echo -e "\033[0;32m✓ Locks cleaned. Exiting.\033[0m"
-    exit 1
-}
-
-trap cleanup_locks SIGINT SIGTERM
-
 echo -e "\033[0;32mLog file:\033[0m ${LOGFILE}"
 echo -e "\033[0;32mConfig file:\033[0m ${CONFIG_FILE}"
 echo "Starting pipeline..."
@@ -110,7 +93,7 @@ echo "Running pipeline... (output logged to: ${LOGFILE})"
     --config batch="$BATCH" project_dir="${PROJECT_DIR}" \
     -j 100 \
     --use-singularity \
-    --singularity-args "-B /data -B ${PROJECT_DIR}/src:/pipeline/src --pwd ${WORKSPACE_DIR}" \
+    --singularity-args "-B /data -B ${PROJECT_DIR} -B ${PROJECT_DIR}/src:/pipeline/src --pwd ${WORKSPACE_DIR}" \
     "${EXTRA_ARGS[@]}" >> "${LOGFILE}" 2>&1
 
 EXIT_CODE=$?
@@ -119,15 +102,6 @@ if [ $EXIT_CODE -eq 0 ]; then
     echo -e "\033[0;32m✓ Pipeline completed successfully\033[0m"
 else
     echo -e "\033[0;31m✗ Pipeline failed with exit code $EXIT_CODE\033[0m"
-    # Auto-unlock on failure to prevent manual intervention
-    echo -e "\033[1;33mAttempting automatic unlock...\033[0m"
-    "$SNAKEMAKE_BIN" \
-        --configfile "$CONFIG_FILE" \
-        -s "${PROJECT_DIR}/Snakefile" \
-        --directory "${WORKSPACE_DIR}" \
-        --config batch="$BATCH" \
-        --unlock >> "${LOGFILE}" 2>&1
-    echo -e "\033[0;32m✓ Unlock command finished.\033[0m"
 fi
 
 exit $EXIT_CODE

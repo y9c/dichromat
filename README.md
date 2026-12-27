@@ -39,7 +39,7 @@ including GLORI, eTAM-seq, CAM-seq or RNA bisulfite sequencing.
 
 The project now lives at [y9c/litmus](https://github.com/y9c/litmus). Use
 `./litmus` or `litmus.sif`. For the native BWA-MEM3 backend, change
-`engine: bwa-mem2` to `engine: bwamem3` and start with a fresh index directory.
+`engine: bwa-mem2` to `engine: bwamem3` with `engine_kind: backend` and start with a fresh index directory.
 The Linux image requires x86-64 with AVX2.
 
 ## 📋 Requirements
@@ -150,7 +150,13 @@ BAM into separate gzipped FASTQs.
 
 The workflow writes `genome/<sample>.bam` and its BAI. To stop after
 alignment and deduplication, request that BAM as the Snakemake target.
-Site calling and RNA-seq QC use this same coordinate-sorted file.
+Genome site calling and RNA-seq QC use this same coordinate-sorted file.
+
+```bash
+apptainer run -B /data litmus.sif -c config.yaml -j 8 genome/sample1.bam
+```
+
+Replace `sample1` with a key from `samples`.
 
 For a layer with `liftover: genome`, CoralSnake projects the alignment through
 the annotated exons. The genome CIGAR includes intronic skips. The original

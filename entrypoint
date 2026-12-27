@@ -13,6 +13,11 @@ VENV_PYTHON="/opt/app_venv/bin/python"
 POSITIONAL_ARGS=()
 while [[ $# -gt 0 ]]; do
   case $1 in
+  -j | --jobs | --cores | -c | --conf | --mysnake)
+    [[ -n "${2:-}" ]] || { echo "Missing value for $1" >&2; exit 2; }
+    ;;
+  esac
+  case $1 in
   -j | --jobs | --cores)
     cores_cmd="$2"
     shift
@@ -114,7 +119,7 @@ LOGFILE="litmus_LOG_$(date +"%F-%H%M%S").txt"
 echo -e "\033[0;32m📝 LOG FILE:\033[0m ${LOGFILE}"
 printf "\033[0;33m ⚙️  Analyzing DAG and executing jobs...\033[0m"
 
-if snakemake --rerun-incomplete --quiet rules --jobs "${cores}" --snakefile "${snake}" --configfiles /pipeline/default.yaml "${conf}" "$@" >"${LOGFILE}" 2>&1; then
+if snakemake --rerun-incomplete --quiet rules --jobs "${cores}" --snakefile "${snake}" "$@" --configfiles /pipeline/default.yaml "${conf}" >"${LOGFILE}" 2>&1; then
   printf "\r\033[K"
   echo -e "\033[0;32m✅ Pipeline finished successfully!\033[0m"
 else

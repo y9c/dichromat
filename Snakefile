@@ -383,18 +383,11 @@ def _lifted_refs() -> list:
         if r.get("liftover") and k in LAYER_KEYS
     ]
 
-# Build the ``-r key=fa[:index_prefix]`` binding for a layer.  A hisat3n layer
-# Build the ``-r key=fa[:index_prefix]`` binding for a layer.  The prebuilt
-# index prefix is looked up in the reference under the layer's ENGINE name
-# (e.g. ``hisat3n`` for a hisat-3n layer, ``bwa_mem2`` for bwa-mem2), so any
-# engine can supply a prebuilt index.  If absent, the FASTA is bound alone and
-# prismalign builds the index lazily.
+# Bind a FASTA and an optional engine-specific index prefix.
 def _layer_ref_binding(key: str) -> str:
     fa = REF_BY_LAYER[key]
     layer = next((l for l in _pipeline_layers if l.get("key") == key), {})
     engine = str(layer.get("engine", ""))
-    # Normalise engine name to the reference field (hisat3n -> hisat3n,
-    # bwa-mem2 -> bwa_mem2, etc.).
     idx_field = engine.replace("-", "_")
     idx = REF.get(key, {}).get(idx_field) or REF.get(key, {}).get("index")
     if idx:

@@ -68,7 +68,7 @@ mapping:
 # References.  Each entry's ``key`` maps to a mapping layer.  A ``liftover``
 # target marks a GTF-derived feature reference (transcript) that is built from
 # the target's genome FASTA + the GTF and lifted to genome coordinates after
-# mapping.  The ``hisat3n``/``bwa_mem2`` fields supply a prebuilt index prefix
+# mapping.  The ``hisat3n``/``bwamem3`` fields supply a prebuilt index prefix
 # (optional; prismalign builds lazily if absent).
 reference:
   - key: contamination

@@ -165,7 +165,7 @@ RUN if [ -n "${APT_MIRROR}" ]; then \
     fi && \
     apt-get update && \
     apt-get -y --no-install-recommends install \
-    ca-certificates zlib1g libbz2-1.0 liblzma5 liblua5.4-0 && \
+    ca-certificates libgomp1 libstdc++6 zlib1g libbz2-1.0 liblzma5 liblua5.4-0 && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Copy only necessary folders/bins from builder to keep size minimal
