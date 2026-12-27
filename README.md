@@ -56,7 +56,17 @@ Set `pileup_ct: true` for Câ†’T site counts and motif reports. The default is Aâ
 Each `mapping.layers` key needs a matching `reference` entry. Set
 `mapping.library` to `F`, `R` or `U` for sense, antisense or unstranded R1.
 For paired-end libraries, include both reads in the same entry. Omit `R2`
-for single-end libraries.
+for single-end libraries. Choose the strand after trimming.
+
+For the 2BRL3 CAM-seq test set, use `mapping.library: R` and this sample setting.
+It keeps the original six-base R2 UMI and masks four adjacent bases, including
+three with excess mismatches. Check the library design before reusing it.
+
+```yaml
+adapter: ACACGACGCTCTTCCGATCTXX-XXXXNNNNNNAGATCGGAAGAGCACACGTC
+```
+
+A separate example for paired TAKARA reads follows.
 
 ```yaml
 samples:
