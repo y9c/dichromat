@@ -16,13 +16,13 @@ junctions and direct genome hits appear in one coordinate-sorted BAM.
 Use Apptainer on x86-64 Linux with AVX2. The image includes Snakemake.
 
 ```bash
-base=https://github.com/y9c/litmus/releases/download/nightly-build
+base=https://github.com/y9c/litmus/releases/download/v0.2.0
 curl -fLO "$base/litmus.sif"
 curl -fLO "$base/litmus.sif.sha256"
 sha256sum -c litmus.sif.sha256
 ```
 
-Alternatively, build from [GHCR](https://github.com/y9c/litmus/pkgs/container/litmus) with `apptainer build litmus.sif docker://ghcr.io/y9c/litmus:latest`.
+Alternatively, build from [GHCR](https://github.com/y9c/litmus/pkgs/container/litmus) with `apptainer build litmus.sif docker://ghcr.io/y9c/litmus:0.2.0`.
 
 Choose a template and save it as `config.yaml`. Replace the reference and
 read paths, then set the adapter and conversion profile for your assay.

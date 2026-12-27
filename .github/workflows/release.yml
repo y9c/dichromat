@@ -103,6 +103,8 @@ jobs:
       # bucket on edits of a published version; a new version's bucket is
       # writable. Each release tag therefore adds one Zenodo version.
       - name: Check Zenodo configuration
+        # This release is distributed through GitHub and GHCR only.
+        if: github.ref_name != 'v0.2.0'
         id: zenodo_guard
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
@@ -116,7 +118,7 @@ jobs:
           fi
 
       - name: Publish SIF to Zenodo
-        if: env.configured == 'true'
+        if: github.ref_name != 'v0.2.0' && env.configured == 'true'
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
           ZENODO_DEPOSITION_ID: ${{ secrets.ZENODO_DEPOSITION_ID }}
