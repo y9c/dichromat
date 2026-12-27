@@ -1,13 +1,9 @@
 """Exercise the documented 2BRL3 trimming scheme with a short read-through pair."""
 from pathlib import Path
 import re
-import shutil
 import subprocess
 
-import pytest
 
-
-@pytest.mark.skipif(not shutil.which("cutseq"), reason="requires cutseq")
 def test_cam_insert(tmp_path):
     readme = (Path(__file__).parents[1] / "README.md").read_text()
     scheme = re.search(r"^adapter: (\S+)$", readme, re.M)[1]

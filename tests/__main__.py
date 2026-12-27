@@ -1,11 +1,19 @@
 """Run the same integration checks locally, in Docker and in the SIF."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from .test_cam_trim import test_cam_insert
+from .test_ends import test_reverse_library_cycles
 from .test_liftover import test_liftover, test_map_to_genome, test_negative_pair
 from .test_merge import test_merge
 from .test_mapping import test_mapping
 from .test_reports import test_assay_target, test_dependencies, test_reports, test_spike_counts
 
 if __name__ == "__main__":
+    with TemporaryDirectory() as tmp:
+        test_cam_insert(Path(tmp))
+        test_reverse_library_cycles(Path(tmp))
     test_mapping()
     test_merge()
     test_liftover()

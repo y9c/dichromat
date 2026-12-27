@@ -9,7 +9,7 @@ counts, annotated sites and sample QC reports.
 ![Human workflow from trimmed FASTQ reads through layered mapping and transcript projection to site counts](docs/figures/litmus-workflow.svg)
 
 [CutSeq](https://github.com/y9c/cutseq) trims adapters.
-[PrismAlign](https://github.com/y9c/prismalign) assigns each fragment to the first
+[PrismAlign](https://pypi.org/project/prismalign/) assigns each fragment to the first
 layer where it passes the filters. By default, [markdup](https://github.com/y9c/markdup)
 deduplicates each layer separately. [CoralSnake](https://github.com/y9c/coralsnake)
 projects transcript hits onto the genome and preserves their transcript coordinates.
@@ -20,13 +20,13 @@ projects transcript hits onto the genome and preserves their transcript coordina
 Use Apptainer on x86-64 Linux with AVX2. The image includes Snakemake.
 
 ```bash
-base=https://github.com/y9c/litmus/releases/download/v0.2.0
+base=https://github.com/y9c/litmus/releases/download/v0.2.1
 curl -fLO "$base/litmus.sif"
 curl -fLO "$base/litmus.sif.sha256"
 sha256sum -c litmus.sif.sha256
 ```
 
-Alternatively, build from [GHCR](https://github.com/y9c/litmus/pkgs/container/litmus) with `apptainer build litmus.sif docker://ghcr.io/y9c/litmus:0.2.0`.
+Alternatively, build from [GHCR](https://github.com/y9c/litmus/pkgs/container/litmus) with `apptainer build litmus.sif docker://ghcr.io/y9c/litmus:0.2.1`.
 
 Choose a template and save it as `config.yaml`. Replace the reference and
 read paths, then set the adapter and conversion profile for your assay.

@@ -48,3 +48,10 @@ SPRING is only needed on the host during restoration. If it is absent on
 Linux x86-64, the runner downloads a checksum-pinned Bioconda package to
 temporary storage. For offline runs set `SPRING_ARCHIVE` to the absolute path
 of `spring-1.1.1-h4ac6f70_3.tar.bz2`. Keep reads and results outside Git.
+
+For paired A-to-G/C-to-T libraries, inspect residual substitutions per aligned
+cycle with `python tests/check_ends.py genome/sample.bam genome.fa R` (use
+`F` for sense R1). Negative indices count from the read end. Compare UMI
+capture separately from insert trimming. ECLIP10 captures ten bases and
+masks one additional base. The README template captures six and masks four.
+Keep the raw input denominator when comparing templates.

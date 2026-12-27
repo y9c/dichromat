@@ -81,11 +81,11 @@ RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache \
         snakemake==9.26.1 cutseq==0.0.73 markdup==0.0.29 \
         countmut==0.3.4 bwa3==0.3.2 \
-        prismalign==0.6.8 \
-        "coralsnake @ git+https://github.com/y9c/coralsnake.git@ddac3c2167b8bbf438fb1f135f7f1f67327fff8a" \
+        prismalign==0.6.9 \
+        coralsnake==0.3.4 \
         duckdb==1.5.5 polars==1.33.1 scipy==1.18.1 numpy==2.5.2 pysam==0.24.0 pyyaml==6.0.3 && \
     uv pip check --python ${VENV_PATH}/bin/python && \
-    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert prismalign.__version__ == "0.6.8" and reverse_md("3A5") == "5T3"' && \
+    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert prismalign.__version__ == "0.6.9" and reverse_md("3A5") == "5T3"' && \
     ${VENV_PATH}/bin/prismalign map --help > /dev/null && \
     for t in snakemake cutseq markdup countmut coralsnake prismalign; do \
         ln -s ${VENV_PATH}/bin/$t /usr/local/bin/$t; \
@@ -176,7 +176,8 @@ RUN chmod +x ${PIPELINE_HOME}/entrypoint && \
     find /usr/local/lib /opt -type d -name __pycache__ -prune -exec rm -rf {} + && \
     python -c 'import pulp; assert pulp.PULP_CBC_CMD(msg=False).available()'
 # Exercise installed tools on synthetic data without shipping test files.
-RUN --mount=type=bind,source=config.yaml,target=/pipeline/config.yaml \
+RUN --mount=type=bind,source=README.md,target=/pipeline/README.md \
+    --mount=type=bind,source=config.yaml,target=/pipeline/config.yaml \
     --mount=type=bind,source=config_ecoli.yaml,target=/pipeline/config_ecoli.yaml \
     --mount=type=bind,source=tests,target=/pipeline/tests \
     python -m tests
