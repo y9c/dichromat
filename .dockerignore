@@ -10,3 +10,5 @@
 !test_reports.py
 src/__pycache__/
 !test_liftover.py
+!config.yaml
+!config_ecoli.yaml

@@ -178,7 +178,9 @@ COPY ./Snakefile ./default.yaml ./entrypoint ./VERSION ${PIPELINE_HOME}/
 
 RUN chmod +x ${PIPELINE_HOME}/entrypoint
 # Exercise installed tools on synthetic data without shipping test files.
-RUN --mount=type=bind,source=test_mapping.py,target=/pipeline/test_mapping.py \
+RUN --mount=type=bind,source=config.yaml,target=/pipeline/config.yaml \
+    --mount=type=bind,source=config_ecoli.yaml,target=/pipeline/config_ecoli.yaml \
+    --mount=type=bind,source=test_mapping.py,target=/pipeline/test_mapping.py \
     --mount=type=bind,source=test_reports.py,target=/pipeline/test_reports.py \
     --mount=type=bind,source=test_liftover.py,target=/pipeline/test_liftover.py \
     python test_mapping.py && python test_liftover.py && python test_reports.py
