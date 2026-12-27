@@ -8,9 +8,12 @@ counts, annotated sites and sample QC reports.
 
 ![Human workflow from trimmed FASTQ reads through layered mapping and transcript projection to site counts](docs/figures/litmus.svg)
 
-[PrismAlign](https://github.com/y9c/prismalign) assigns each fragment to the
-first layer where it passes the filters. [CoralSnake](https://github.com/y9c/coralsnake)
-projects transcript hits into genome coordinates while preserving the original transcript alignment.
+[CutSeq](https://github.com/y9c/cutseq) trims adapters.
+[PrismAlign](https://github.com/y9c/prismalign) assigns each fragment to the first
+layer where it passes the filters. By default, [markdup](https://github.com/y9c/markdup)
+deduplicates each layer separately. [CoralSnake](https://github.com/y9c/coralsnake)
+projects transcript hits onto the genome and preserves their transcript coordinates.
+[countmut](https://github.com/y9c/countmut) counts conversions at each site by strand.
 
 ## Quick start
 
