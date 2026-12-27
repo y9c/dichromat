@@ -6,7 +6,7 @@ LITMUS uses RNA conversion sequencing to quantify m⁶A, m⁵C and other modific
 signals at individual sites. It produces an indexed genome BAM, strand-specific
 counts, annotated sites and sample QC reports.
 
-![Human workflow from trimmed FASTQ reads through layered mapping and transcript projection to site counts](docs/figures/litmus.svg)
+![Human workflow from trimmed FASTQ reads through layered mapping and transcript projection to site counts](docs/figures/litmus-workflow.svg)
 
 [CutSeq](https://github.com/y9c/cutseq) trims adapters.
 [PrismAlign](https://github.com/y9c/prismalign) assigns each fragment to the first
