@@ -169,13 +169,14 @@ rule count_reads:
         count8=INTERNALDIR / "stats/dedup/{sample}.genome.count",
     output:
         INTERNALDIR / "stats/count/{sample}.tsv",
+    params:
+        counter=str(Path(workflow.basedir) / "src/read_counts.py"),
     threads: 2
     benchmark:
         BENCHDIR / "count_reads_{sample}.benchmark.txt"
     shell:
         """
-        printf "Raw\\t"$(grep -h -P 'input": [0-9]+,' -m 1 {input.report} |awk '{{ gsub(",","",$NF);a+=$NF }}END{{ print a }}')"\\n" > {output}
-        printf "Clean\\t"$(grep -h -P 'output": [0-9]+,' -m 1 {input.report} |awk '{{ gsub(",","",$NF);a+=$NF }}END{{ print a }}')"\\n" >> {output}
+        {PATH.python} {params.counter:q} {input.report:q} > {output:q}
         if [ -n '{input.count1}' ] && [ -s '{input.count1}' ]; then
             printf "Contamination_Passed\\t"$(cat {input.count1})"\\n" >> {output}
         fi

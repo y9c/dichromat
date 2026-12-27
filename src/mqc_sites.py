@@ -85,9 +85,8 @@ def main():
                 parts.append(f"(SELECT * FROM read_csv_auto('{f}', delim='\\t', header=true))")
         sites_sql = "\nUNION ALL BY NAME\n".join(parts)
 
-        depth_cols = sorted([c for c in con.sql(f"DESCRIBE SELECT * FROM ({sites_sql})")
-                             .fetchall() if c[0].startswith("Depth_")])
-        depth_cols = [c[0] for c in depth_cols]
+        fields = con.sql(f"SELECT * FROM ({sites_sql}) LIMIT 0").columns
+        depth_cols = sorted(c for c in fields if c.startswith("Depth_"))
         libraries = [c.replace("Depth_", "") for c in depth_cols]
         if not libraries:
             logging.warning("No depth columns found in sites file.")
@@ -106,7 +105,7 @@ def main():
             if motif_parts:
                 agg_sql = (
                     "SELECT Motif, reftype,"
-                    " SUM(CAST(Unconverted AS DOUBLE))/SUM(CAST(Depth AS DOUBLE)) AS Ratio"
+                    " SUM(CAST(Unconverted AS DOUBLE))/NULLIF(SUM(CAST(Depth AS DOUBLE)),0) AS Ratio"
                     f" FROM ({' UNION ALL BY NAME '.join(motif_parts)})"
                     " GROUP BY Motif, reftype")
                 rows = con.sql(agg_sql).fetchall()
@@ -134,6 +133,10 @@ def main():
             aggs.append(f'SUM(CAST("{dcol}" AS DOUBLE)) AS "sumd_{lib}"')
             aggs.append(f'SUM(CAST("{ucol}" AS DOUBLE)/NULLIF(CAST("{dcol}" AS DOUBLE), 0)) AS "sumr_{lib}"')
             aggs.append(f'MAX(CAST("{ucol}" AS DOUBLE)/NULLIF(CAST("{dcol}" AS DOUBLE), 0)) AS "maxr_{lib}"')
+        if "Strand" in fields:
+            for col in depth_cols:
+                aggs.extend(f"""COUNT(*) FILTER (WHERE "{col}" > 0 AND Strand = '{strand}')""" for strand in ("+", "-"))
+                aggs.append(f'COUNT(*) FILTER (WHERE "{col}" >= 10)')
         one = con.sql(f"SELECT {', '.join(aggs)} FROM ({sites_sql})").fetchone()
 
         summary_rows = []
@@ -150,12 +153,17 @@ def main():
             else:
                 summary_rows.append(dict.fromkeys(["Mean Depth","Mean Ratio","Max Ratio"],"NA") | {"Sample":lib,"Total Sites":0})
         cols = ["Sample", "Total Sites", "Mean Depth", "Mean Ratio", "Max Ratio"]
+        if "Strand" in fields:
+            extra = ["Plus sites", "Minus sites", "Sites at least 10x"]
+            cols += extra
+            for i, row in enumerate(summary_rows):
+                offset = len(libraries)*4 + 3*i
+                row.update(zip(extra,one[offset:offset+3]))
         with open(args.summary_output, "w", newline="") as fh:
             fh.write("\t".join(cols) + "\n")
             for r in summary_rows:
                 fh.write("\t".join(_fmt(v) for v in
-                         [r["Sample"], r["Total Sites"], r["Mean Depth"],
-                          r["Mean Ratio"], r["Max Ratio"]]) + "\n")
+                         [r[k] for k in cols]) + "\n")
 
         # 3. Histograms (per library; one column at a time)
         logging.info("Building histograms...")
@@ -164,7 +172,7 @@ def main():
         ratio_keys = ["Ratio"] + libraries
         depth_keys = ["Depth"] + libraries
         ratio_hist = [[f"{(a + b) / 2:.2f}" for a, b in zip(ratio_bins[:-1], ratio_bins[1:])]]
-        depth_hist = [[int((a + b) // 2) for a, b in zip(depth_bins[:-1], depth_bins[1:])]]
+        depth_hist = [[round((a + b) / 2, 4) for a, b in zip(depth_bins[:-1], depth_bins[1:])]]
         for lib in libraries:
             dcol, ucol = f"Depth_{lib}", f"Uncon_{lib}"
             pairs = con.sql(

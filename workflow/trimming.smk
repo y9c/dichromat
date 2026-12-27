@@ -19,6 +19,8 @@ rule trim_reads:
         s2=INTERNALDIR / "fastq/discarded/{libmode}/{sample}_{rn}_R2.fq.gz",
         report=INTERNALDIR / "qc/trimming/{libmode}/{sample}_{rn}_mqc.tsv",
     params:
+        counter=str(Path(workflow.basedir) / "src/read_counts.py"),
+        mate=lambda w, input, output: [input.r2, output.c2] if is_pe(w.sample, w.rn) else [],
         minlen=config.get("min_len", 20),
         trim=str(config.get("trim", True)).lower(),
         cut=lambda wildcards: f"-A {SAMPLE2ADAPTER[wildcards.sample]}",
@@ -41,12 +43,9 @@ rule trim_reads:
         """
         if [ "{params.trim}" = "false" ]; then
             # trim: false -> passthrough (reads already trimmed/UMI-extracted upstream)
-            cp {input.r1} {output.c1} && \
-            {params.pe_cp} cp {input.r2} {output.c2} && \
-            gzip -n -c /dev/null > {output.s1} && \
-            {params.pe_cp} gzip -n -c /dev/null > {output.s2} && \
-            cat > {output.report} <<EOF
-sample\trun\tinput_reads\toutput_reads\tdiscarded_reads\tadapter\n{wildcards.sample}\t{wildcards.rn}\t0\t0\t0\tpassthrough\nEOF
+            {PATH.python} {params.counter:q} copy {output.report:q} {input.r1:q} {output.c1:q} {params.mate:q}
+            gzip -n -c /dev/null > {output.s1:q}
+            {params.pe_cp} gzip -n -c /dev/null > {output.s2:q}
         else
             # cutseq does not create output directories; make them first.
             mkdir -p $(dirname {output.c1}) $(dirname {output.s1}) $(dirname {output.report})

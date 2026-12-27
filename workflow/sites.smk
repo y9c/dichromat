@@ -24,6 +24,12 @@ rule spike_ratio:
         """
 
 
+# countmut assigns strand by R1. Reverse libraries expose the complementary
+# target on that strand. Counts remain reference-oriented in both cases.
+_REVERSE_LIB = str(_mapping_cfg.get("library", "F")).upper() == "R"
+_PLUS = -1 if _REVERSE_LIB else 1
+
+
 rule run_countmut:
     """countmut >= 0.2.2: native per-strand 2-group conversion view
     (chrom pos strand motif u0 u1 m0 m1), written straight by countmut --
@@ -74,16 +80,19 @@ rule run_countmut:
             COUNTMUT_TRIM,
         ),
         # countmut 0.3.4 exposes reference-oriented counts, including on minus rows.
+        target=({"A": "T", "C": "G"}[TARGET_BASE] if _REVERSE_LIB else TARGET_BASE),
+        orient=str(Path(workflow.basedir) / "src/orient_sites.py"),
+        flip_strand=int(_REVERSE_LIB),
         site_filter=(
-            "(strand_code == 1 and c+t > 0) or (strand_code == -1 and g+a > 0)"
+            f"(strand_code == {_PLUS} and c+t > 0) or (strand_code == {-_PLUS} and g+a > 0)"
             if PILEUP_CT else
-            "(strand_code == 1 and a+g > 0) or (strand_code == -1 and t+c > 0)"
+            f"(strand_code == {_PLUS} and a+g > 0) or (strand_code == {-_PLUS} and t+c > 0)"
         ),
         fmt_header="chrom\\tpos\\tstrand\\tmotif\\tu0\\tu1\\tm0\\tm1",
         output_fmt=lambda wildcards: "\\t".join(
             ["{chrom}", "{pos+1}", "{strand}", "{motif}"]
             + [
-                f"{{strand_code == 1 and {plus}{group} or {minus}{group}}}"
+                f"{{strand_code == {_PLUS} and {plus}{group} or {minus}{group}}}"
                 for plus, minus in (("cg", "ta") if PILEUP_CT else ("at", "gc"))
                 for group in (0, 1)
             ]
@@ -96,11 +105,15 @@ rule run_countmut:
         set -euo pipefail
         # countmut writes to a file (not stdout); write to a temp file then bgzip.
         tmp=$(mktemp)
+        trap 'rm -f "$tmp"' EXIT
         {PATH.countmut} -i {input.bam} -r {input.ref} -o $tmp -t {threads} \
-            -e \"{params.router}\" --target-base {TARGET_BASE} -p \"{params.site_filter}\" --motif-pad 15 \
+            -e \"{params.router}\" --target-base {params.target} -p \"{params.site_filter}\" --motif-pad 15 \
             --fmt-header \"{params.fmt_header}\" --output-format \"{params.output_fmt}\"
-        {PATH.bgzip} -@ {threads} -c $tmp > {output}
-        rm -f $tmp
+        if [ {params.flip_strand} = 1 ]; then
+            {PATH.python} {params.orient:q} "$tmp" | {PATH.bgzip} -@ {threads} -c > {output}
+        else
+            {PATH.bgzip} -@ {threads} -c "$tmp" > {output}
+        fi
         """
 
 

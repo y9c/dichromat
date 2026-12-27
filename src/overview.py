@@ -50,6 +50,7 @@ def build(root, base, runs, summary=""):
     stats = internal / "stats"
     clean = mapped = raw = target = retained = 0
     mapping_rows = []
+    checks = []
     layers, modes, captures = Counter(), set(), set()
     assay = {"A": "A → G", "C": "C → T"}.get(base, base)
     for run in runs:
@@ -73,6 +74,13 @@ def build(root, base, runs, summary=""):
         f = internal / "qc/trimming" / (run + "_mqc.tsv")
         data = json.loads(f.read_text())
         raw += data["read_counts"]["input"]
+        if data["read_counts"].get("output", n) != n:
+            checks.append(escape(run) + " · trim output and mapping input differ")
+        if n and int(missed[1]) > n / 2:
+            checks.append(
+                escape(run)
+                + " · more than half of mapping inputs are unmapped. Check library orientation and reference."
+            )
         captures.update(
             str(x["value"])
             for x in (data.get("barcode") or {}).get("parts", [])
@@ -103,13 +111,18 @@ def build(root, base, runs, summary=""):
         data = csv.reader(file, delimiter="\t")
         header = next(data, [])
         if header:
+            site_samples = [
+                k[6:]
+                for k in header
+                if k.startswith("Depth_") and "Uncon_" + k[6:] in header
+            ]
             indices = [
                 (
                     sample,
                     header.index("Depth_" + sample),
                     header.index("Uncon_" + sample),
                 )
-                for sample in samples
+                for sample in site_samples
             ]
             motif_idx = header.index("Motif3") if "Motif3" in header else None
             for row in data:
@@ -130,9 +143,13 @@ def build(root, base, runs, summary=""):
                 motifs[
                     (row[motif_idx] if motif_idx is not None else "") or "Unknown"
                 ] += 1
+    if header and site_samples:
+        result_names = site_samples
+    else:
+        result_names = samples
     results = "".join(
         f"<tr><td>{escape(s)}</td><td>{support[s]:,}</td><td>{coverage[s]:,}</td><td>{evidence[s]:,}</td><td>{percent(evidence[s], coverage[s])}</td></tr>"
-        for s in samples
+        for s in result_names
     )
     qc = []
     bam_plots = []
@@ -277,8 +294,13 @@ def build(root, base, runs, summary=""):
         f'<div class="meter"><span>{escape(job_label(k))}</span><i title="{escape(k)}"><b style="width:{100 * t / (max(stages)[0] or 1)}%"></b></i><small>{t:.1f}s</small></div>'
         for t, k, _ in sorted(stages, reverse=True)[:5]
     )
+    if not calls:
+        checks.append(
+            "No candidates passed. Check covered sites and depth in Sites &amp; motifs."
+        )
+    notices = "".join(f'<p class="note warn">{msg}</p>' for msg in checks)
     return f"""<div class="context">{escape(assay)} &nbsp; / &nbsp; {escape(", ".join(samples))} &nbsp; · &nbsp; {pipeline}</div>
-<div class="stats">{header}</div>{summary}
+<div class="stats">{header}</div>{notices}{summary}
 <div class="plots">{flow}{layer}<article><h2>Longest jobs · seconds</h2>{timing}</article>{dist}{motif}{extra}</div>
 <p class="note">Mapping includes mask layers and uses trimmed input. Target retention uses deduplicated transcript and genome R1 or single reads per raw input. Inserts require both mates in one exon.</p>
 <details><summary>Exact counts, sample QC and job resources</summary>
@@ -378,7 +400,27 @@ def render(root, base, runs, bodies, styles, script, stamp):
                 + panels[i]
                 + "</details>"
             )
-    panels[4] = site_charts(root) + panels[4]
+    diagnostics = []
+    for row in rows(root / "internal_files/stats/mqc/sites/site_summary_mqc.tsv"):
+        if "Plus sites" in row and row["Sample"] in runs.values():
+            diagnostics.append(
+                bars(
+                    escape(row["Sample"]) + " · before filtering",
+                    [
+                        ("Plus strand", int(row["Plus sites"])),
+                        ("Minus strand", int(row["Minus sites"])),
+                        ("Depth ≥10×", int(row["Sites at least 10x"])),
+                    ],
+                    int(row["Total Sites"]),
+                )
+            )
+    panels[4] = (
+        '<div class="plots">'
+        + "".join(diagnostics)
+        + "</div>"
+        + site_charts(root)
+        + panels[4]
+    )
     panels[3] = (
         '<p class="note">Sample counts use one R1 or single read per fragment. Deduplication logs count individual reads. Mapping summaries include pairs with only R2 retained.</p>'
         + panels[3]

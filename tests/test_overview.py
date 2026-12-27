@@ -51,3 +51,12 @@ def test_overview(root):
         "Fragment Size\tCount\n0\t10\n43\t5\n50\t1\n",
     )
     assert "median 43 nt" in figures(root, {"PE/s": "s"})[0]
+
+    from src.read_counts import passthrough, totals
+
+    fq = write("reads.fq", "@r\nACGT\n+\nIIII\n")
+    gz = str(root / "reads.fq.gz")
+    meta = root / "counts.json"
+    passthrough(meta, str(fq), gz)
+    passthrough(root / "paired.json", gz, str(root / "r1.gz"), gz, str(root / "r2.gz"))
+    assert totals([meta, root / "paired.json"]) == (2, 2)

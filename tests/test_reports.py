@@ -130,6 +130,11 @@ def test_assay_target():
 
 
 def test_dependencies():
+    for reverse in (False, True):
+        _check_counts(reverse)
+
+
+def _check_counts(reverse):
     import pysam
     import yaml
 
@@ -151,7 +156,7 @@ def test_dependencies():
                 read = pysam.AlignedSegment(out.header)
                 read.query_name = f"read{i}"
                 read.reference_id, read.reference_start = 0, 40
-                read.mapping_quality, read.flag = 60, flag
+                read.mapping_quality, read.flag = 60, flag ^ (16 if reverse else 0)
                 read.cigarstring = "40M"
                 read.query_sequence = (
                     ("GTGT" if not flag else "ACAC") * 10 if yf else "ACGT" * 10
@@ -162,6 +167,7 @@ def test_dependencies():
         pysam.index(str(bam))
         cfg = yaml.safe_load((repo / "config_ecoli.yaml").read_text())
         cfg.pop("container")
+        cfg["mapping"]["library"] = "R" if reverse else "F"
         for n in (1, 2):
             with gzip.open(root / f"r{n}.fq.gz", "wt") as out:
                 seq = ("ACGTACGT" if n == 1 else "AAGTGCCT") + "ACGT" * 23

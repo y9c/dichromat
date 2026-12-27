@@ -1,9 +1,9 @@
-from .test_overview import test_overview
 """Run the same integration checks locally, in Docker and in the SIF."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .test_overview import test_overview
 from .test_cam_trim import test_cam_insert
 from .test_ends import test_reverse_library_cycles
 from .test_liftover import test_liftover, test_map_to_genome, test_negative_pair
