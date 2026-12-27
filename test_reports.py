@@ -220,7 +220,37 @@ def test_dependencies():
             (root / target).unlink()
 
 
+def test_spike_counts():
+    import pysam
+
+    script = Path(__file__).resolve().parent / "src" / "bam_conv.py"
+    with tempfile.TemporaryDirectory() as folder:
+        bam = str(Path(folder) / "sample.genes.bam")
+        header = {"SQ": [{"SN": f"probe_{n}", "LN": 20} for n in (0, 50, 100)]}
+        with pysam.AlignmentFile(bam, "wb", header=header) as out:
+            for i, base in enumerate("ACT"):
+                for j, tags in enumerate(("Yf", "Zf", "Yf Zf")):
+                    read = pysam.AlignedSegment()
+                    read.query_name = f"r{i}_{j}"
+                    read.reference_id = i
+                    read.reference_start = 0
+                    read.query_sequence = base * 17 + ("A" if j == 2 else "G")
+                    read.cigarstring = "18M"
+                    read.set_tag("MD", "18" if j == 2 else "17A0")
+                    for tag in tags.split():
+                        read.set_tag(tag, 5)
+                    out.write(read)
+        pysam.index(bam)
+        result = subprocess.check_output([sys.executable, str(script), "-t", "1", bam], text=True)
+        assert result.splitlines()[1:] == [
+            "sample\t0\t100.000%\t0.000%\tNA",
+            "sample\t50\t100.000%\tNA\t0.000%",
+            "sample\t100\t100.000%\tNA\tNA",
+        ], result
+
+
 if __name__ == "__main__":
+    test_spike_counts()
     test_reports()
     test_assay_target()
     test_dependencies()
