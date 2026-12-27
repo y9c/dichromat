@@ -2,14 +2,15 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18803090.svg)](https://doi.org/10.5281/zenodo.18803090)
 
-LITMUS quantifies RNA modifications at individual sites from nucleotide
-conversion sequencing data. It reports strand-specific conversion counts,
-annotated sites and sample quality metrics.
+LITMUS uses RNA conversion sequencing to quantify m⁶A, m⁵C and other modification
+signals at individual sites. It produces an indexed genome BAM, strand-specific
+counts, annotated sites and sample QC reports.
 
-[PrismAlign](https://github.com/y9c/prismalign) maps each fragment to the
-first reference layer where it passes the filters. [CoralSnake](https://github.com/y9c/coralsnake)
-projects transcript alignments onto the genome, so reads spanning exon
-junctions and direct genome hits appear in one coordinate-sorted BAM.
+![Human workflow from trimmed FASTQ reads through layered mapping and transcript projection to site counts](docs/figures/litmus.svg)
+
+[PrismAlign](https://github.com/y9c/prismalign) assigns each fragment to the
+first layer where it passes the filters. [CoralSnake](https://github.com/y9c/coralsnake)
+projects transcript hits into genome coordinates while preserving the original transcript alignment.
 
 ## Quick start
 

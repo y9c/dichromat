@@ -70,7 +70,7 @@ jobs:
           DOCKER_IMAGE_URI: docker://ghcr.io/${{ github.repository_owner }}/litmus@${{ steps.build_and_push_docker.outputs.digest }}
         run: |
           echo "Building SIF file: $SIF_FILENAME"
-          apptainer build --mksquashfs-args "-comp xz -b 512K -Xbcj x86" "$SIF_FILENAME" "$DOCKER_IMAGE_URI"
+          apptainer build --mksquashfs-args "-comp zstd -Xcompression-level 19 -b 256K" "$SIF_FILENAME" "$DOCKER_IMAGE_URI"
           stat --format="SIF bytes: %s" "$SIF_FILENAME" >> "$GITHUB_STEP_SUMMARY"
           sha256sum "$SIF_FILENAME" > "$SIF_FILENAME.sha256"
           echo "SIF_FILE_PATH=$SIF_FILENAME" >> $GITHUB_ENV

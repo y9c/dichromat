@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="490" viewBox="0 0 1260 490" role="img" aria-labelledby="title desc">
+<title id="title">LITMUS | From conversion reads to RNA modification sites</title>
+<desc id="desc">LITMUS measures conversion signals for RNA modifications including m6A and m5C. PrismAlign checks references in order. CoralSnake projects transcript hits and combines them with direct genome hits. A junction read spans two exons. In the illustrative pileup, six of eight bases show A to G conversion.</desc>
+<rect width="1260" height="490" rx="14" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<text x="30" y="47" text-anchor="start" font-size="32" font-weight="700" fill="#007f7b">LITMUS</text>
+<text x="193" y="47" text-anchor="start" font-size="27" font-weight="700" fill="#16384b">RNA modification mapping and quantification</text>
+<text x="31" y="81" text-anchor="start" font-size="19" font-weight="400" fill="#506c7d">m⁶A and m⁵C from RNA conversion sequencing   ·   Human workflow</text>
+<path d="M130 246H264C346 246 341 317 425 317H482C567 317 535 246 631 246H970" fill="none" stroke="#e2edf0" stroke-width="18"/>
+<path d="M130 246H264C346 246 341 317 425 317H482C567 317 535 246 631 246H970" fill="none" stroke="#007f7b" stroke-width="2.7"/>
+<path d="M427 317C510 317 486 407 564 407H715C845 407 775 246 886 246" fill="none" stroke="#e2edf0" stroke-width="18"/>
+<path d="M427 317C510 317 486 407 564 407H715C845 407 775 246 886 246" fill="none" stroke="#2877a3" stroke-width="2.7"/>
+<path d="M233 246C283 246 248 130 311 130" fill="none" stroke="#e2edf0" stroke-width="18"/>
+<path d="M233 246C283 246 248 130 311 130" fill="none" stroke="#506c7d" stroke-width="2.7"/>
+<text x="329" y="136" text-anchor="start" font-size="18" font-weight="700" fill="#506c7d">Contaminants</text>
+<path d="M310 258C354 284 338 191 393 191" fill="none" stroke="#e2edf0" stroke-width="18"/>
+<path d="M310 258C354 284 338 191 393 191" fill="none" stroke="#506c7d" stroke-width="2.7"/>
+<text x="411" y="197" text-anchor="start" font-size="18" font-weight="700" fill="#506c7d">rRNA / tRNA</text>
+<rect x="41" y="212" width="99" height="10" rx="3" fill="#87b9c2" stroke="none" stroke-width="1.5"/>
+<rect x="98" y="212" width="9" height="10" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<rect x="32" y="227" width="99" height="10" rx="3" fill="#87b9c2" stroke="none" stroke-width="1.5"/>
+<rect x="98" y="227" width="9" height="10" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<rect x="49" y="242" width="99" height="10" rx="3" fill="#87b9c2" stroke="none" stroke-width="1.5"/>
+<rect x="98" y="242" width="9" height="10" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<rect x="29" y="257" width="99" height="10" rx="3" fill="#87b9c2" stroke="none" stroke-width="1.5"/>
+<rect x="98" y="257" width="9" height="10" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<rect x="46" y="272" width="99" height="10" rx="3" fill="#87b9c2" stroke="none" stroke-width="1.5"/>
+<rect x="98" y="272" width="9" height="10" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<text x="94" y="167" text-anchor="middle" font-size="21" font-weight="700" fill="#16384b">FASTQ</text>
+<text x="94" y="191" text-anchor="middle" font-size="16" font-weight="400" fill="#506c7d">Single or paired</text>
+<text x="193" y="285" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">Trim</text>
+<path d="M163 246 L213 246" fill="none" stroke="#007f7b" stroke-width="2.4"/>
+<path d="M205 241l8 5 -8 5" fill="none" stroke="#007f7b" stroke-width="2.4"/>
+<text x="182" y="364" text-anchor="start" font-size="22" font-weight="700" fill="#007f7b">PrismAlign</text>
+<text x="182" y="391" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">Only unassigned reads</text>
+<text x="182" y="413" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">enter the next layer.</text>
+<text x="447" y="292" text-anchor="middle" font-size="20" font-weight="700" fill="#007f7b">Transcriptome</text>
+<path d="M417 317 L464 317" fill="none" stroke="#007f7b" stroke-width="2.4"/>
+<path d="M456 312l8 5 -8 5" fill="none" stroke="#007f7b" stroke-width="2.4"/>
+<text x="635" y="380" text-anchor="middle" font-size="20" font-weight="700" fill="#2877a3">Genome rescue</text>
+<path d="M595 407 L686 407" fill="none" stroke="#2877a3" stroke-width="2.4"/>
+<path d="M678 402l8 5 -8 5" fill="none" stroke="#2877a3" stroke-width="2.4"/>
+<text x="677" y="125" text-anchor="middle" font-size="21" font-weight="700" fill="#16384b">CoralSnake</text>
+<text x="677" y="150" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Transcript → genome</text>
+<path d="M608 187h68L627 236h-68Z" fill="#ddf2ee" stroke="none" stroke-width="0"/>
+<rect x="608" y="171" width="68" height="16" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
+<rect x="559" y="236" width="68" height="20" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
+<path d="M678 187h68L793 236h-68Z" fill="#e2eff8" stroke="none" stroke-width="0"/>
+<rect x="678" y="171" width="68" height="16" rx="3" fill="#2877a3" stroke="none" stroke-width="1.5"/>
+<rect x="725" y="236" width="68" height="20" rx="3" fill="#2877a3" stroke="none" stroke-width="1.5"/>
+<path d="M627 246H725" fill="none" stroke="white" stroke-width="17"/>
+<path d="M627 246H725" fill="none" stroke="#506c7d" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="676" y="281" text-anchor="middle" font-size="17" font-weight="400" fill="#16384b">Spliced read + TX tag</text>
+<text x="879" y="169" text-anchor="middle" font-size="19" font-weight="700" fill="#16384b">Genome BAM</text>
+<text x="879" y="193" text-anchor="middle" font-size="16" font-weight="400" fill="#506c7d">sorted + indexed</text>
+<rect x="825" y="213" width="86" height="9" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
+<rect x="832" y="225" width="86" height="9" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
+<rect x="839" y="237" width="86" height="9" rx="3" fill="#2877a3" stroke="none" stroke-width="1.5"/>
+<path d="M923 247L1005 171V319Z" fill="#eef4f6" stroke="none" stroke-width="0"/>
+<text x="1100" y="105" text-anchor="middle" font-size="22" font-weight="700" fill="#16384b">Site counts</text>
+<text x="1100" y="132" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">countmut · by strand</text>
+<text x="1032" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">C</text>
+<text x="1066" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">T</text>
+<text x="1100" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">A</text>
+<text x="1134" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">G</text>
+<text x="1168" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">C</text>
+<rect x="1012" y="176" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="176" width="22" height="16" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="189" text-anchor="middle" font-size="14" font-weight="700" fill="white">G</text>
+<rect x="1030" y="195" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="195" width="22" height="16" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="208" text-anchor="middle" font-size="14" font-weight="700" fill="white">G</text>
+<rect x="997" y="214" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="214" width="22" height="16" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="white">A</text>
+<rect x="1022" y="233" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="233" width="22" height="16" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="246" text-anchor="middle" font-size="14" font-weight="700" fill="white">G</text>
+<rect x="1007" y="252" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="252" width="22" height="16" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="265" text-anchor="middle" font-size="14" font-weight="700" fill="white">G</text>
+<rect x="1000" y="271" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="271" width="22" height="16" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="white">G</text>
+<rect x="1036" y="290" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="290" width="22" height="16" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="303" text-anchor="middle" font-size="14" font-weight="700" fill="white">A</text>
+<rect x="1016" y="309" width="163" height="15" rx="3" fill="#dfebef" stroke="none" stroke-width="1.5"/>
+<rect x="1089" y="309" width="22" height="16" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
+<text x="1100" y="322" text-anchor="middle" font-size="14" font-weight="700" fill="white">G</text>
+<text x="1100" y="355" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Example · 6 / 8 converted</text>
+<text x="1030" y="394" text-anchor="middle" font-size="19" font-weight="700" fill="#007f7b">m⁶A (A → G)</text>
+<text x="1173" y="394" text-anchor="middle" font-size="19" font-weight="700" fill="#2877a3">m⁵C (C → T)</text>
+<circle cx="233.0" cy="246.0" r="5" stroke="#506c7d" stroke-width="2" fill="white"/>
+<circle cx="310.0" cy="258.0" r="5" stroke="#506c7d" stroke-width="2" fill="white"/>
+<circle cx="440.0" cy="317.0" r="5" stroke="#506c7d" stroke-width="2" fill="white"/>
+<circle cx="879.0" cy="246.0" r="5" stroke="#506c7d" stroke-width="2" fill="white"/>
+<text x="1100" y="438" text-anchor="middle" font-size="20" font-weight="700" fill="#16384b">Annotated sites · TSV</text>
+</g></svg>

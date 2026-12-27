@@ -7,7 +7,7 @@ DOCKER_ORG=y9c
 DOCKER_IMAGE=ghcr.io/$(DOCKER_ORG)/$(NAME)
 
 # Files
-SIF_COMPRESSION ?= -comp xz -b 512K -Xbcj x86
+SIF_COMPRESSION ?= -comp zstd -Xcompression-level 19 -b 256K
 SIF_FILE=development/$(NAME).sif
 ARCHIVE=litmus-$(VERSION)-$(shell git rev-parse --short HEAD)
 DEF_FILE=$(NAME).def

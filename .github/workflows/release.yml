@@ -78,7 +78,7 @@ jobs:
           APPTAINER_DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
           DOCKER_IMAGE_URI: docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.image.outputs.digest }}
         run: |
-          apptainer build --mksquashfs-args "-comp xz -b 512K -Xbcj x86" litmus.sif "$DOCKER_IMAGE_URI"
+          apptainer build --mksquashfs-args "-comp zstd -Xcompression-level 19 -b 256K" litmus.sif "$DOCKER_IMAGE_URI"
           apptainer exec litmus.sif prismalign --version
           sha256sum litmus.sif > litmus.sif.sha256
           echo "SIF_FILE_PATH=litmus.sif" >> $GITHUB_ENV
