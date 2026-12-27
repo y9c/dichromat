@@ -1,3 +1,5 @@
+import json
+
 rule mqc_mapping:
     input:
         counts=expand(
@@ -8,11 +10,6 @@ rule mqc_mapping:
             sample=SAMPLE2DATA.keys(),
             reftype=REFTYPES,
         ),
-        trim_jsons=[
-            INTERNALDIR / f"qc/trimming/{get_lib_subdir(s, r)}/{s}_{r}_mqc.tsv"
-            for s in SAMPLE2DATA
-            for r in SAMPLE2DATA[s]
-        ],
     output:
         mapping=INTERNALDIR / "stats/mqc/reads/mapping_stats_mqc.tsv",
         dedup=INTERNALDIR / "stats/mqc/reads/dedup_stats_mqc.tsv",
@@ -22,7 +19,7 @@ rule mqc_mapping:
     shell:
         """
         mkdir -p $(dirname {output.mapping})
-        {PATH.mqc_mapping} {output.mapping} {output.dedup} {input.counts} --dedup-logs {input.dedup_logs} --trim-jsons {input.trim_jsons}
+        {PATH.mqc_mapping} {output.mapping} {output.dedup} {input.counts} --dedup-logs {input.dedup_logs}
         """
 
 
@@ -174,10 +171,12 @@ rule final_report:
         rules.report_rnaseq.output,
     output:
         "report.html",
+    params:
+        runs=json.dumps({f"{get_lib_subdir(s,r)}/{s}_{r}": s for s in SAMPLE2DATA for r in SAMPLE2DATA[s]}),
     benchmark:
         BENCHDIR / "final_report.benchmark.txt"
     shell:
         """
         mkdir -p report_reads report_sites
-        {PATH.report_html} assemble {output} {input}
+        {PATH.report_html} final {output:q} {TARGET_BASE:q} {params.runs:q} {input:q}
         """

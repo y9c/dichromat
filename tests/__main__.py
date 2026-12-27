@@ -1,3 +1,4 @@
+from .test_overview import test_overview
 """Run the same integration checks locally, in Docker and in the SIF."""
 
 from pathlib import Path
@@ -13,6 +14,7 @@ from .test_reports import test_assay_target, test_dependencies, test_reports, te
 if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         test_cam_insert(Path(tmp))
+        test_overview(Path(tmp))
         test_reverse_library_cycles(Path(tmp))
     test_mapping()
     test_merge()

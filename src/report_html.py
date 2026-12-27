@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-contained HTML report builder for LITMUS (MultiQC replacement).
 
-Stdlib-only (html.escape + inline SVG). Reads the pipeline's QC products -
+Uses inline SVG and local pipeline metadata. Reads the pipeline's QC products -
 falco fastqc_data.txt / summary.txt, the mqc_* TSV tables and HISAT2-style
 .summary files - and renders one self-contained report.html.
 
@@ -12,6 +12,7 @@ Usage:
   report_html.py logo OUT.html MATRIX.tsv            (coralsnake logo --matrix)
   report_html.py motifconv OUT.html BY_MOTIF.tsv [...]
   report_html.py motiffig OUT.html MOTIF_ENRICH.tsv [SAMPLE]
+  report_html.py final OUT.html TARGET_BASE RUNS_JSON SECTION.html ...
   report_html.py assemble OUT.html SECTION.html [SECTION.html ...]
 """
 
@@ -409,7 +410,7 @@ document.addEventListener('click',function(e){
   var rows=Array.from(tb.rows); var ci=Array.prototype.indexOf.call(th.parentNode.children,th);
   var asc=th.dataset.dir!=='asc';
   rows.sort(function(a,b){var x=a.cells[ci].textContent.trim(),y=b.cells[ci].textContent.trim();
-    var nx=parseFloat(x),ny=parseFloat(y);var vx=isNaN(nx)?x:nx,vy=isNaN(ny)?y:ny;
+    var nx=parseFloat(x.replaceAll(',','')),ny=parseFloat(y.replaceAll(',',''));var vx=isNaN(nx)?x:nx,vy=isNaN(ny)?y:ny;
     return (vx>vy?1:vx<vy?-1:0)*(asc?1:-1);});
   rows.forEach(function(r){tb.appendChild(r);}); th.dataset.dir=asc?'asc':'desc';
 });
@@ -445,7 +446,7 @@ def cmd_rnaseq(out, files):
     sample_names = []
     for f in files:
         p = Path(f)
-        sample = p.stem  # e.g. Rep1.metrics -> Rep1
+        sample = p.stem.removesuffix(".metrics")
         sample_names.append(sample)
         with open(p, newline="", errors="replace") as fh:
             for row in csv.reader(fh, delimiter="\t"):
@@ -472,19 +473,14 @@ def cmd_tables(out, files):
         if p.suffix == ".summary":
             parts.append(section(p.name, f'<div class="pre">{esc(p.read_text(errors="replace"))}</div>'))
             continue
-        try:
-            with open(p, newline="", errors="replace") as fh:
-                sample = fh.read(4096)
-                dialect = csv.Sniffer().sniff(sample, delimiters="\t,")
-                fh.seek(0)
-                rows = list(csv.reader(fh, dialect))
-        except Exception:
-            rows = [ln.rstrip("\n").split("\t") for ln in open(p, errors="replace")]
+        with p.open(newline="", errors="replace") as fh:
+            rows = list(csv.reader((line for line in fh if line.strip() and not line.startswith("#")),
+                                  delimiter="," if p.suffix == ".csv" else "\t"))
         if not rows:
             continue
         header = rows[0]
         sid = re.sub(r"[^A-Za-z0-9_-]", "_", p.stem)
-        parts.append(section(p.stem, table_html(header, rows[1:]), anchor=sid))
+        parts.append(section(p.stem.removesuffix("_mqc").replace("_", " ").title(), table_html(header, rows[1:]), anchor=sid))
     nav = "".join(f'<a href="#{re.sub(chr(92) + "W+", "_", e)}">{esc(e)}</a>'
                   for e in [Path(f).stem for f in files])
     Path(out).write_text(page(Path(out).stem, "", nav, "".join(parts) + "\n" + TINY_JS))
@@ -903,7 +899,7 @@ def _body_ids(bodies):
     return ids
 
 
-def cmd_assemble(out, sections):
+def cmd_assemble(out, sections, context=None):
     styles = {}
     bodies = []
     for path in sections:
@@ -930,6 +926,11 @@ def cmd_assemble(out, sections):
                 f'<nav>{toc}</nav>'
                 f'<main>{"".join(bodies)}</main>'
                 f'<footer>LITMUS report • self-contained</footer>{TINY_JS}</body></html>')
+    if context:
+        from overview import render
+        import json
+        html_out = render(Path(out).parent, context[0], json.loads(context[1]), bodies,
+                          CSS + " ".join(styles), TINY_JS, stamp)
     Path(out).write_text(html_out)
     print(f"[report_html] assembled {out} from {len(sections)} sections")
 
@@ -947,6 +948,8 @@ def main():
             return cmd_tables(out, rest)
         elif mode == "rnaseq":
             return cmd_rnaseq(out, rest)
+        elif mode == "final":
+            return cmd_assemble(out, rest[2:], rest[:2])
         elif mode == "assemble":
             return cmd_assemble(out, rest)
         elif mode == "metagene":

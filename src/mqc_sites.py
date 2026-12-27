@@ -130,10 +130,10 @@ def main():
         for lib in libraries:
             dcol = f"Depth_{lib}"
             ucol = f"Uncon_{lib}"
-            aggs.append(f'COUNT("{dcol}") AS "cnt_{lib}"')
+            aggs.append(f'COUNT(*) FILTER (WHERE "{dcol}" > 0) AS "cnt_{lib}"')
             aggs.append(f'SUM(CAST("{dcol}" AS DOUBLE)) AS "sumd_{lib}"')
-            aggs.append(f'SUM(CAST("{ucol}" AS DOUBLE)/CAST("{dcol}" AS DOUBLE)) AS "sumr_{lib}"')
-            aggs.append(f'MAX(CAST("{ucol}" AS DOUBLE)/CAST("{dcol}" AS DOUBLE)) AS "maxr_{lib}"')
+            aggs.append(f'SUM(CAST("{ucol}" AS DOUBLE)/NULLIF(CAST("{dcol}" AS DOUBLE), 0)) AS "sumr_{lib}"')
+            aggs.append(f'MAX(CAST("{ucol}" AS DOUBLE)/NULLIF(CAST("{dcol}" AS DOUBLE), 0)) AS "maxr_{lib}"')
         one = con.sql(f"SELECT {', '.join(aggs)} FROM ({sites_sql})").fetchone()
 
         summary_rows = []
@@ -147,6 +147,8 @@ def main():
                     "Mean Ratio": one[4 * i + 2] / cnt,
                     "Max Ratio": one[4 * i + 3],
                 })
+            else:
+                summary_rows.append(dict.fromkeys(["Mean Depth","Mean Ratio","Max Ratio"],"NA") | {"Sample":lib,"Total Sites":0})
         cols = ["Sample", "Total Sites", "Mean Depth", "Mean Ratio", "Max Ratio"]
         with open(args.summary_output, "w", newline="") as fh:
             fh.write("\t".join(cols) + "\n")
@@ -165,17 +167,14 @@ def main():
         depth_hist = [[int((a + b) // 2) for a, b in zip(depth_bins[:-1], depth_bins[1:])]]
         for lib in libraries:
             dcol, ucol = f"Depth_{lib}", f"Uncon_{lib}"
-            d_vals = np.asarray(
-                con.sql(f'SELECT "{dcol}" FROM ({sites_sql}) WHERE "{dcol}" > 0')
-                .fetchall(), dtype=np.float64).ravel()
-            u_vals = np.asarray(
-                con.sql(f'SELECT "{ucol}" FROM ({sites_sql}) WHERE "{dcol}" > 0')
-                .fetchall(), dtype=np.float64).ravel()
-            if len(d_vals):
-                r_c, _ = np.histogram(u_vals / d_vals, bins=ratio_bins)
-                d_c, _ = np.histogram(d_vals, bins=depth_bins)
-                ratio_hist.append([int(x) for x in r_c])
-                depth_hist.append([int(x) for x in d_c])
+            pairs = con.sql(
+                f'SELECT "{dcol}", "{ucol}" FROM ({sites_sql}) WHERE "{dcol}" > 0'
+            ).fetchnumpy()
+            d_vals, u_vals = pairs[dcol], pairs[ucol]
+            r_c, _ = np.histogram(u_vals / d_vals, bins=ratio_bins)
+            d_c, _ = np.histogram(np.minimum(d_vals, depth_bins[-1]), bins=depth_bins)
+            ratio_hist.append(r_c.tolist())
+            depth_hist.append(d_c.tolist())
 
         def _write_hist(path, keys, hist):
             with open(path, "w", newline="") as fh:
