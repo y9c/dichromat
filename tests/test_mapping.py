@@ -1,4 +1,4 @@
-"""Run with python test_mapping.py after installing Snakemake, samtools and PrismAlign."""
+"""Run with python -m tests.test_mapping after installing Snakemake, samtools and PrismAlign."""
 
 import gzip
 import random
@@ -9,10 +9,12 @@ from pathlib import Path
 import pysam
 import yaml
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def _run_mapping(limits, accepted, *, container_defaults=False):
     """The first mate carries substitutions. R2 doubles the scored length."""
-    snakefile = Path(__file__).resolve().with_name("Snakefile")
+    snakefile = ROOT / "Snakefile"
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         ref = "".join(random.Random(8).choices("ATGC", k=1000))

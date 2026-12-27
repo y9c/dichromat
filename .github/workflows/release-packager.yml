@@ -113,9 +113,7 @@ jobs:
       - name: Verify mapping and counts inside the compressed image
         run: |
           apptainer exec -B "$PWD":/workspace --pwd /workspace litmus.sif bash -ec '
-            python test_mapping.py
-            python test_liftover.py
-            python test_reports.py
+            python -m tests
           '
 
       # 8. Create or update a "Nightly Build" pre-release and upload the new SIF file

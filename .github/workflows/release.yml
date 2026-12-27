@@ -83,6 +83,9 @@ jobs:
           sha256sum litmus.sif > litmus.sif.sha256
           echo "SIF_FILE_PATH=litmus.sif" >> $GITHUB_ENV
 
+      - name: Bundle workflow and scripts
+        run: tar -czf litmus-workflow.tar.gz Snakefile workflow src default.yaml config.yaml config_ecoli.yaml litmus VERSION
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
@@ -91,7 +94,7 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             VERSION
-            Snakefile
+            litmus-workflow.tar.gz
             default.yaml
             config.yaml
             config_ecoli.yaml

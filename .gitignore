@@ -6,19 +6,14 @@ litmus_LOG_*.txt
 eTAM_LOG_FINAL.txt
 
 # Build artifacts
-litmus.sif
 *.def
 .apptainer_cache/
 
-# Development and Local tools
+# Local builds and credentials
+development/
 litmus-vm-builder.skill
-development/scripts/update_zenodo*.py
-
-# Development folder - specific ignores only
-# (skills/ is tracked, but other dev artifacts are ignored)
-development/build_sources/
-development/*-extracted/
-development/*.tmp
+.sif-vm-build-env
+*.sif
 
 # Snakemake work directories
 .snakemake/
@@ -68,19 +63,9 @@ src/analyze_runtime.py
 src/analyze_benchmarks.py
 src/log_handler.py
 
-# Specific development tools (previously covered by development/ wildcard)
-# Development build artifacts
-development/
+# Pipeline outputs
 *.txt.resources
-development/skills/
 internal_files/
-.snakemake/
-*.sif
-
 plots/
 .ipynb_checkpoints/
-
-# Local VM build config (contains private SSH key paths / node names)
-.sif-vm-build-env
-# Generated prismalign mapping YAML (from config 'mapping:' block)
 mapping.generated.yaml

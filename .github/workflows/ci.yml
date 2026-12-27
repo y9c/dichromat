@@ -16,8 +16,8 @@ jobs:
           python-version: "3.13"
       - run: |
           python -m pip install ruff
-          ruff check --select E9,F src test_*.py
-          bash -n entrypoint
+          ruff check --select E9,F src tests
+          bash -n docker/entrypoint
           bash -n litmus
           ./litmus --help
           make package

@@ -85,4 +85,4 @@ transcript assignment.
 Interpret conversion fractions using the assay’s conversion direction,
 efficiency and background controls.
 
-[Default settings](default.yaml) · [Development](DEVELOP.md)
+[Default settings](default.yaml) · [Development](docs/development.md)

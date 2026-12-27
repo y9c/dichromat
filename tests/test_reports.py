@@ -10,9 +10,11 @@ import tempfile
 
 from src.report_sites import site_context
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def test_reports():
-    src = Path(__file__).resolve().parent / "src"
+    src = ROOT / "src"
     env = dict(os.environ)
     for script in ("report_html", "motif_enrich"):
         env[script.upper()] = shlex.join([sys.executable, str(src / (script + ".py"))])
@@ -81,7 +83,7 @@ def test_reports():
 def test_assay_target():
     import yaml
 
-    repo = Path(__file__).resolve().parent
+    repo = ROOT
     for template, ct, scheme in [
         ("config.yaml", True, "CAM"),
         ("config_ecoli.yaml", False, "MK"),
@@ -126,7 +128,7 @@ def test_dependencies():
     import pysam
     import yaml
 
-    repo = Path(__file__).resolve().parent
+    repo = ROOT
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         ref = root / "internal_files/ref/genome.fa"
@@ -223,7 +225,7 @@ def test_dependencies():
 def test_spike_counts():
     import pysam
 
-    script = Path(__file__).resolve().parent / "src" / "bam_conv.py"
+    script = ROOT / "src" / "bam_conv.py"
     with tempfile.TemporaryDirectory() as folder:
         bam = str(Path(folder) / "sample.genes.bam")
         header = {"SQ": [{"SN": f"probe_{n}", "LN": 20} for n in (0, 50, 100)]}

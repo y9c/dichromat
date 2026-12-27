@@ -8,9 +8,11 @@ import sys
 import pysam
 import yaml
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 def test_liftover():
-    snakefile = Path(__file__).resolve().with_name("Snakefile")
+    snakefile = ROOT / "Snakefile"
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "ref 1.fa").write_text(">chr1\n" + "A" * 500 + "\n")
@@ -92,7 +94,7 @@ def test_liftover():
 
 
 def test_negative_pair():
-    script = Path(__file__).resolve().parent / "src/project_bam.py"
+    script = ROOT / "src/project_bam.py"
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "tx.tsv").write_text(
@@ -206,7 +208,7 @@ def test_map_to_genome():
                 "snakemake",
                 "genome/s.bam",
                 "-s",
-                Path(__file__).resolve().with_name("Snakefile"),
+                ROOT / "Snakefile",
                 "--cores",
                 "2",
                 "--configfiles",
