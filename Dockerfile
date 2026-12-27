@@ -118,6 +118,8 @@ RUN curl -L --retry 5 --retry-all-errors --retry-delay 5 ${GH_BASEURL}/y9c/hisat
     strip hisat2-align-s hisat2-build-s hisat2-inspect-s hisat3n && \
     mv hisat2-align-s hisat2-build-s hisat2-inspect-s hisat3n /usr/local/bin/ && \
     ln -s /usr/local/bin/hisat3n /usr/local/bin/hisat-3n && \
+    printf '%s\n' '#!/bin/sh' 'exec hisat3n build --3N "$@"' > /usr/local/bin/hisat-3n-build && \
+    chmod 755 /usr/local/bin/hisat-3n-build && \
     rm -rf /build/hisat2
 
 # --- Install falco (FastQC-style QC; v2+ ships as a prebuilt linux binary -

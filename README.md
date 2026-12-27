@@ -93,6 +93,7 @@ forward strand, zero-based start 80 and original CIGAR `40M`. When available,
 transcript assignment.
 
 Interpret conversion fractions using the assay’s conversion direction,
-efficiency and background controls.
+efficiency and background controls. The RNA background filter has not been
+validated for DNA 4mC. Treat those results as workflow checks only.
 
 [Default settings](default.yaml) · [Development](docs/development.md)

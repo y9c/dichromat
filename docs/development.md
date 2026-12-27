@@ -36,3 +36,15 @@ The nightly build repeats the suite inside the compressed SIF.
 `make package` archives committed files and writes a SHA-256 checksum in
 `dist/`. Keep the Snakefile and its workflow directory together.
 See [build and publication](../.github/workflows/README.md) for release triggers.
+
+## Private regression data
+
+Extract the verified fixture archive into a fresh directory. On an allocated
+Linux node run `bash tests/real.sh /path/to/litmus.sif /path/to/fixtures`.
+The runner verifies the manifest and restored FASTQs, then checks BAM integrity,
+site tables and reports. These are smoke tests, not estimates of accuracy.
+
+SPRING is only needed on the host during restoration. If it is absent on
+Linux x86-64, the runner downloads a checksum-pinned Bioconda package to
+temporary storage. For offline runs set `SPRING_ARCHIVE` to the absolute path
+of `spring-1.1.1-h4ac6f70_3.tar.bz2`. Keep reads and results outside Git.

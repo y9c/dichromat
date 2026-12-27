@@ -119,13 +119,15 @@ rule qc_unmapped:
         BENCHDIR / "qc_unmapped_{sample}_{rn}_{rd}.benchmark.txt"
     shell:
         """
-        # falco cannot process an empty FASTQ (errors with \"invalid reads file
-        # format\"); if there are no unmapped reads, emit empty outputs instead.
-        if [ $(zcat {input} 2>/dev/null | wc -l) -eq 0 ]; then
-            mkdir -p $(dirname {output.html})
-            touch {output.html} {output.text} {output.summary}
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        fq="$tmp/$(basename {input:q} .gz)"
+        gzip -dc {input:q} > "$fq"
+        if [ -s "$fq" ]; then
+            {PATH.falco} -o {params:q} "$fq"
         else
-            {PATH.falco} -o {params} {input}
+            mkdir -p "$(dirname {output.html:q})"
+            touch {output:q}
         fi
         """
 

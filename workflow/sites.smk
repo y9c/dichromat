@@ -177,7 +177,7 @@ rule merge_sites:
         runtime=720
     shell:
         """
-        {PATH.remap_genome} -b {input.pileups} -o {output} --min-depth {config[min_merged_depth]}
+        {PATH.remap_genome} -b {input.pileups:q} -o {output} --min-depth {config[min_merged_depth]}
         """
 
 

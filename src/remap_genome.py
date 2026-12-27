@@ -124,6 +124,7 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
     gene_order, exons, gidx = parse_transcript(transcript_file) if has_transcript \
         else ([], [], {})
     con = duckdb.connect()
+    con.read_parquet(genome_df_file).create_view("pileups")
     if has_transcript:
         # Bulk-load the exon map. con.executemany("INSERT ...", rows) is ~1 ms
         # per row in duckdb (~140 s for 150k exons!) - instead stage the rows
@@ -155,12 +156,12 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
 
     # Count columns come from the genome pileup (the union's schema source).
     count_cols = [c[0] for c in con.sql(
-        f"DESCRIBE SELECT * FROM read_parquet('{genome_df_file}')").fetchall()
+        "DESCRIBE SELECT * FROM pileups").fetchall()
         if c[0].startswith(("Uncon_", "Depth_"))]
     depth_cols = [c for c in count_cols if c.startswith("Depth_")]
 
     all_chroms = [r[0] for r in con.sql(
-        f"SELECT DISTINCT Chrom FROM read_parquet('{genome_df_file}')").fetchall()]
+        "SELECT DISTINCT Chrom FROM pileups").fetchall()]
     main = sorted(c for c in all_chroms if c and re.match(r"^(chr)?([0-9]+|[XYM]|MT)$", c))
     other = [c for c in all_chroms if c not in main]
     batches = [[c] for c in main] + ([other] if other else [])
@@ -213,7 +214,7 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
                        CAST(NULL AS VARCHAR) AS GeneName,
                        CAST(NULL AS BIGINT) AS GenePos,
                        "Motif", {cnt_cast}
-                FROM read_parquet('{genome_df_file}') AS rp
+                FROM pileups AS rp
                 WHERE Chrom IN ({inl})
             """)
             rows = con.sql(f"""
@@ -244,7 +245,8 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
                        CAST(NULL AS VARCHAR) AS GeneName,
                        CAST(NULL AS BIGINT) AS GenePos,
                        "Motif", {cnt_cast}
-                FROM read_parquet('{genome_df_file}')
+                FROM pileups
+                WHERE Chrom IN ({inl})
                 ORDER BY Chrom, Pos, "Strand"
             """).fetchall()
             if depth_cols:
@@ -295,7 +297,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("-t", "--transcript-file", default=None)
     ap.add_argument("-a", "--gene-file", default=None)
-    ap.add_argument("-b", "--genome-file", required=True)
+    ap.add_argument("-b", "--genome-file", nargs="+", required=True)
     ap.add_argument("-o", "--output-file", required=True)
     ap.add_argument("--min-depth", type=int, default=1)
     a = ap.parse_args()

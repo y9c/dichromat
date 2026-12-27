@@ -74,7 +74,7 @@ reference:
   - key: genes
     fa:
       - /data/ref/Homo_sapiens.rRNA_tRNA_sncRNA.fa
-    # no liftover -> mutation defaults to true (site-called on its own BAM)
+    mutation: false
 
   - key: transcript
     gtf: /data/ref/GRCh38.release110.gtf
