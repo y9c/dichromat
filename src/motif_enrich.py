@@ -73,7 +73,7 @@ def main():
     f AS (
         SELECT upper(substr("Motif", 15, 3)) AS m, count(*) AS filtered
         FROM read_csv(?, delim='\\t', header=true)
-        WHERE "{pcol}" < 1
+        WHERE CAST("{pcol}" AS DOUBLE) < 1
         GROUP BY 1
     )
     SELECT {to_rna} AS motif,

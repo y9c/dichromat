@@ -76,6 +76,9 @@ def test_reports():
         assert html.count("<main>") == 1
         with gzip.open(sites, "wt") as fh:
             fh.write(header)
+        (root / "filtered.tsv").write_text("Motif\tp_A\tp_B\n")
+        subprocess.run(cmd, check=True, cwd=root, env=env)
+        assert 'id="logo"' not in (root / "sites.html").read_text()
         subprocess.run(cmd[: cmd.index("--by-motif")], check=True, cwd=root, env=env)
         assert 'id="logo"' not in (root / "sites.html").read_text()
 
