@@ -2,11 +2,11 @@
 # LITMUS pipeline config — E. coli GLORI m6A, GENOME-ONLY single layer
 #
 # Uses the genome-only prismalign pipeline (``pipeline_genome_only.yaml``),
-# MK scheme (A->G + C->T), single bwa-mem2 genome layer.  No contamination /
+# MK scheme (A->G + C->T), single bwamem3 genome layer.  No contamination /
 # genes / transcript layers.
 # ============================================================================
 
-container: "development/dichromat.sif"
+container: "development/litmus.sif"
 batch: "ecoli_genome"
 
 # Mapping layers (single genome layer; the Snakefile generates the prismalign
@@ -18,7 +18,8 @@ mapping:
     - key: genome
       role: post
       site: true
-      engine: bwa-mem2
+      engine: bwamem3
+      engine_kind: backend
       scheme: MK
       filter:
         min_mapping_ratio: 0.8

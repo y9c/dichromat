@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""duckdb (relational API) implementation of dichromat's sample-merging step.
+"""duckdb (relational API) implementation of litmus's sample-merging step.
 
 Polars-free port of merge_samples.py, using duckdb's fluent API so the logic
 reads like polars/SQL-lite instead of big raw-SQL strings.  Results are

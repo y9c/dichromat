@@ -50,7 +50,7 @@ try:
     with open(sys.argv[1]) as f:
         cfg = yaml.safe_load(f)
     
-    batch = cfg.get("batch", "dichromat_run")
+    batch = cfg.get("batch", "litmus_run")
     workspace = f"workspace_{batch}"
     
     def is_likely_path(s):
@@ -99,7 +99,7 @@ if [ -n "$missing_paths" ]; then
     done <<< "$missing_paths"
     echo ""
     echo -e "\033[1;37mSuggestion:\033[0m Ensure these paths are mounted using the \033[1;32m-B\033[0m (bind) flag."
-    echo -e "Example: apptainer run \033[1;32m-B /source:/target dichromat.sif ...\033[0m"
+    echo -e "Example: apptainer run \033[1;32m-B /source:/target litmus.sif ...\033[0m"
     echo ""
 fi
 
@@ -110,7 +110,7 @@ else
 fi
 
 export LC_ALL=C.UTF-8
-LOGFILE="dichromat_LOG_$(date +"%F-%H%M%S").txt"
+LOGFILE="litmus_LOG_$(date +"%F-%H%M%S").txt"
 echo -e "\033[0;32m📝 LOG FILE:\033[0m ${LOGFILE}"
 printf "\033[0;33m ⚙️  Analyzing DAG and executing jobs...\033[0m"
 

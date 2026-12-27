@@ -48,7 +48,7 @@ jobs:
           push: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          tags: ghcr.io/${{ github.repository_owner }}/dichromat:latest
+          tags: ghcr.io/${{ github.repository_owner }}/litmus:latest
           # Version label kept for traceability.
           labels: org.opencontainers.image.version=${{ steps.get_version.outputs.VERSION }}
 
@@ -63,8 +63,8 @@ jobs:
         env:
           APPTAINER_DOCKER_USERNAME: ${{ github.actor }}
           APPTAINER_DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-          SIF_FILENAME: dichromat.sif
-          DOCKER_IMAGE_URI: docker://ghcr.io/${{ github.repository_owner }}/dichromat@${{ steps.build_and_push_docker.outputs.digest }}
+          SIF_FILENAME: litmus.sif
+          DOCKER_IMAGE_URI: docker://ghcr.io/${{ github.repository_owner }}/litmus@${{ steps.build_and_push_docker.outputs.digest }}
         run: |
           echo "Building SIF file: $SIF_FILENAME"
           apptainer build "$SIF_FILENAME" "$DOCKER_IMAGE_URI"
@@ -78,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "--- tool versions (non-login shell = image runtime PATH) --------"
-          apptainer exec -B "$PWD":/workspace -W /workspace dichromat.sif bash -c '
+          apptainer exec -B "$PWD":/workspace -W /workspace litmus.sif bash -c '
             set -e
             echo "  PATH=$PATH"
             echo "  which python: $(command -v python)"
@@ -87,14 +87,14 @@ jobs:
             falco --version | head -1
             countmut --version
             coralsnake --version
-            prismalign --version | grep -Fx "prismalign 0.5.0"
+            prismalign --version | grep -Fx "prismalign 0.6.7"
             cutseq --version | head -1
             samtools --version | head -1
             [ -x /pipeline/entrypoint ] && echo "  entrypoint present"
             python /pipeline/src/report_html.py --help >/dev/null && echo "  report-ok"
           '
           echo "--- real falco -> report_html round-trip (inside SIF) ---"
-          apptainer exec -B "$PWD":/workspace -W /workspace dichromat.sif bash -c '
+          apptainer exec -B "$PWD":/workspace -W /workspace litmus.sif bash -c '
             set -e
             mkdir -p smoke && cd smoke
             for i in $(seq 1 300); do
@@ -118,6 +118,6 @@ jobs:
 
             **Container Images:**
             - **SIF:** `${{ env.SIF_FILE_PATH }}` (attached below)
-            - **Docker:** `ghcr.io/${{ github.repository_owner }}/dichromat:latest`
+            - **Docker:** `ghcr.io/${{ github.repository_owner }}/litmus:latest`
           prerelease: true
           files: ${{ env.SIF_FILE_PATH }}
