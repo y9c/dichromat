@@ -228,6 +228,7 @@ main{max-width:none;padding:14px 3%}
 .stats small,.note,small{font-size:12px}
 .spread{grid-template-columns:repeat(2,minmax(0,1fr))}
 article,.panel{overflow-x:auto}
+summary{cursor:pointer;color:var(--accent);font-weight:600;padding:4px 0}
 article h2,.panel h2{margin:15px 0 8px;font-size:16px;border-bottom:1px solid var(--line)}
 .meter{display:grid;grid-template-columns:23% 1fr 18% 15%;gap:2%;align-items:center;font-size:13px;line-height:1.95;text-align:right}
 .meter span{text-align:left;overflow-wrap:anywhere}

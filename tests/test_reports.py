@@ -74,6 +74,8 @@ def test_reports():
         for name in ["logo", "metagene", "motifconv", "motiffig_41", "motiffig_42"]:
             assert html.count(f'id="{name}"') == 1, name
         assert html.count("<main>") == 1
+        assert "Unconverted fraction by motif · mean across sites" in html
+        assert "Conversion rate by motif" not in html
         with gzip.open(sites, "wt") as fh:
             fh.write(header)
         (root / "filtered.tsv").write_text("Motif\tp_A\tp_B\n")

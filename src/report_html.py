@@ -480,7 +480,19 @@ def cmd_tables(out, files):
             continue
         header = rows[0]
         sid = re.sub(r"[^A-Za-z0-9_-]", "_", p.stem)
-        parts.append(section(p.stem.removesuffix("_mqc").replace("_", " ").title(), table_html(header, rows[1:]), anchor=sid))
+        name = p.stem.removesuffix("_mqc")
+        title = {
+            "motif_conversion": "Unconverted fraction by motif · pooled depth",
+            "site_summary": "Covered sites · mean per-site unconverted fraction",
+            "site_distribution": "Unconverted fraction · site counts per bin",
+            "site_depth": "Coverage · site counts per depth bin",
+            "mapping_stats": "Fragment retention by sample",
+            "dedup_stats": "Deduplication by layer · individual reads",
+        }.get(name, name.replace("_", " ").title())
+        content = table_html(header, rows[1:])
+        if name.startswith(("motif_", "site_distribution", "site_depth")):
+            content = f'<details><summary>{len(rows)-1:,} rows</summary>{content}</details>'
+        parts.append(section(title, content, anchor=sid))
     nav = "".join(f'<a href="#{re.sub(chr(92) + "W+", "_", e)}">{esc(e)}</a>'
                   for e in [Path(f).stem for f in files])
     Path(out).write_text(page(Path(out).stem, "", nav, "".join(parts) + "\n" + TINY_JS))
@@ -701,32 +713,33 @@ def cmd_motifconv(out, files):
         return 1
 
     # bar chart (one row per motif, grouped per source file)
-    row_h, pad_l, pad_r, pad_t = 20, 96, 56, 8
+    row_h, pad_l, pad_r, pad_t = 20, 168, 56, 8
     height = pad_t + len(all_rows) * row_h + 8
     width = 720
     svg_parts = [f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}">']
     for i, (tag, m, v, _v2) in enumerate(all_rows):
         y = pad_t + i * row_h
         c = PALETTE[sum(tag.encode()) % len(PALETTE)]
-        bw = max(1.0, min(1.0, v) * (width - pad_l - pad_r))
+        bw = max(0.0, min(1.0, v) * (width - pad_l - pad_r))
         svg_parts.append(f'<text x="{pad_l - 6}" y="{y + row_h * 0.68}" text-anchor="end" '
-                         f'font-size="9.5" fill="var(--fg)">{esc(m)}</text>')
+                         f'font-size="9.5" fill="var(--fg)">{esc(tag[:20])} · {esc(m)}</text>')
         svg_parts.append(f'<rect x="{pad_l}" y="{y + 3}" width="{bw:.1f}" '
                          f'height="{row_h - 7}" rx="2" fill="{c}" opacity="0.85"/>')
         svg_parts.append(f'<text x="{pad_l + bw + 5:.1f}" y="{y + row_h * 0.68}" '
                          f'font-size="9" fill="#57606a">{v:.4g}</text>')
     svg_parts.append("</svg>")
 
-    groups = sorted({t for t, _, _, _ in all_rows})
-    rows_out = [[g] + [f"{m}: {v:.4g}" + (f" (all: {v2:.4g})" if v2 is not None else "")
-                       for t, m, v, v2 in all_rows if t == g] for g in groups]
-    body = (table_html(["Source file", "Motif: ratio"], rows_out, wrap_cols={1})
-            + f'<h3 style="font-size:14px;margin:14px 0 4px">Conversion rate by motif</h3>'
-              f'<div class="svgwrap">{"".join(svg_parts)}</div>')
-    nav = '<a href="#motifconv">Motif conversion</a>'
-    Path(out).write_text(page("Motif conversion rate", "", nav,
-                              section("Motif conversion rate", body,
-                                      anchor="motifconv")))
+    rows_out = [[g, m, f"{v:.4g}", f"{v2:.4g}" if v2 is not None else "—"]
+                for g, m, v, v2 in all_rows]
+    title = "Unconverted fraction by motif · mean across sites"
+    body = ('<p class="small">Each covered site contributes equally. Bars show group 1. '
+            'The enrichment panel reports the complementary converted fraction weighted by depth.</p>'
+            + f'<div class="svgwrap">{"".join(svg_parts)}</div>'
+            + '<details><summary>Per-sample fractions</summary>'
+            + table_html(["Sample / layer", "Motif", "Group 1", "All groups"], rows_out)
+            + '</details>')
+    nav = '<a href="#motifconv">Unconverted fraction</a>'
+    Path(out).write_text(page(title, "", nav, section(title, body, anchor="motifconv") + "\n" + TINY_JS))
     print(f"[report_html] wrote {out} (motifconv, {len(all_rows)} motifs)")
 
 
