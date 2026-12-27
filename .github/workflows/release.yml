@@ -53,6 +53,7 @@ jobs:
             type=raw,value=latest
 
       - name: Build and push Docker image
+        id: image
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -61,17 +62,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: Release ${{ steps.version.outputs.VERSION }}
-          generate_release_notes: true
-          files: |
-            VERSION
-            Snakefile
-            default.yaml
-            config.yaml
 
       - name: Install Apptainer
         run: |
@@ -86,10 +76,27 @@ jobs:
         env:
           APPTAINER_DOCKER_USERNAME: ${{ github.actor }}
           APPTAINER_DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-          DOCKER_IMAGE_URI: docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.VERSION }}
+          DOCKER_IMAGE_URI: docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.image.outputs.digest }}
         run: |
           apptainer build litmus.sif "$DOCKER_IMAGE_URI"
+          apptainer exec litmus.sif prismalign --version
+          sha256sum litmus.sif > litmus.sif.sha256
           echo "SIF_FILE_PATH=litmus.sif" >> $GITHUB_ENV
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: LITMUS ${{ steps.version.outputs.VERSION }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            VERSION
+            Snakefile
+            default.yaml
+            config.yaml
+            config_ecoli.yaml
+            litmus.sif
+            litmus.sif.sha256
 
       # Publish the SIF as a new Zenodo version (only on release tags).
       # newversion is used because the Zenodo deposit API locks the file

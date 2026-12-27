@@ -122,6 +122,105 @@ def test_assay_target():
             assert row.split("\t")[0] == ("GCG" if ct else "GAG")
 
 
+def test_dependencies():
+    import pysam
+    import yaml
+
+    repo = Path(__file__).resolve().parent
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        ref = root / "internal_files/ref/genome.fa"
+        ref.parent.mkdir(parents=True)
+        ref.write_text(">chr1\n" + "ACGT" * 40 + "\n")
+        pysam.faidx(str(ref))
+        bam = root / "genome/sample1.bam"
+        bam.parent.mkdir()
+        with pysam.AlignmentFile(
+            bam, "wb", reference_names=["chr1"], reference_lengths=[160]
+        ) as out:
+            for i, (flag, ns, yf) in enumerate(
+                [(0, 0, 2), (0, 0, 0), (0, 3, 2), (16, 0, 2)]
+            ):
+                read = pysam.AlignedSegment(out.header)
+                read.query_name = f"read{i}"
+                read.reference_id, read.reference_start = 0, 40
+                read.mapping_quality, read.flag = 60, flag
+                read.cigarstring = "40M"
+                read.query_sequence = (
+                    ("GTGT" if not flag else "ACAC") * 10 if yf else "ACGT" * 10
+                )
+                read.query_qualities = [35] * 40
+                read.tags = [("NS", ns), ("Yf", yf), ("Zf", 0)]
+                out.write(read)
+        pysam.index(str(bam))
+        cfg = yaml.safe_load((repo / "config_ecoli.yaml").read_text())
+        cfg.pop("container")
+        for n in (1, 2):
+            with gzip.open(root / f"r{n}.fq.gz", "wt") as out:
+                seq = ("ACGTACGT" if n == 1 else "AAGTGCCT") + "ACGT" * 23
+                out.write("@read\n" + seq + "\n+\n" + "I" * 100 + "\n")
+        cfg["samples"] = {
+            mode: {"adapter": "TAKARAV3", "data": [{"R1": "r1.fq.gz", **extra}]}
+            for mode, extra in [("sample1", {}), ("paired", {"R2": "r2.fq.gz"})]
+        }
+        target = "internal_files/pileup/per_sample/sample1.genome.tsv.gz"
+        trims = [
+            ".tmp/trim/SE/sample1_run1_R1.fq.gz",
+            ".tmp/trim/PE/paired_run1_R1.fq.gz",
+            ".tmp/trim/PE/paired_run1_R2.fq.gz",
+        ]
+        for ct in (False, True):
+            cfg["pileup_ct"] = ct
+            (root / "config.yaml").write_text(yaml.safe_dump(cfg))
+            subprocess.run(
+                [
+                    "snakemake",
+                    target,
+                    *trims,
+                    "-s",
+                    repo / "Snakefile",
+                    "--cores",
+                    "1",
+                    "--configfiles",
+                    "config.yaml",
+                    "--allowed-rules",
+                    "run_countmut",
+                    "trim_reads",
+                ],
+                cwd=root,
+                check=True,
+            )
+            with gzip.open(root / target, "rt") as f:
+                rows = [line.rstrip().split("\t") for line in f]
+            assert rows[0] == "chrom pos strand motif u0 u1 m0 m1".split()
+            assert len(rows) == 21
+            plus, minus = (42, 43) if ct else (41, 44)
+            assert [(int(r[1]), r[2]) for r in rows[1:]] == [
+                (pos + 4 * i, strand)
+                for i in range(10)
+                for pos, strand in [(plus, "+"), (minus, "-")]
+            ]
+            for _, pos, strand, motif, *counts in rows[1:]:
+                assert motif[15] == ("C" if ct else "A")
+                assert counts[:2] == (["1", "0"] if strand == "+" else ["0", "0"])
+                assert counts[2:] == (
+                    ["0", "1"] if 43 <= int(pos) <= 78 else ["1", "0"]
+                )
+            records = []
+            for file in trims:
+                with gzip.open(root / file, "rt") as stream:
+                    name, seq, sep, qual = stream.read().splitlines()
+                assert (
+                    name.startswith("@read")
+                    and sep == "+"
+                    and len(seq) == len(qual) > 0
+                )
+                records.append(name)
+            assert records[1] == records[2] == "@read_AAGTGCCT", records
+            (root / target).unlink()
+
+
 if __name__ == "__main__":
     test_reports()
     test_assay_target()
+    test_dependencies()

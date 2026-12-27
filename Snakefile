@@ -1106,25 +1106,20 @@ rule run_countmut:
             COUNTMUT_TRIM,
             COUNTMUT_TRIM,
         ),
-        # Target-base sites only.  `base` is a strand-aware reference base:
-        # it is the target base when the site is a mutation site on EITHER
-        # strand (genomic ref = target = '+' strand site; genomic ref =
-        # complement = '-' strand site).  countmut >= 0.2.5 evaluates -p PER
-        # STRAND, so `base == 'A'` keeps only the A-site strand and drops the
-        # spurious complement-strand rows automatically (no --target-base
-        # needed).  All downstream consumers guard on u1+m1>0.
-        site_filter=lambda wildcards: (
-            'base == \\"C\\" and (c + t) > 0'
-            if PILEUP_CT
-            else 'base == \\"A\\" and (a + g) > 0'
+        # countmut 0.3.4 exposes reference-oriented counts, including on minus rows.
+        site_filter=(
+            "(strand_code == 1 and c+t > 0) or (strand_code == -1 and g+a > 0)"
+            if PILEUP_CT else
+            "(strand_code == 1 and a+g > 0) or (strand_code == -1 and t+c > 0)"
         ),
-        # \t is expanded by the C core (\t in --fmt-header; Lua string
-        # literal in --output-format), so the shell sees plain text.
         fmt_header="chrom\\tpos\\tstrand\\tmotif\\tu0\\tu1\\tm0\\tm1",
-        output_fmt=lambda wildcards: (
-            "{chrom}\\t{pos+1}\\t{strand}\\t{motif}\\t{c.0}\\t{c.1}\\t{t.0}\\t{t.1}"
-            if PILEUP_CT
-            else "{chrom}\\t{pos+1}\\t{strand}\\t{motif}\\t{a.0}\\t{a.1}\\t{g.0}\\t{g.1}"
+        output_fmt=lambda wildcards: "\\t".join(
+            ["{chrom}", "{pos+1}", "{strand}", "{motif}"]
+            + [
+                f"{{strand_code == 1 and {plus}{group} or {minus}{group}}}"
+                for plus, minus in (("cg", "ta") if PILEUP_CT else ("at", "gc"))
+                for group in (0, 1)
+            ]
         ),
     threads: 64
     benchmark:
@@ -1135,7 +1130,7 @@ rule run_countmut:
         # countmut writes to a file (not stdout); write to a temp file then bgzip.
         tmp=$(mktemp)
         {PATH.countmut} -i {input.bam} -r {input.ref} -o $tmp -t {threads} \
-            -e \"{params.router}\" -p \"{params.site_filter}\" --motif-pad 15 \
+            -e \"{params.router}\" --target-base {TARGET_BASE} -p \"{params.site_filter}\" --motif-pad 15 \
             --fmt-header \"{params.fmt_header}\" --output-format \"{params.output_fmt}\"
         {PATH.bgzip} -@ {threads} -c $tmp > {output}
         rm -f $tmp

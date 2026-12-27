@@ -77,21 +77,14 @@ ENV VENV_PATH=/opt/venv
 # filter_sites.py; coralsnake >= 0.2 also declares a hard `polars` dep, so
 # pin the regular dist - installing polars-lts-cpu alongside it would give
 # two distributions providing the same `polars` module.
-# countmut >= 0.2.5: run_countmut emits the per-strand 2-group conversion
-# view (chrom pos strand motif u0 u1 m0 m1) natively via the -e group router
-# + --output-format template; the src/pileup_reformat.py bridge is retired.
-# 0.2.5 evaluates -p PER STRAND, so `base == 'A'` keeps only the A-site
-# strand and drops the spurious complement-strand rows (correct '-'-strand
-# m6A A-sites) without --target-base.
-# CoralSnake 0.3.2 plus Polars compatibility and native MD fixes.
 RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache \
-        snakemake==9.26.1 cutseq==0.0.71 markdup==0.0.29 \
-        countmut==0.2.5 prismalign==0.6.7 bwa3==0.3.2 \
-        "coralsnake @ git+${GH_BASEURL}/y9c/coralsnake.git@baf7a0148fafe610e68bdd7d40f2e07327acc541" \
+        snakemake==9.26.1 cutseq==0.0.73 markdup==0.0.29 \
+        countmut==0.3.4 prismalign==0.6.8 bwa3==0.3.2 \
+        coralsnake==0.3.3 \
         duckdb==1.5.5 polars==1.33.1 scipy==1.18.1 numpy==2.5.2 pysam==0.24.0 pyyaml==6.0.3 && \
     uv pip check --python ${VENV_PATH}/bin/python && \
-    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert prismalign.__version__ == "0.6.7" and reverse_md("3A5") == "5T3"' && \
+    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert prismalign.__version__ == "0.6.8" and reverse_md("3A5") == "5T3"' && \
     ${VENV_PATH}/bin/prismalign map --help > /dev/null && \
     for t in snakemake cutseq markdup countmut coralsnake prismalign; do \
         ln -s ${VENV_PATH}/bin/$t /usr/local/bin/$t; \
