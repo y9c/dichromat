@@ -20,13 +20,13 @@ projects transcript hits onto the genome and preserves their transcript coordina
 Use Apptainer on x86-64 Linux with AVX2. The image includes Snakemake.
 
 ```bash
-base=https://github.com/y9c/litmus/releases/download/v0.2.3
+base=https://github.com/y9c/litmus/releases/download/v0.2.4
 curl -fLO "$base/litmus.sif"
 curl -fLO "$base/litmus.sif.sha256"
 sha256sum -c litmus.sif.sha256
 ```
 
-Alternatively, build from [GHCR](https://github.com/y9c/litmus/pkgs/container/litmus) with `apptainer build litmus.sif docker://ghcr.io/y9c/litmus:0.2.3`.
+Alternatively, build from [GHCR](https://github.com/y9c/litmus/pkgs/container/litmus) with `apptainer build litmus.sif docker://ghcr.io/y9c/litmus:0.2.4`.
 
 Choose a template and save it as `config.yaml`. Replace the reference and
 read paths, then set the adapter and conversion profile for your assay.
@@ -82,7 +82,11 @@ samples:
 Open `report.html` offline. The overview tracks input through trimming,
 layer assignment, deduplication and site filtering. Mapping uses trimmed
 fragments as its denominator. Target retention counts R1 or single reads
-against raw input. Use the tabs for read QC, mapping logs, motifs and RNA QC.
+against raw input. The overview plots trimmed read length and cycle quality by end. Insert
+sizes use high-quality pairs in one exon with positive fragment length.
+Open the QC tabs for cycle coverage, base composition and adapter profiles.
+Falco flags can reflect conversion chemistry. Interpret tail quality with the
+number of reads reaching that cycle.
 
 | Output | Contents |
 | --- | --- |

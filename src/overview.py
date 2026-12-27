@@ -1,6 +1,11 @@
 """Offline, run-level summary. Keep mapping decisions separate from BAM record counts."""
 
 import csv
+
+if __package__:
+    from .figures import figures, site_charts
+else:
+    from figures import figures, site_charts
 import json
 import math
 import re
@@ -35,15 +40,16 @@ def bars(title, values, total, color=""):
         scale = 100 * n / total if total else 0
         items.append(
             f'<div class="meter"><span>{escape(name)}</span><i><b style="width:{scale:.4f}%"></b></i>'
-            f"<strong>{n:,}</strong><small>{percent(n, total)}</small></div>"
+            f'<small title="{n:,}">{percent(n, total)}</small></div>'
         )
     return f'<article class="{color}"><h2>{title}</h2>{"".join(items)}</article>'
 
 
-def build(root, base, runs):
+def build(root, base, runs, summary=""):
     internal = root / "internal_files"
     stats = internal / "stats"
     clean = mapped = raw = target = retained = 0
+    mapping_rows = []
     layers, modes, captures = Counter(), set(), set()
     assay = {"A": "A → G", "C": "C → T"}.get(base, base)
     for run in runs:
@@ -55,6 +61,7 @@ def build(root, base, runs):
             raise ValueError(f"Missing mapping counts in {f}")
         n = int(total[2])
         modes.add(total[1])
+        mapping_rows.append((run, n, n - int(missed[1])))
         clean += n
         mapped += n - int(missed[1])
         for key, count in re.findall(
@@ -92,23 +99,43 @@ def build(root, base, runs):
     def count(value):
         return 0 if value in (None, "", "NA", "NaN", ".") else int(float(value))
 
-    for row in rows(filtered):
-        calls += 1
-        depth = 0
-        for sample in samples:
-            n = count(row.get("Depth_" + sample))
-            if n > 0:
-                depth += n
-                support[sample] += 1
-                coverage[sample] += n
-                evidence[sample] += count(row.get("Uncon_" + sample))
-        hist[sum(depth >= x for x in [20, 50, 100, 500])] += 1
-        motifs[row.get("Motif3") or "Unknown"] += 1
+    with filtered.open() as file:
+        data = csv.reader(file, delimiter="\t")
+        header = next(data, [])
+        if header:
+            indices = [
+                (
+                    sample,
+                    header.index("Depth_" + sample),
+                    header.index("Uncon_" + sample),
+                )
+                for sample in samples
+            ]
+            motif_idx = header.index("Motif3") if "Motif3" in header else None
+            for row in data:
+                if not row:
+                    continue
+                calls += 1
+                depth = 0
+                for sample, di, ui in indices:
+                    n = count(row[di])
+                    if n > 0:
+                        depth += n
+                        support[sample] += 1
+                        coverage[sample] += n
+                        evidence[sample] += count(row[ui])
+                hist[
+                    (depth >= 20) + (depth >= 50) + (depth >= 100) + (depth >= 500)
+                ] += 1
+                motifs[
+                    (row[motif_idx] if motif_idx is not None else "") or "Unknown"
+                ] += 1
     results = "".join(
         f"<tr><td>{escape(s)}</td><td>{support[s]:,}</td><td>{coverage[s]:,}</td><td>{evidence[s]:,}</td><td>{percent(evidence[s], coverage[s])}</td></tr>"
         for s in samples
     )
     qc = []
+    bam_plots = []
     for name in samples:
         f = internal / "qc/rnaseq" / (name + ".metrics.tsv")
         if not f.exists():
@@ -117,6 +144,19 @@ def build(root, base, runs):
             metrics = dict(
                 r[:2] for r in csv.reader(stream, delimiter="\t") if len(r) >= 2
             )
+        fields = [
+            ("High quality", "High Quality Rate"),
+            ("Exonic", "Exonic Rate"),
+            ("Intronic", "Intronic Rate"),
+            ("Intergenic", "Intergenic Rate"),
+            ("Mismatch", "Base Mismatch"),
+        ]
+        values = []
+        for label, key in fields:
+            if qc_rate(metrics.get(key)) != "—":
+                values.append((label, float(metrics[key])))
+        if values:
+            bam_plots.append(bars("Genome BAM · " + escape(name), values, 1, "blue"))
         qc.append(
             "<tr><td>"
             + escape(metrics.get("Sample", f.stem))
@@ -156,15 +196,29 @@ def build(root, base, runs):
         pipeline += (
             " &nbsp; / &nbsp; Capture " + escape(", ".join(sorted(captures))) + " nt"
         )
+
+    def compact(v):
+        return (
+            f"{v / 1e6:.2f}M"
+            if v >= 1e6
+            else f"{v / 1000:.1f}k"
+            if v >= 1000
+            else str(v)
+        )
+
     cards = [
-        (f"Input {unit}", f"{raw:,}", "Raw FASTQ"),
-        ("After trimming", f"{clean:,}", percent(clean, raw) + " of input"),
-        ("Mapped", percent(mapped, clean), f"{mapped:,} of {clean:,}"),
-        ("Target after dedup", f"{retained:,}", percent(retained, raw) + " of input"),
-        ("Candidate sites", f"{calls:,}", "Filtered across samples"),
+        (f"Input {unit}", compact(raw), f"{raw:,} raw"),
+        ("Trim retention", percent(clean, raw), f"{clean:,} / {raw:,}"),
+        ("Mapping rate", percent(mapped, clean), f"{mapped:,} / {clean:,} trimmed"),
+        (
+            "Target retention",
+            percent(retained, raw),
+            f"{retained:,} after dedup / {raw:,} raw",
+        ),
+        ("Candidate sites", compact(calls), f"{calls:,} filtered loci"),
     ]
     header = "".join(
-        f"<div><span>{k}</span><strong>{v}</strong><small>{d}</small></div>"
+        f'<div title="{d}"><span>{k}</span><strong>{v}</strong></div>'
         for k, v, d in cards
     )
     flow = bars(
@@ -196,16 +250,44 @@ def build(root, base, runs):
     motif = bars("Top candidate motifs", motifs.most_common(5), calls)
     perf = "".join(
         f"<tr><td>{escape(k)}</td><td>{s:,.1f}</td><td>{escape(rss)}</td></tr>"
-        for s, k, rss in sorted(stages, reverse=True)[:6]
+        for s, k, rss in sorted(stages, reverse=True)
+    )
+    rates = "".join(
+        f'<div class="meter" title="{m:,} / {n:,}"><span>{escape(r)}</span><i><b style="width:{100 * m / n if n else 0}%"></b></i><small>{percent(m, n)}</small></div>'
+        for r, n, m in mapping_rows
+    )
+
+    def job_label(k):
+        for prefix, label in [
+            ("map_cascade", "Mapping"),
+            ("run_countmut", "CountMut"),
+            ("liftover_bam", "Liftover"),
+            ("rnaseq_qc", "RNA QC"),
+            ("report_sites", "Site report"),
+            ("drop_duplicates", "Markdup"),
+            ("trim", "CutSeq"),
+        ]:
+            if k.startswith(prefix):
+                return label
+        return k.replace("_", " ")[:16]
+
+    mapping_panel = f"<article><h2>Mapping · by run</h2>{rates}</article>"
+    extra = bam_plots[0] if len(bam_plots) == 1 else mapping_panel
+    timing = "".join(
+        f'<div class="meter"><span>{escape(job_label(k))}</span><i title="{escape(k)}"><b style="width:{100 * t / (max(stages)[0] or 1)}%"></b></i><small>{t:.1f}s</small></div>'
+        for t, k, _ in sorted(stages, reverse=True)[:5]
     )
     return f"""<div class="context">{escape(assay)} &nbsp; / &nbsp; {escape(", ".join(samples))} &nbsp; · &nbsp; {pipeline}</div>
-<div class="stats">{header}</div><div class="spread">{flow}{layer}</div>
-<p class="note">Mapping includes mask layers. Target counts use primary R1 or single reads from transcript and genome BAMs. A retained R1 may lack a mapped mate.</p>
-<div class="spread">{dist}{motif}</div>
+<div class="stats">{header}</div>{summary}
+<div class="plots">{flow}{layer}<article><h2>Longest jobs · seconds</h2>{timing}</article>{dist}{motif}{extra}</div>
+<p class="note">Mapping includes mask layers and uses trimmed input. Target retention uses deduplicated transcript and genome R1 or single reads per raw input. Inserts require both mates in one exon.</p>
+<details><summary>Exact counts, sample QC and job resources</summary>
+<div class="plots">{mapping_panel}{"".join(bam_plots)}</div>
+<p>{" · ".join(f"{k} {d}" for k, _, d in cards)}</p>
 <article><table><thead><tr><th>Sample</th><th>Covered candidates</th><th>Total depth</th><th>Unconverted</th><th>Unconverted / depth</th></tr></thead><tbody>{results}</tbody></table></article>
 <p class="note">Filtered candidates only. The pooled unconverted fraction is conditional on site selection and does not estimate global modification abundance. Motifs show counts without background correction.</p>
 <div class="spread"><article><h2>Genome BAM · RNA QC</h2><table><thead><tr><th>Sample</th><th>High quality</th><th>Exonic</th><th>Intronic</th><th>Intergenic</th><th>Mismatch</th></tr></thead><tbody>{"".join(qc)}</tbody></table></article>
-<article><h2>Longest jobs · sampled resources</h2><table><thead><tr><th>Rule</th><th>Seconds</th><th>RSS (MiB)</th></tr></thead><tbody>{perf}</tbody></table></article></div>"""
+<article><h2>Job resources</h2><table><thead><tr><th>Rule</th><th>Seconds</th><th>RSS (MiB)</th></tr></thead><tbody>{perf}</tbody></table></article></div></details>"""
 
 
 STYLE = """
@@ -237,6 +319,23 @@ article h2,.panel h2{margin:15px 0 8px;font-size:16px;border-bottom:1px solid va
 .note{margin:8px 0 0;padding:6px 0;border-bottom:1px solid var(--line2)}
 th,td{border-width:0 0 1px;padding:5px 7px}th{top:0}
 .panel>section{overflow:auto}
+.plots,.flags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2.4%}
+.plots article h2,figure h3{font-size:14px;margin:12px 0 5px;letter-spacing:.1px}
+figure{margin:0;min-width:0;break-inside:avoid}
+figure svg{width:100%;display:block;max-height:175px;overflow:visible}
+figure text{font:11px Arial;fill:#435b71}
+figcaption,.flags{font-size:12px}
+figcaption span{margin-right:8px;display:inline-block}
+.flags div{padding:4px 0;border-bottom:1px solid var(--line2)}
+.flags span{float:right;margin-left:5px}
+select{margin-top:8px}
+.meter{grid-template-columns:31% 1fr 19%;line-height:1.8;font-size:12px}
+.meter strong{display:none}
+.stats{padding:8px 0}
+.stats strong{font-size:24px}
+details{margin:7px 0}
+@media(max-width:1030px){.plots,.flags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.plots,.flags{grid-template-columns:100%}}
 @media(max-width:900px){.spread{grid-template-columns:100%}.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:570px){.stats{grid-template-columns:repeat(2,1fr)}.meter{font-size:12px;grid-template-columns:26% 1fr 19% 17%}header h1{font-size:17px}}
 @media print{.panel[hidden]{display:block}.panel{break-before:page;overflow:visible}.panel:first-child{break-before:auto}article,svg,tr{break-inside:avoid}*{print-color-adjust:exact}nav{display:none}th,td{white-space:normal;overflow-wrap:anywhere;font-size:9px}}
@@ -269,7 +368,17 @@ def render(root, base, runs, bodies, styles, script, stamp):
     ]
     if len(bodies) != len(labels) - 1:
         raise ValueError("Expected five report sections")
-    panels = [build(root, base, runs), *bodies]
+    summary, trim, unmapped, rna = figures(root, runs)
+    panels = [build(root, base, runs, summary), *bodies]
+    for i, plots in [(1, trim), (2, unmapped), (5, rna)]:
+        if plots:
+            panels[i] = (
+                plots
+                + "<details><summary>Full QC details</summary>"
+                + panels[i]
+                + "</details>"
+            )
+    panels[4] = site_charts(root) + panels[4]
     panels[3] = (
         '<p class="note">Sample counts use one R1 or single read per fragment. Deduplication logs count individual reads. Mapping summaries include pairs with only R2 retained.</p>'
         + panels[3]
