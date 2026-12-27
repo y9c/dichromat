@@ -28,11 +28,11 @@
 <rect x="98" y="272" width="9" height="10" rx="3" fill="#cb642e" stroke="none" stroke-width="1.5"/>
 <text x="94" y="167" text-anchor="middle" font-size="21" font-weight="700" fill="#16384b">FASTQ</text>
 <text x="94" y="191" text-anchor="middle" font-size="16" font-weight="400" fill="#506c7d">Single or paired</text>
-<text x="190" y="306" text-anchor="middle" font-size="25" font-weight="700" fill="#812e86">CutSeq</text>
+<text x="190" y="306" text-anchor="middle" font-size="25" font-weight="700" fill="#ac481e">CutSeq</text>
 <text x="190" y="331" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Trim adapters</text>
 <path d="M163 246 L213 246" fill="none" stroke="#007f7b" stroke-width="2.4"/>
 <path d="M205 241l8 5 -8 5" fill="none" stroke="#007f7b" stroke-width="2.4"/>
-<text x="175" y="374" text-anchor="start" font-size="25" font-weight="700" fill="#812e86">PrismAlign</text>
+<text x="175" y="374" text-anchor="start" font-size="25" font-weight="700" fill="#ac481e">PrismAlign</text>
 <text x="175" y="401" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">Only unassigned reads</text>
 <text x="175" y="423" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">enter the next layer.</text>
 <text x="447" y="292" text-anchor="middle" font-size="20" font-weight="700" fill="#007f7b">Transcriptome</text>
@@ -41,7 +41,7 @@
 <text x="660" y="447" text-anchor="middle" font-size="20" font-weight="700" fill="#2877a3">Genome rescue</text>
 <path d="M595 407 L686 407" fill="none" stroke="#2877a3" stroke-width="2.4"/>
 <path d="M678 402l8 5 -8 5" fill="none" stroke="#2877a3" stroke-width="2.4"/>
-<text x="677" y="125" text-anchor="middle" font-size="25" font-weight="700" fill="#812e86">CoralSnake</text>
+<text x="677" y="125" text-anchor="middle" font-size="25" font-weight="700" fill="#ac481e">CoralSnake</text>
 <text x="677" y="150" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Transcript → genome</text>
 <path d="M608 187h68L627 236h-68Z" fill="#ddf2ee" stroke="none" stroke-width="0"/>
 <rect x="608" y="171" width="68" height="16" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
@@ -58,7 +58,7 @@
 <rect x="832" y="225" width="86" height="9" rx="3" fill="#007f7b" stroke="none" stroke-width="1.5"/>
 <rect x="839" y="237" width="86" height="9" rx="3" fill="#2877a3" stroke="none" stroke-width="1.5"/>
 <path d="M923 247L1005 171V319Z" fill="#eef4f6" stroke="none" stroke-width="0"/>
-<text x="1100" y="105" text-anchor="middle" font-size="25" font-weight="700" fill="#812e86">countmut</text>
+<text x="1100" y="105" text-anchor="middle" font-size="25" font-weight="700" fill="#ac481e">countmut</text>
 <text x="1100" y="132" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Count conversions by strand</text>
 <text x="1032" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">C</text>
 <text x="1066" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#16384b">T</text>
@@ -100,6 +100,6 @@
 <path d="M520 310V396" fill="none" stroke="#506c7d" stroke-width="1.7" stroke-dasharray="3 5"/>
 <circle cx="520.0" cy="310.0" r="6" stroke="#007f7b" stroke-width="2.5" fill="white"/>
 <circle cx="520.0" cy="396.0" r="6" stroke="#2877a3" stroke-width="2.5" fill="white"/>
-<text x="639" y="336" text-anchor="middle" font-size="25" font-weight="700" fill="#812e86">markdup</text>
+<text x="639" y="336" text-anchor="middle" font-size="25" font-weight="700" fill="#ac481e">markdup</text>
 <text x="639" y="361" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Deduplicate per layer</text>
 </g></svg>
