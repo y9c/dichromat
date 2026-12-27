@@ -10,11 +10,11 @@ The LITMUS pipeline uses a multi-stage Docker build to package all dependencies 
 ```bash
 make docker-build
 ```
-This creates `dichromat:latest` and tags it with the version found in the `VERSION` file.
+This creates `litmus:latest` and tags it with the version found in the `VERSION` file.
 
 ## 🚀 Publishing to GitHub Container Registry (GHCR)
 
-The image is hosted at `ghcr.io/y9c/dichromat`.
+The image is hosted at `ghcr.io/y9c/litmus`.
 
 ### 1. Login to GHCR
 You will need a GitHub Personal Access Token (PAT) with `write:packages` scope.

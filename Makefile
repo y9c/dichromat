@@ -1,7 +1,7 @@
 # LITMUS build and packaging
 
 # Project Naming
-NAME=dichromat
+NAME=litmus
 VERSION=$(shell cat VERSION)
 DOCKER_ORG=y9c
 DOCKER_IMAGE=ghcr.io/$(DOCKER_ORG)/$(NAME)

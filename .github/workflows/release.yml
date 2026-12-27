@@ -85,8 +85,8 @@ jobs:
           APPTAINER_DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
           DOCKER_IMAGE_URI: docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.VERSION }}
         run: |
-          apptainer build dichromat.sif "$DOCKER_IMAGE_URI"
-          echo "SIF_FILE_PATH=dichromat.sif" >> $GITHUB_ENV
+          apptainer build litmus.sif "$DOCKER_IMAGE_URI"
+          echo "SIF_FILE_PATH=litmus.sif" >> $GITHUB_ENV
 
       # Publish the SIF as a new Zenodo version (only on release tags).
       # newversion is used because the Zenodo deposit API locks the file
@@ -123,11 +123,11 @@ jobs:
           BUCKET=$(echo "$NV" | jq -r '.links.bucket')
 
           # Remove the SIF inherited from the previous version, then upload the new one.
-          OLD_FILE_ID=$(echo "$NV" | jq -r --arg f "dichromat.sif" '.files[]? | select(.filename==$f) | .id')
+          OLD_FILE_ID=$(echo "$NV" | jq -r --arg f "litmus.sif" '.files[]? | select(.filename==$f) | .id')
           if [ -n "$OLD_FILE_ID" ] && [ "$OLD_FILE_ID" != "null" ]; then
             curl -sf -X DELETE -H "$AUTH" "$BASE/$NEW_ID/files/$OLD_FILE_ID"
           fi
-          curl -sf -H "$AUTH" --upload-file "$SIF_FILE_PATH" "$BUCKET/dichromat.sif"
+          curl -sf -H "$AUTH" --upload-file "$SIF_FILE_PATH" "$BUCKET/litmus.sif"
 
           # Set the version metadata to the release version.
           curl -sf -X PUT -H "$AUTH" -H "Content-Type: application/json" \
@@ -136,4 +136,4 @@ jobs:
 
           # Publish the new version.
           curl -sf -X POST -H "$AUTH" "$BASE/$NEW_ID/actions/publish"
-          echo "Published dichromat.sif v${RELEASE_VERSION} to Zenodo."
+          echo "Published litmus.sif v${RELEASE_VERSION} to Zenodo."

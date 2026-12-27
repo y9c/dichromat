@@ -79,10 +79,11 @@ mapping:
       filter:
         pre_gate: {}             # contamination gate (min_softclip=30, xm_factor=15)
 
-    # ---- main map - genes (bwa-mem2, MK; masking layer, claims first) ----
+    # ---- main map - genes (bwamem3, MK; masking layer, claims first) ----
     - key: genes
       role: main
-      engine: bwa-mem2
+      engine: bwamem3
+      engine_kind: backend
       scheme: MK
       ref_strand: fwd
       filter:
@@ -90,11 +91,12 @@ mapping:
         max_conversion_rates: [1.0, 0.33]
       em: true
 
-    # ---- main map - transcript (bwa-mem2, MK) ----
+    # ---- main map - transcript (bwamem3, MK) ----
     - key: transcript
       role: main
       site: true
-      engine: bwa-mem2
+      engine: bwamem3
+      engine_kind: backend
       scheme: MK
       ref_strand: fwd
       filter:

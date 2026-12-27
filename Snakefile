@@ -54,7 +54,7 @@ config = merged_config
 # Batch / sample metadata
 # ---------------------------------------------------------------------------
 
-BATCH = config.get("batch", "dichromat_run")
+BATCH = config.get("batch", "litmus_run")
 SKIP_SAMPLES = config.get("skip_samples", [])
 
 
@@ -62,7 +62,7 @@ SKIP_SAMPLES = config.get("skip_samples", [])
 # Container handling
 # ---------------------------------------------------------------------------
 
-# Detect whether we are already running inside the dichromat container.
+# Detect whether we are already running inside the litmus container.
 INSIDE_CONTAINER = os.environ.get("PIPELINE_HOME") == "/pipeline"
 
 # When using a container, the tool commands baked into the container PATH are
@@ -94,7 +94,7 @@ def resolve_config_path(p):
     # 1. Relative to CWD (user workspace or where the command was run).
     if os.path.exists(p):
         return os.path.abspath(p)
-    # 2. Relative to the project root (from dichromat.sh or the Snakefile dir).
+    # 2. Relative to the project root (from litmus or the Snakefile dir).
     base = config.get("project_dir", workflow.basedir)
     p_joined = os.path.join(base, p)
     if os.path.exists(p_joined):
@@ -367,7 +367,7 @@ def _site_bam(reftype: str, sample: str) -> str:
     reftype is site-called on its own deduplicated BAM.
     """
     if reftype == SITE_REF_KEY:
-        return str(INTERNALDIR / f"liftover_bam/{sample}.bam")
+        return f"genome/{sample}.bam"
     return str(INTERNALDIR / f"bam/{sample}.{reftype}.bam")
 
 
@@ -383,18 +383,11 @@ def _lifted_refs() -> list:
         if r.get("liftover") and k in LAYER_KEYS
     ]
 
-# Build the ``-r key=fa[:index_prefix]`` binding for a layer.  A hisat3n layer
-# Build the ``-r key=fa[:index_prefix]`` binding for a layer.  The prebuilt
-# index prefix is looked up in the reference under the layer's ENGINE name
-# (e.g. ``hisat3n`` for a hisat-3n layer, ``bwa_mem2`` for bwa-mem2), so any
-# engine can supply a prebuilt index.  If absent, the FASTA is bound alone and
-# prismalign builds the index lazily.
+# Bind a FASTA and an optional engine-specific index prefix.
 def _layer_ref_binding(key: str) -> str:
     fa = REF_BY_LAYER[key]
     layer = next((l for l in _pipeline_layers if l.get("key") == key), {})
     engine = str(layer.get("engine", ""))
-    # Normalise engine name to the reference field (hisat3n -> hisat3n,
-    # bwa-mem2 -> bwa_mem2, etc.).
     idx_field = engine.replace("-", "_")
     idx = REF.get(key, {}).get(idx_field) or REF.get(key, {}).get("index")
     if idx:
@@ -506,7 +499,7 @@ This directory contains intermediate files for the LITMUS pipeline.
 
 ### 3. `bam/`
 - `bam/per_run/`: Initial alignments for each sequencing run.
-- `bam/*.genome.bam`: Final merged, deduplicated, and sorted BAM aligned to genome.
+- `bam/*.genome.bam`: Direct genome alignments. The combined BAM is in `genome/<sample>.bam`.
 - `bam/*.transcript.bam`: Aligned to the transcriptome.
 
 ### 4. `stats/`
@@ -917,7 +910,8 @@ rule drop_duplicates:
     benchmark:
         BENCHDIR / "drop_duplicates_{sample}_{reftype}.benchmark.txt"
     shell:
-        "{PATH.markdup} -t {threads} -i {input.bam} -o {output.bam} --report {output.txt}"
+        ("{PATH.markdup} -t {threads} -i {input.bam:q} -o {output.bam:q} --report {output.txt:q}"
+         if MARKDUP else "cp {input.bam:q} {output.bam:q} && echo disabled > {output.txt:q}")
 
 
 rule dedup_index:
@@ -957,7 +951,8 @@ rule rnaseq_qc:
     Single-end libraries use --unpaired (no proper-pair requirement).
     """
     input:
-        bam=INTERNALDIR / "bam/{sample}.genome.bam",
+        bam="genome/{sample}.bam",
+        bai="genome/{sample}.bam.bai",
         gtf=REF[SITE_REF_KEY]["gtf"],
     output:
         metrics=INTERNALDIR / "qc/rnaseq/{sample}.metrics.tsv",
@@ -982,49 +977,28 @@ rule rnaseq_qc:
 
 
 rule liftover_bam:
-    """Lift every ``liftover`` reference's BAM to its target's coords and
-    union with the target's BAM.
-
-    Any reference can declare ``liftover: <target>`` (not just transcript):
-    its BAM (in feature coords) is lifted to the target's coordinates via
-    coralsnake liftover, then concatenated with the target's BAM and sorted
-    into a single target-coordinate BAM (liftover_bam/{sample}.bam).  Site
-    calling then runs on this single lifted BAM, so feature and target sites
-    are unified in the target's coordinate space before counting.
-    """
+    """Project the transcript layers and sort once in genome space."""
     input:
-        # One BAM + annotation per lifted reference, plus the target's BAM.
-        lifted=lambda wildcards: [
-            INTERNALDIR / f"bam/{wildcards.sample}.{k}.bam"
-            for k, _t in _lifted_refs()
-        ],
-        infos=lambda wildcards: [
-            INTERNALDIR / f"ref/{k}.tsv"
-            for k, _t in _lifted_refs()
-        ],
         target=INTERNALDIR / f"bam/{{sample}}.{SITE_REF_KEY}.bam",
-        fai=INTERNALDIR / f"ref/{SITE_REF_KEY}.fa.fai" if _lifted_refs() else [],
+        lifted=[INTERNALDIR / f"bam/{{sample}}.{k}.bam" for k, _ in _lifted_refs()],
+        infos=[INTERNALDIR / f"ref/{k}.tsv" for k, _ in _lifted_refs()],
+        script=str(Path(workflow.basedir) / "src/project_bam.py"),
     output:
-        bam=INTERNALDIR / "liftover_bam/{sample}.bam",
-        bai=INTERNALDIR / "liftover_bam/{sample}.bam.bai",
+        bam="genome/{sample}.bam",
+        bai="genome/{sample}.bam.bai",
+    params:
+        paired=lambda w: "--paired" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "",
     threads: 8
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
-    run:
-        import tempfile
-        with tempfile.TemporaryDirectory() as tmpdir:
-            lifted_bams = []
-            for i, (bam, info) in enumerate(zip(input.lifted, input.infos, strict=True)):
-                out = str(Path(tmpdir) / f"lifted_{i}.bam")
-                shell("{PATH.coralsnake} liftover -t {threads} -i {bam:q} "
-                      "-o {out:q} -a {info:q} -f {input.fai:q}")
-                lifted_bams.append(out)
-            if lifted_bams:
-                shell("set -o pipefail; {PATH.samtools} cat {lifted_bams:q} {input.target:q} | "
-                      "{PATH.samtools} sort -@ {threads} -m 3G -O BAM -o {output.bam:q} -")
-            else:
-                shell("{PATH.samtools} sort -@ {threads} -m 3G -O BAM -o {output.bam:q} {input.target:q}")
-            shell("{PATH.samtools} index -@ {threads} {output.bam:q}")
+    shell:
+        """
+        set -eo pipefail
+        {PATH.python} {input.script:q} --genome {input.target:q} --samtools {PATH.samtools:q} \
+            --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} | \
+            {PATH.samtools} sort -@ {threads} -m 768M --write-index -O BAM \
+            -o {output.bam:q}##idx##{output.bai:q} -
+        """
 
 
 rule count_reads:

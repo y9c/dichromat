@@ -2,16 +2,16 @@
 *.log
 slurm-*.out
 eTAM_LOG_*.txt
-dichromat_LOG_*.txt
+litmus_LOG_*.txt
 eTAM_LOG_FINAL.txt
 
 # Build artifacts
-dichromat.sif
+litmus.sif
 *.def
 .apptainer_cache/
 
 # Development and Local tools
-dichromat-vm-builder.skill
+litmus-vm-builder.skill
 development/scripts/update_zenodo*.py
 
 # Development folder - specific ignores only

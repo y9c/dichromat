@@ -37,9 +37,10 @@ including GLORI, eTAM-seq, CAM-seq or RNA bisulfite sequencing.
 
 ## Migration from Dichromat
 
-This project was previously called Dichromat. The GitHub address, GHCR image,
-SIF filename and `dichromat.sh` launcher remain available for existing runs.
-New host-side workflows can use `./litmus`.
+The project now lives at [y9c/litmus](https://github.com/y9c/litmus). Use
+`./litmus` or `litmus.sif`. For the native BWA-MEM3 backend, change
+`engine: bwa-mem2` to `engine: bwamem3` with `engine_kind: backend` and start with a fresh index directory.
+The Linux image requires x86-64 with AVX2.
 
 ## 📋 Requirements
 
@@ -54,24 +55,15 @@ To run this pipeline, you need the following installed on your host system:
 > [!TIP]
 > **Option 1 — Build from GHCR:**
 > ```bash
-> apptainer build dichromat.sif docker://ghcr.io/y9c/dichromat:latest
+> apptainer build litmus.sif docker://ghcr.io/y9c/litmus:latest
 > ```
 > **Option 2 — Download the nightly SIF:**
 > ```bash
-> wget https://github.com/y9c/dichromat/releases/download/nightly-build/dichromat.sif
+> wget https://github.com/y9c/litmus/releases/download/nightly-build/litmus.sif
 > ```
-> **Option 3 — Zenodo mirror (China-friendly):**
-> ```bash
-> wget -O dichromat.sif "https://zenodo.org/api/records/18859539/files/dichromat.sif/content"
-> ```
->
-> Of the two `wget` options:
-> - **Option 2 (GitHub nightly-build)** reflects every push to `main`. Always the freshest development build.
-> - **Option 3 (Zenodo)** is updated **only when a release tag (`v*`) is pushed**, and each tag creates a new Zenodo version (v1, v2, ...). It is the **stable-release** source; use Option 2 for the latest development build.
->
 > Then run with any SIF:
 > ```bash
-> apptainer run -B /data dichromat.sif -c config.yaml -j 48
+> apptainer run -B /data litmus.sif -c config.yaml -j 48
 > ```
 >
 > (Option 1, GHCR `latest`, reflects the most recent build pushed to the registry, typically the latest `main` push.)
@@ -85,7 +77,7 @@ Create a `config.yaml` with your references and samples. If using Method A below
 
 ```yaml
 # Container image path
-container: "./dichromat.sif"
+container: "./litmus.sif"
 
 # One entry for each layer in the default mapping configuration
 reference:
@@ -140,7 +132,7 @@ precedence over `mapping.max_mismatch_ratio`. The downstream
 
 ### Mapping and coordinate conversion
 
-The image pins [PrismAlign 0.5.0](https://pypi.org/project/prismalign/0.5.0/)
+The image pins [PrismAlign 0.6.7](https://pypi.org/project/prismalign/0.6.7/)
 for alignment and [CoralSnake e52be51](https://github.com/y9c/coralsnake/commit/e52be51e7d001a62778fd29d57d548d937ccb383)
 for transcript preparation, coordinate conversion, RNA-seq QC, annotation,
 metagene profiles and sequence logos. The latter includes fixes for unnumbered
@@ -153,6 +145,28 @@ Set `ref_strand` separately on each layer. Use `mapping.max_hits` to limit
 reported alignments. A single reported alignment may still be ambiguous.
 LITMUS sorts each layer BAM downstream and converts the final unmapped
 BAM into separate gzipped FASTQs.
+
+### Genome BAM
+
+The workflow writes `genome/<sample>.bam` and its BAI. To stop after
+alignment and deduplication, request that BAM as the Snakemake target.
+Genome site calling and RNA-seq QC use this same coordinate-sorted file.
+
+```bash
+apptainer run -B /data litmus.sif -c config.yaml -j 8 genome/sample1.bam
+```
+
+Replace `sample1` with a key from `samples`.
+
+For a layer with `liftover: genome`, CoralSnake projects the alignment through
+the annotated exons. The genome CIGAR includes intronic skips. The original
+transcript alignment is stored in `TX:Z`, for example `tx1,+80,40M`.
+Fields are transcript ID, read orientation on the transcript followed by
+the zero-based leftmost transcript position, and original CIGAR. Gene ID
+(`GX`) and name (`GN`) are included when available. These are source
+annotations, not an enumeration of compatible isoforms. Direct genome
+alignments receive no inferred transcript. Multiple reported placements
+remain separate records. Deduplication still occurs within each layer.
 
 The report shows observed base conversions. Estimating the fraction of
 modified molecules requires the conversion direction, efficiency and
@@ -185,7 +199,7 @@ In this mode, you run the container directly, which internally executes Snakemak
 *   **Pros**: Portable and requires zero host-side configuration (except Apptainer).
 *   **Command**:
     ```bash
-    apptainer run -B /data dichromat.sif -c config.yaml -j 48
+    apptainer run -B /data litmus.sif -c config.yaml -j 48
     ```
     *(Note: Ensure you bind-mount your data folders using the `-B` flag as shown.)*
 

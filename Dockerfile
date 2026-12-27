@@ -1,7 +1,6 @@
 # Use ARGs for versions
 ARG SAMTOOLS_VERSION="1.24"
 ARG FALCO_VERSION="2.0.1"
-ARG BWA_MEM2_VERSION="2.3"
 ARG PYTHON_VERSION_FOR_APP="3.13"
 
 # -------- Mirror toggles (China vs rest of world) --------
@@ -34,11 +33,10 @@ ARG UV_IMAGE="ghcr.io"
 FROM ${UV_IMAGE}/astral-sh/uv:latest AS uv
 
 # ----------- Builder Stage (Heavy) -----------
-FROM python:3.13-slim-bookworm AS builder
+FROM python:3.13-slim-trixie AS builder
 
 ARG SAMTOOLS_VERSION
 ARG FALCO_VERSION
-ARG BWA_MEM2_VERSION
 ARG PYTHON_VERSION_FOR_APP
 ARG UV_DEFAULT_INDEX
 ARG APT_MIRROR
@@ -89,11 +87,11 @@ ENV VENV_PATH=/opt/venv
 RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache \
         snakemake==9.26.1 cutseq==0.0.71 markdup==0.0.29 \
-        countmut==0.2.5 prismalign==0.5.0 \
+        countmut==0.2.5 prismalign==0.6.7 bwa3==0.3.2 \
         "coralsnake @ git+${GH_BASEURL}/y9c/coralsnake.git@e52be51e7d001a62778fd29d57d548d937ccb383" \
         duckdb==1.5.5 polars==1.33.1 scipy==1.18.1 numpy==2.5.2 pysam==0.24.0 pyyaml==6.0.3 && \
     uv pip check --python ${VENV_PATH}/bin/python && \
-    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import reverse_md; assert prismalign.__version__ == "0.5.0" and reverse_md("3A5") == "5T3"' && \
+    ${VENV_PATH}/bin/python -c 'import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import reverse_md; assert prismalign.__version__ == "0.6.7" and reverse_md("3A5") == "5T3"' && \
     ${VENV_PATH}/bin/prismalign map --help > /dev/null && \
     for t in snakemake cutseq markdup countmut coralsnake prismalign; do \
         ln -s ${VENV_PATH}/bin/$t /usr/local/bin/$t; \
@@ -137,13 +135,6 @@ RUN curl -L --retry 5 --retry-all-errors --retry-delay 5 ${GH_BASEURL}/smithlabc
     chmod +x /usr/local/bin/falco && \
     rm -rf /build/falco
 
-# --- Install bwa-mem2 prebuilt Linux binary (`--adapter bwa-mem2` path) ---
-WORKDIR /build
-RUN curl -L --http1.1 --retry 5 --retry-all-errors --retry-delay 5 ${GH_BASEURL}/bwa-mem2/bwa-mem2/releases/download/v${BWA_MEM2_VERSION}/bwa-mem2-${BWA_MEM2_VERSION}_x64-linux.tar.bz2 -o bwa-mem2.tar.bz2 && \
-    tar -xjvf bwa-mem2.tar.bz2 --strip-components 1 -C /usr/local/bin && \
-    chmod +x /usr/local/bin/bwa-mem2* && \
-    rm -rf /build/bwa-mem2.tar.bz2
-
 # --- CLEANUP ---
 # Drop bytecode and test/docs trees, and remove the uv/uvx launchers which are
 # only needed at build time but would otherwise be copied into the final
@@ -159,7 +150,7 @@ RUN find /opt -name "__pycache__" -type d -exec rm -rf {} + && \
 
 
 # ----------- Final Stage -----------
-FROM python:3.13-slim-bookworm AS final
+FROM python:3.13-slim-trixie AS final
 
 ENV DEBIAN_FRONTEND=noninteractive
 LABEL org.opencontainers.image.title="LITMUS"
@@ -174,7 +165,7 @@ RUN if [ -n "${APT_MIRROR}" ]; then \
     fi && \
     apt-get update && \
     apt-get -y --no-install-recommends install \
-    ca-certificates zlib1g libbz2-1.0 liblzma5 liblua5.4-0 && \
+    ca-certificates libgomp1 libstdc++6 zlib1g libbz2-1.0 liblzma5 liblua5.4-0 && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Copy only necessary folders/bins from builder to keep size minimal
