@@ -34,6 +34,9 @@ To generate an Apptainer `.sif` image for cluster use from the local Docker daem
 make sif
 ```
 
+SIF builds use XZ with 512 KiB blocks. For clusters without XZ support,
+run `make sif SIF_COMPRESSION="-comp gzip"`.
+
 To submit a build job to a SLURM cluster (converts Dockerfile to `.def` and builds `.sif`):
 ```bash
 make build

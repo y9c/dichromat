@@ -7,6 +7,7 @@ DOCKER_ORG=y9c
 DOCKER_IMAGE=ghcr.io/$(DOCKER_ORG)/$(NAME)
 
 # Files
+SIF_COMPRESSION ?= -comp xz -b 512K -Xbcj x86
 SIF_FILE=development/$(NAME).sif
 ARCHIVE=litmus-$(VERSION)-$(shell git rev-parse --short HEAD)
 DEF_FILE=$(NAME).def
@@ -36,11 +37,11 @@ def: $(DOCKER_FILE) ## Convert Dockerfile to Apptainer definition file (.def)
 
 # Build Apptainer image (.sif) from the local Docker daemon
 sif: ## Build Apptainer image (.sif) from the local Docker image
-	$(MODULE_INIT) && apptainer build --force --fakeroot $(SIF_FILE) docker-daemon://$(NAME):latest
+	$(MODULE_INIT) && apptainer build --mksquashfs-args '$(SIF_COMPRESSION)' --force --fakeroot $(SIF_FILE) docker-daemon://$(NAME):latest
 
 # Submit a SLURM job to build the SIF (useful for clusters without root/fakeroot)
 build: def ## Submit a SLURM job to build the SIF on the cluster
-	sbatch --cpus-per-task=64 --mem=64G --partition=normal --job-name=build_$(NAME) --output=build_sif_%j.log --wrap="/bin/bash -c 'export PATH=\"$$PATH\" && export APPTAINER_CACHEDIR=\"$$PWD/.apptainer_cache\" && $(MODULE_INIT) && unset http_proxy https_proxy all_proxy NO_PROXY && apptainer build --force --fakeroot --ignore-fakeroot-command $(SIF_FILE) $(DEF_FILE)'"
+	sbatch --cpus-per-task=64 --mem=64G --partition=normal --job-name=build_$(NAME) --output=build_sif_%j.log --wrap="/bin/bash -c 'export PATH=\"$$PATH\" && export APPTAINER_CACHEDIR=\"$$PWD/.apptainer_cache\" && $(MODULE_INIT) && unset http_proxy https_proxy all_proxy NO_PROXY && apptainer build --mksquashfs-args '$(SIF_COMPRESSION)' --force --fakeroot --ignore-fakeroot-command $(SIF_FILE) $(DEF_FILE)'"
 
 # --- Testing & Cleanup ---
 

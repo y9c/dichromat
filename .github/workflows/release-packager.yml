@@ -70,7 +70,8 @@ jobs:
           DOCKER_IMAGE_URI: docker://ghcr.io/${{ github.repository_owner }}/litmus@${{ steps.build_and_push_docker.outputs.digest }}
         run: |
           echo "Building SIF file: $SIF_FILENAME"
-          apptainer build "$SIF_FILENAME" "$DOCKER_IMAGE_URI"
+          apptainer build --mksquashfs-args "-comp xz -b 512K -Xbcj x86" "$SIF_FILENAME" "$DOCKER_IMAGE_URI"
+          stat --format="SIF bytes: %s" "$SIF_FILENAME" >> "$GITHUB_STEP_SUMMARY"
           sha256sum "$SIF_FILENAME" > "$SIF_FILENAME.sha256"
           echo "SIF_FILE_PATH=$SIF_FILENAME" >> $GITHUB_ENV
 
@@ -107,6 +108,14 @@ jobs:
             falco -o qc smoke.fq.gz >/dev/null
             python /pipeline/src/report_html.py qc qc.html "$(ls qc/*/fastqc_data.txt)"
             [ -s qc.html ] && echo "  qc.html OK ($(du -h qc.html | cut -f1))"
+          '
+
+      - name: Verify mapping and counts inside the compressed image
+        run: |
+          apptainer exec -B "$PWD":/workspace --pwd /workspace litmus.sif bash -ec '
+            python test_mapping.py
+            python test_liftover.py
+            python test_reports.py
           '
 
       # 8. Create or update a "Nightly Build" pre-release and upload the new SIF file

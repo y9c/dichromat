@@ -128,17 +128,15 @@ RUN curl -L --retry 5 --retry-all-errors --retry-delay 5 ${GH_BASEURL}/smithlabc
     chmod +x /usr/local/bin/falco && \
     rm -rf /build/falco
 
-# --- CLEANUP ---
-# Drop bytecode and test/docs trees, and remove the uv/uvx launchers which are
-# only needed at build time but would otherwise be copied into the final
-# image.
-# NOTE: we deliberately do NOT strip *.so files - wheels are already stripped,
-# and `strip` breaks page alignment of scipy's bundled OpenBLAS
-# (libscipy_openblas64_*.so) so `import numpy/scipy` fails at runtime
-# (caught by the SIF smoke-test).
-RUN find /opt -name "__pycache__" -type d -exec rm -rf {} + && \
-    find /opt -name "*.pyc" -delete && \
-    (find /opt -type d \( -name tests -o -name test -o -name docs -o -name doc -o -name examples \) -prune -exec rm -rf {} + 2>/dev/null || true) && \
+# Only the x86-64 Linux solver is used. Keep BLAS and other wheels intact.
+RUN set -eu; \
+    site=$("${VENV_PATH}/bin/python" -c 'import sysconfig; print(sysconfig.get_path("platlib"))'); \
+    cbc="$site/pulp/solverdir/cbc"; \
+    test -x "$cbc/linux/i64/cbc"; \
+    rm -rf "$cbc/osx" "$cbc/win" "$cbc/linux/arm64" "$cbc/linux/i32"; \
+    find "$site/pysam" -type f -name '*.so' -exec strip --strip-debug {} +; \
+    find "$site/pysam" -type f -name '*.c' -delete; \
+    find /opt -type d \( -name __pycache__ -o -name tests -o -name test -o -name docs -o -name doc -o -name examples \) -prune -exec rm -rf {} +; \
     rm -f /usr/local/bin/uv /usr/local/bin/uvx
 
 
@@ -148,6 +146,7 @@ FROM python:3.13-slim-trixie AS final
 ENV DEBIAN_FRONTEND=noninteractive
 LABEL org.opencontainers.image.title="LITMUS"
 LABEL org.opencontainers.image.description="Library-aware RNA modification analysis from conversion sequencing"
+ENV PYTHONDONTWRITEBYTECODE=1
 ENV PIPELINE_HOME=/pipeline
 ENV APP_VENV_PATH=/opt/app_venv
 ENV PATH="${APP_VENV_PATH}/bin:/usr/local/bin:$PATH"
@@ -169,7 +168,9 @@ WORKDIR ${PIPELINE_HOME}
 COPY ./src/ ${PIPELINE_HOME}/src/
 COPY ./Snakefile ./default.yaml ./entrypoint ./VERSION ${PIPELINE_HOME}/
 
-RUN chmod +x ${PIPELINE_HOME}/entrypoint
+RUN chmod +x ${PIPELINE_HOME}/entrypoint && \
+    find /usr/local/lib /opt -type d -name __pycache__ -prune -exec rm -rf {} + && \
+    python -c 'import pulp; assert pulp.PULP_CBC_CMD(msg=False).available()'
 # Exercise installed tools on synthetic data without shipping test files.
 RUN --mount=type=bind,source=config.yaml,target=/pipeline/config.yaml \
     --mount=type=bind,source=config_ecoli.yaml,target=/pipeline/config_ecoli.yaml \
