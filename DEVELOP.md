@@ -38,21 +38,7 @@ SIF builds use Zstandard with 256 KiB blocks. Use
 `make sif SIF_COMPRESSION="-comp gzip"` for older systems or
 `make sif SIF_COMPRESSION="-comp xz -b 512K -Xbcj x86"` for the smallest image.
 
-[Compression benchmark](https://github.com/y9c/litmus/actions/runs/52111050106)
-on one Ubuntu runner. Values are median seconds over six rotated runs,
-including container startup. Mapping uses 30,000 synthetic 75 nt fragments
-per layout, two threads and prebuilt indexes. Sorted SAM records matched
-across all three images for each layout.
-
-| Image | MiB | Imports | Single-end | Paired-end |
-| --- | ---: | ---: | ---: | ---: |
-| v0.2.0 gzip | 228.4 | 3.71 | 3.46 | 18.63 |
-| Slim XZ | 138.3 | 9.23 | 5.50 | 20.74 |
-| Slim Zstandard | 161.1 | 3.93 | 3.74 | 18.91 |
-
-Run **SIF comparison** manually in Actions to compare v0.2.0 with
-two repacks of the current nightly image.
-
+See the [SIF compression comparison](https://github.com/y9c/litmus/actions/runs/52111050106) for size and runtime measurements.
 
 To submit a build job to a SLURM cluster (converts Dockerfile to `.def` and builds `.sif`):
 ```bash
