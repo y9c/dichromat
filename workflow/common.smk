@@ -182,15 +182,29 @@ if not isinstance(PILEUP_CT, bool):
     raise ValueError("pileup_ct must be true or false")
 TARGET_BASE = "C" if PILEUP_CT else "A"
 
+# Single-channel PrismAlign defaults to Y1/Z1. Keep the downstream gate
+# consistent with the two-channel workflow, including lifted alignments.
+for layer in _pipeline_layers:
+    classes = layer.get("mutation_classes")
+    if not classes and layer.get("scheme") in ("BS", "A2G"):
+        src, dst = ("C", "T") if layer["scheme"] == "BS" else ("A", "G")
+        classes = [dict(name=f"{src}_to_{dst}", source=src, target=dst)]
+    if classes and len(classes) == 1:
+        item = classes[0]
+        if not isinstance(item, dict):
+            item = dict(source=item[0], target=item[1],
+                        conv_tag=item[2] if len(item) > 2 else None,
+                        match_tag=item[3] if len(item) > 3 else None)
+        if item.get("conv_tag") not in (None, "Yf") or item.get("match_tag") not in (None, "Zf"):
+            raise ValueError(f"{layer['key']}: LITMUS single conversion requires Yf/Zf")
+        layer["mutation_classes"] = [dict(item, conv_tag="Yf", match_tag="Zf")]
+
 MIN_MAPPING_RATIO = config.get("min_mapping_ratio", 0.8)
 # The container passes default.yaml to Snakemake before the run config.
-# Apply the legacy count only after resolving both optional thresholds.
 MAX_MISMATCHES = config.get("max_mismatches")
 MAX_MISMATCH_RATIO = config.get("max_mismatch_ratio")
 if MAX_MISMATCH_RATIO is None:
     MAX_MISMATCH_RATIO = _mapping_cfg.get("max_mismatch_ratio")
-if MAX_MISMATCHES is None and MAX_MISMATCH_RATIO is None:
-    MAX_MISMATCHES = 2
 
 MISMATCH_ARGS = []
 if MAX_MISMATCHES is not None:

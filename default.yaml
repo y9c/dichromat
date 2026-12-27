@@ -32,7 +32,7 @@ min_len: 20
 # ``filter:`` in the ``mapping:`` block overrides these for layers that declare
 # their own.
 #   min_mapping_ratio: fraction of the read that must align (0.8 default).
-# With neither limit set, allow up to 2 unexpected substitutions.
+# PrismAlign defaults to floor(effective length / 25), bounded to 2–10.
 # Set a ratio alone to replace that default, or set both to apply both.
 min_mapping_ratio: 0.8
 max_mismatches: null

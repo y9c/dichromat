@@ -102,7 +102,7 @@ def _run_mapping(limits, accepted, *, container_defaults=False):
 def test_mapping():
     default = ["hit", "one"]
     all_hits = [*default, "three"]
-    _run_mapping({}, {"SE": default, "PE": default})
+    _run_mapping({}, {"SE": all_hits, "PE": all_hits})
     _run_mapping(
         {"max_mismatch_ratio": 0.03},
         {"SE": all_hits, "PE": all_hits},
