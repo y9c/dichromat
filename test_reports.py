@@ -78,5 +78,50 @@ def test_reports():
         assert 'id="logo"' not in (root / "sites.html").read_text()
 
 
+def test_assay_target():
+    import yaml
+
+    repo = Path(__file__).resolve().parent
+    for template, ct, scheme in [
+        ("config.yaml", True, "CAM"),
+        ("config_ecoli.yaml", False, "MK"),
+    ]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = yaml.safe_load((repo / template).read_text())
+            config.pop("container")
+            config["pileup_ct"] = ct
+            for layer in config["mapping"]["layers"]:
+                if layer["scheme"] == "MK":
+                    layer["scheme"] = scheme
+            (root / "config.yaml").write_text(yaml.safe_dump(config))
+            data = root / "internal_files/pileup/per_sample/sample1.genome.tsv.gz"
+            data.parent.mkdir(parents=True)
+            with gzip.open(data, "wt") as out:
+                out.write("chrom\tpos\tstrand\tmotif\tu0\tu1\tm0\tm1\n")
+                for i, base in enumerate("AC", 1):
+                    out.write(f"chr1\t{i}\t+\t{'G' * 15}{base}{'G' * 15}\t0\t3\t0\t1\n")
+            target = "internal_files/stats/ratio/by_motif/sample1.genome.tsv"
+            subprocess.run(
+                [
+                    "snakemake",
+                    target,
+                    "-s",
+                    repo / "Snakefile",
+                    "--cores",
+                    "1",
+                    "--configfiles",
+                    "config.yaml",
+                    "--allowed-rules",
+                    "motif_rate",
+                ],
+                cwd=root,
+                check=True,
+            )
+            header, row = (root / target).read_text().splitlines()
+            assert row.split("\t")[0] == ("GCG" if ct else "GAG")
+
+
 if __name__ == "__main__":
     test_reports()
+    test_assay_target()

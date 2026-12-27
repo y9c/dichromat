@@ -16,8 +16,13 @@ junctions and direct genome hits appear in one coordinate-sorted BAM.
 Use Apptainer on x86-64 Linux with AVX2. The image includes Snakemake.
 
 ```bash
-apptainer build litmus.sif docker://ghcr.io/y9c/litmus:latest
+base=https://github.com/y9c/litmus/releases/download/nightly-build
+curl -fLO "$base/litmus.sif"
+curl -fLO "$base/litmus.sif.sha256"
+sha256sum -c litmus.sif.sha256
 ```
+
+Alternatively, build from [GHCR](https://github.com/y9c/litmus/pkgs/container/litmus) with `apptainer build litmus.sif docker://ghcr.io/y9c/litmus:latest`.
 
 Choose a template and save it as `config.yaml`. Replace the reference and
 read paths, then set the adapter and conversion profile for your assay.
@@ -41,6 +46,8 @@ apptainer run -B /data litmus.sif -c config.yaml -j 8 genome/sample1.bam
 ```
 
 ## Configuration
+
+Set `pileup_ct: true` for C→T site counts and motif reports. The default is A→G.
 
 Each `mapping.layers` key needs a matching `reference` entry. Set
 `mapping.library` to `F`, `R` or `U` for sense, antisense or unstranded R1.

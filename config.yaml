@@ -1,20 +1,11 @@
-# ============================================================================
-# LITMUS pipeline config — Homo sapiens m6A (GLORI), multi-layer
-#
-# Mirrors the classic litmus mapping cascade (see the reference Snakefile):
-#   premap  (contamination, hisat3n) -> mainmap (genes + transcript, bwamem3)
-#   -> remap (genome rescue, hisat3n, spliced).
-# The Snakefile derives the active layers from this ``mapping:`` block and
-# generates the prismalign pipeline YAML that prismalign consumes.
-# ============================================================================
-
-container: "development/litmus.sif"
+# Human transcript and genome mapping
+container: "./litmus.sif"
 batch: "human_m6a"
 
 # Mapping layers (order = priority).  Each ``key`` auto-associates with the
 # matching ``reference:`` entry below.
 mapping:
-  threads: 128
+  threads: 8
   index_dir: internal_files/ref/map_index
   layers:
     # ---- premap: contamination removal (hisat3n, self-converting) ----
@@ -22,6 +13,9 @@ mapping:
       role: pre
       engine: hisat3n
       scheme: PLAIN              # hisat3n self-converts A->G; engine feeds original reads
+      mutation_classes: &conversions
+        - {name: A_to_G, source: A, target: G}
+        - {name: C_to_T, source: C, target: T}
       engine_kwargs:
         no_splice: true
         extra_args: "--np 0 --rdg 5,3 --rfg 5,3 --sp 9,3 --mp 3,1 --score-min L,-2,-0.8"
@@ -59,6 +53,7 @@ mapping:
       engine: hisat3n
       scheme: PLAIN
       splice: true
+      mutation_classes: *conversions
       engine_kwargs:
         extra_args: "--avoid-pseudogene --np 0 --rdg 5,3 --rfg 5,3 --sp 9,3 --mp 3,1 --score-min L,-3,-0.5"
       filter:
@@ -73,27 +68,25 @@ mapping:
 reference:
   - key: contamination
     fa:
-      - ~/reference/contamination/contamination.fa
-      - /data/project/changye/chye/projects/m6A_new/ref/PET28a-tadA.fa
+      - /data/ref/contamination.fa
     mutation: false        # masking layer: mapped but not site-called
 
   - key: genes
     fa:
-      - ~/rawdata_public/GLORI_v3/ref.fa
-      - ~/reference/genes/Homo_sapiens.rRNA_tRNA_sncRNA.fa
+      - /data/ref/Homo_sapiens.rRNA_tRNA_sncRNA.fa
     # no liftover -> mutation defaults to true (site-called on its own BAM)
 
   - key: transcript
-    gtf: ~/reference/genome/Homo_sapiens/GRCh38.release110.gtf
+    gtf: /data/ref/GRCh38.release110.gtf
     liftover: genome       # lifted into the genome BAM; not site-called separately
 
   - key: genome
-    fa: ~/reference/genome/Homo_sapiens/GRCh38.fa
-    gtf: ~/reference/genome/Homo_sapiens/GRCh38.release110.gtf
-    hisat3n: ~/reference/genome/Homo_sapiens/hisat2_tx_3n/GRCh38.release110.3n
+    fa: /data/ref/GRCh38.fa
+    gtf: /data/ref/GRCh38.release110.gtf
+    hisat3n: /data/ref/hisat2_tx_3n/GRCh38.release110.3n
 
 samples:
   sample1:
     data:
-      - R1: ~/scratch/debug.fq.gz
+      - R1: /data/sample1_R1.fq.gz
     adapter: "GACGTGTGCTCTTCCGATCTNNNNNNNNXXXXXX-XXXAGATCGGAAGAGCGTCGTGT"

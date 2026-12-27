@@ -1,18 +1,11 @@
-# ============================================================================
-# LITMUS pipeline config — E. coli GLORI m6A, GENOME-ONLY single layer
-#
-# Uses the genome-only prismalign pipeline (``pipeline_genome_only.yaml``),
-# MK scheme (A->G + C->T), single bwamem3 genome layer.  No contamination /
-# genes / transcript layers.
-# ============================================================================
-
-container: "development/litmus.sif"
+# E. coli genome mapping
+container: "./litmus.sif"
 batch: "ecoli_genome"
 
 # Mapping layers (single genome layer; the Snakefile generates the prismalign
 # pipeline YAML from this block).
 mapping:
-  threads: 128
+  threads: 8
   index_dir: internal_files/ref/map_index
   layers:
     - key: genome
@@ -28,11 +21,11 @@ mapping:
 
 reference:
   - key: genome
-    fa: /data/project/changye/chye/projects/m6A_new/workspaces/workspace_ecoli_glori_genome/ref/genome.fa
-    gtf: /data/project/changye/chye/projects/m6A_new/workspaces/workspace_ecoli_glori_genome/ref/genome.gtf.gz
+    fa: /data/ref/genome.fa
+    gtf: /data/ref/genome.gtf.gz
 
 samples:
-  Rep1:
+  sample1:
     data:
-      - R1: /data/project/changye/chye/projects/m6A_new/workspaces/workspace_ecoli_glori_genome/Rep1.fastq
+      - R1: /data/sample1_R1.fq.gz
     adapter: "GACGTGTGCTCTTCCGATCTNNNNNNNNXXXXXX+XXXAGATCGGAAGAGCGTCGTGT"

@@ -129,7 +129,7 @@ else:
 # Expand user paths and resolve relative paths in every reference value.
 # Path-valued reference fields that get ~/relative expansion.  Non-path
 # fields (e.g. ``liftover: genome``) must be left untouched.
-_REF_PATH_FIELDS = {"fa", "gtf", "hisat3n", "bwa_mem2", "index"}
+_REF_PATH_FIELDS = {"fa", "gtf", "hisat3n", "bwamem3", "index"}
 
 
 def _resolve_ref_value(v):
@@ -184,7 +184,11 @@ for s, v in samples_dict.items():
     SAMPLE2ADAPTER[s] = v.get("adapter", config.get("adapter", ""))
     if "group" in v:
         GROUP2SAMPLE[v["group"]].append(s)
+    if not isinstance(v.get("data"), list) or not v["data"]:
+        raise ValueError(f"Sample {s} needs at least one input run")
     for i, v2 in enumerate(v["data"], 1):
+        if not isinstance(v2, dict) or set(v2) not in ({"R1"}, {"R1", "R2"}) or not all(v2.values()):
+            raise ValueError(f"Sample {s} run {i} requires R1 and optionally R2")
         r = f"run{i}"
         SAMPLE2DATA[str(s)][r] = {
             k: os.path.expanduser(v3) for k, v3 in dict(v2).items()
@@ -204,53 +208,24 @@ for s, v in samples_dict.items():
 _mapping_cfg = config.get("mapping", {})
 if not isinstance(_mapping_cfg, dict) or not _mapping_cfg.get("layers"):
     raise SystemExit("config 'mapping' block missing or has no 'layers'")
-_pipeline_layers = [l for l in _mapping_cfg.get("layers", []) if l.get("key")]
+_pipeline_layers = _mapping_cfg["layers"]
+if not isinstance(_pipeline_layers, list) or any(
+    not isinstance(layer, dict) or not layer.get("key") for layer in _pipeline_layers
+):
+    raise ValueError("Each mapping layer needs a key")
 # The generated prismalign pipeline YAML path (written by prepare_mapping
 # into the run/workspace directory, so each run gets its own copy).
 PIPELINE_PATH = "mapping.generated.yaml"
-LAYER_KEYS = [str(l.get("key")) for l in _pipeline_layers]
+LAYER_KEYS = [str(layer["key"]) for layer in _pipeline_layers]
+if len(set(LAYER_KEYS)) != len(LAYER_KEYS):
+    raise ValueError("Duplicate mapping layer key")
 
-# Derive the base-change / secondary-change (the conversion chemistry) from
-# the first layer's ``scheme``, falling back to an explicit
-# ``mutation_classes`` override when a layer declares one.  base_change is the
-# comma-joined source bases (e.g. "A,C"); secondary_change the targets
-# (e.g. "G,T").  MK -> A->G + C->T.  This mirrors prismalign's scheme registry
-# (prismalign/schemes.py) so the Snakefile needs no prismalign import.
-_SCHEME_CLASSES = {
-    "MK": (("A", "G"), ("C", "T")),
-    "KM": (("G", "A"), ("T", "C")),
-    "BS": (("C", "T"),),
-    "SLAM": (("T", "C"),),
-    "A2G": (("A", "G"),),
-    "PLAIN": (("A", "A"),),
-    "THREE": (("A", "G"), ("C", "T")),
-}
+# The assay target is independent of the first mapping layer (often a mask).
+PILEUP_CT = config.get("pileup_ct", False)
+if not isinstance(PILEUP_CT, bool):
+    raise ValueError("pileup_ct must be true or false")
+TARGET_BASE = "C" if PILEUP_CT else "A"
 
-_first_mut_classes = next(
-    (l.get("mutation_classes") for l in _pipeline_layers if l.get("mutation_classes")),
-    None,
-)
-if _first_mut_classes:
-    BASE_CHANGE = ",".join(str(c.get("source")) for c in _first_mut_classes)
-    SECONDARY_CHANGE = ",".join(str(c.get("target")) for c in _first_mut_classes)
-else:
-    _first_scheme = next(
-        (l.get("scheme") for l in _pipeline_layers if l.get("scheme")),
-        None,
-    )
-    if not _first_scheme or _first_scheme not in _SCHEME_CLASSES:
-        raise ValueError(
-            f"Cannot derive conversion chemistry: no layer declares "
-            f"`mutation_classes` and no layer declares a known `scheme` "
-            f"(got {_first_scheme!r}); known schemes: {sorted(_SCHEME_CLASSES)}."
-        )
-    _first_classes = _SCHEME_CLASSES[_first_scheme]
-    BASE_CHANGE = ",".join(c[0] for c in _first_classes)
-    SECONDARY_CHANGE = ",".join(c[1] for c in _first_classes)
-
-# Global alignment filters (used by map_cascade / countmut).  The per-layer
-# ``filter:`` in the mapping block overrides these for the layer that declares
-# them.
 MIN_MAPPING_RATIO = config.get("min_mapping_ratio", 0.8)
 # The container passes default.yaml to Snakemake before the run config.
 # Apply the legacy count only after resolving both optional thresholds.
@@ -311,7 +286,7 @@ SITE_REF_KEY = next(iter(_liftover_targets), "genome")
 HAS_GENOME = SITE_REF_KEY in LAYER_KEYS
 # The site reference layer's engine decides how its reference is bound: a
 # spliced hisat3n layer uses a prebuilt ``.3n`` index prefix, while a plain
-# bwa-mem2 layer (e.g. genome-only bacteria) is bound by FASTA only.
+# bwamem3 layer (e.g. genome-only bacteria) is bound by FASTA only.
 _SITE_REF_LAYER = next((l for l in _pipeline_layers if l.get("key") == SITE_REF_KEY), {})
 GENOME_ENGINE = str(_SITE_REF_LAYER.get("engine", ""))
 GENOME_HAS_HISAT3N = "hisat3n" in GENOME_ENGINE
@@ -694,21 +669,7 @@ rule report_qc_trimmed:
 
 
 # ---------------------------------------------------------------------------
-# 3a. Premap: contamination removal
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# 3a'. Competitive mapping cascade (single prismalign pipeline command)
-#
-# Replaces the old premap_align_* + mainmap_align_* + remap_align_* rules with
-# one ``prismalign -p mapping.generated.yaml`` invocation. The pipeline config
-# describes the layered logic (contamination -> genes -> transcript -> genome);
-# references, reads and outputs are bound here via each layer's ``key``. It
-# emits one BAM per layer (contamination/genes/transcript/genome) plus the
-# final unmapped reads, so downstream combine_bams / stats / count_reads keep
-# working unchanged.
-# ---------------------------------------------------------------------------
+# Map all active layers in one PrismAlign process.
 
 rule map_cascade:
     input:
@@ -1154,7 +1115,7 @@ rule run_countmut:
         # needed).  All downstream consumers guard on u1+m1>0.
         site_filter=lambda wildcards: (
             'base == \\"C\\" and (c + t) > 0'
-            if config.get("pileup_ct", False)
+            if PILEUP_CT
             else 'base == \\"A\\" and (a + g) > 0'
         ),
         # \t is expanded by the C core (\t in --fmt-header; Lua string
@@ -1162,7 +1123,7 @@ rule run_countmut:
         fmt_header="chrom\\tpos\\tstrand\\tmotif\\tu0\\tu1\\tm0\\tm1",
         output_fmt=lambda wildcards: (
             "{chrom}\\t{pos+1}\\t{strand}\\t{motif}\\t{c.0}\\t{c.1}\\t{t.0}\\t{t.1}"
-            if config.get("pileup_ct", False)
+            if PILEUP_CT
             else "{chrom}\\t{pos+1}\\t{strand}\\t{motif}\\t{a.0}\\t{a.1}\\t{g.0}\\t{g.1}"
         ),
     threads: 64
@@ -1194,11 +1155,11 @@ rule motif_rate:
     output:
         INTERNALDIR / f"stats/ratio/by_motif/{{sample}}.{{reftype}}.tsv",
     params:
-        target_base=BASE_CHANGE.split(",")[0].upper(),
+        target_base=TARGET_BASE,
     benchmark:
         BENCHDIR / "motif_rate_{sample}_{reftype}.benchmark.txt"
     shell:
-        "zcat {input.pileup} | awk -F '\\t' -v target=\"{params.target_base}\" "
+        "gzip -dc {input.pileup:q} | awk -F '\\t' -v target=\"{params.target_base}\" "
         '\'BEGIN{{OFS="\\t";print "Motif","Count","Unconverted","Depth","Ratio","Count_all","Unconverted_all","Depth_all","Ratio_all"}} '
         "NR>1 && ($5+$6+$7+$8+0)>0{{ "
         "m=toupper(substr($4,15,3)); "
@@ -1371,7 +1332,7 @@ rule mqc_sites:
             reftype=SITE_REFTYPES,
         ),
     params:
-        target_base=BASE_CHANGE.split(",")[0],
+        target_base=TARGET_BASE,
         reftype_tables=lambda wildcards, output: " ".join(
             f"--reftype-table {r}={output.reftype_tables[i]}"
             for i, r in enumerate(SITE_REFTYPES)
@@ -1451,7 +1412,7 @@ rule report_sites:
     params:
         samples=list(SAMPLE2DATA),
         genome_args=lambda wildcards, input: ["--by-motif-genome", *input.by_genome] if input.by_genome else [],
-        target_base=BASE_CHANGE.split(",")[0].upper(),
+        target_base=TARGET_BASE,
         reftypes=SITE_REFTYPES,
     shell:
         """
