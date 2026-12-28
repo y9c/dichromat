@@ -11,8 +11,8 @@ version = Path(__file__).resolve().parents[2].joinpath("VERSION").read_text().st
 version = os.getenv("SIF_TAG", version).removeprefix("v")
 ink, muted, teal = "#17354a", "#526f80", "#007e78"
 svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="866" viewBox="0 0 1390 866">',
-    '<rect width="1390" height="866" fill="white" rx="16"/>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="632" viewBox="0 0 1390 632">',
+    '<rect width="1390" height="632" fill="white" rx="16"/>',
 ]
 
 
@@ -64,22 +64,22 @@ def resources(key):
 
 metrics = [resources(k) for k, _, _ in libraries]
 max_time, max_mem = map(max, zip(*metrics))
-label(30, 47, f"LITMUS   /   v{version}", 28, teal, True)
-label(321, 47, "Mapping yield and simulation accuracy", 29, ink, True)
-label(1360, 45, f"FASTQ → HTML    /    {cores} cores", 19, muted, True, "end")
-path("M30 68H1360", "#dae6ea", 1)
-label(30, 102, "Library", 18, muted, True)
-label(30, 129, "Profile · Clean R1", 16, muted)
-label(222, 102, "R1 length (nt)", 18, ink, True)
-label(583, 102, "Target mapping (%)", 17, muted)
+label(30, 32, f"LITMUS   /   v{version}", 28, teal, True)
+label(321, 32, "Mapping yield and simulation accuracy", 29, ink, True)
+label(1360, 31, f"FASTQ → HTML    /    {cores} cores", 19, muted, True, "end")
+path("M30 45H1360", "#dae6ea", 1)
+label(30, 69, "Library", 18, muted, True)
+label(30, 92, "Profile · Clean R1", 16, muted)
+label(222, 69, "R1 length (nt)", 18, ink, True)
+label(583, 69, "Target mapping (%)", 17, muted)
 for i, v in enumerate(i / 7 for i in range(8)):
     svg.append(
-        f'<rect x="{786 + i * 22}" y="87" width="22" height="16" fill="{shade(v)}"/>'
+        f'<rect x="{786 + i * 22}" y="55" width="22" height="16" fill="{shade(v)}"/>'
     )
-label(778, 102, "0", 16, muted, False, "end")
-label(970, 102, "100", 16, muted)
+label(778, 69, "0", 16, muted, False, "end")
+label(970, 69, "100", 16, muted)
 for i in range(13):
-    label(250 + 61 * i, 135, f"{20 + 10 * i}–{29 + 10 * i}", 14, muted, True, "middle")
+    label(250 + 61 * i, 92, f"{20 + 10 * i}–{29 + 10 * i}", 14, muted, True, "middle")
 icons = [
     ("s / 1M reads", 1100, "#bc632e", "M0 -9a10 10 0 1 0 .01 0 M0 -5v6l5 2 M-3 -13h6"),
     (
@@ -90,13 +90,13 @@ icons = [
     ),
 ]
 for title, x, color, d in icons:
-    svg.append(f'<g transform="translate({x} 98)">')
+    svg.append(f'<g transform="translate({x} 64)">')
     path(d, color)
     svg.append("</g>")
-    label(x, 134, title, 18, ink, True, "middle")
+    label(x, 92, title, 18, ink, True, "middle")
 for j, (key, name, profile) in enumerate(libraries):
     data = root / key
-    y = 154 + j * 72
+    y = 102 + j * 55
     with (data / "yield.tsv").open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
 
@@ -107,10 +107,10 @@ for j, (key, name, profile) in enumerate(libraries):
             if bin_id is None or int(r["nt"]) // 10 == bin_id
         )
 
-    path(f"M30 {y + 61}H1360", "#edf1f4", 1)
+    path(f"M30 {y + 50}H1360", "#edf1f4", 1)
     total = count("clean")
-    label(30, y + 24, name, 20, ink, True)
-    label(30, y + 49, f"{profile}  ·  {total:,}", 16, muted)
+    label(30, y + 20, name, 20, ink, True)
+    label(30, y + 42, f"{profile}  ·  {total:,}", 16, muted)
     peak = max(count("clean", b) for b in range(2, 15))
     if sum(count("clean", b) for b in range(2, 15)) != total:
         raise ValueError("Extend plot bins for lengths outside 20–149 nt")
@@ -118,13 +118,13 @@ for j, (key, name, profile) in enumerate(libraries):
         x = 250 + 61 * i
         n = count("clean", i + 2)
         if not n:
-            label(x, y + 25, "–", 18, "#96adb9", False, "middle")
+            label(x, y + 20, "–", 18, "#96adb9", False, "middle")
             continue
         target = count("target", i + 2)
         rate = target / n
         w = 58 * n / peak
         svg.append(
-            f'<rect x="{x - 29}" y="{y}" width="58" height="36" rx="4" fill="{shade(rate)}"><title>{target:,} / {n:,}</title></rect>'
+            f'<rect x="{x - 29}" y="{y}" width="58" height="28" rx="4" fill="{shade(rate)}"><title>{target:,} / {n:,}</title></rect>'
         )
         if n < 500:
             svg.append(
@@ -132,7 +132,7 @@ for j, (key, name, profile) in enumerate(libraries):
             )
         label(
             x,
-            y + 24,
+            y + 20,
             f"{rate * 100:.1f}",
             17,
             "white" if rate > 0.844 else ink,
@@ -140,31 +140,31 @@ for j, (key, name, profile) in enumerate(libraries):
             "middle",
         )
         svg.append(
-            f'<rect x="{x - 29}" y="{y + 38}" width="{w:.2f}" height="18" fill="#d6e5f6"/>'
+            f'<rect x="{x - 29}" y="{y + 30}" width="{w:.2f}" height="18" fill="#d6e5f6"/>'
         )
-        label(x, y + 52, f"{n:,}", 13, muted, False, "middle")
+        label(x, y + 44, f"{n:,}", 13, muted, False, "middle")
     sec, rss = metrics[j]
     values = [f"{sec:,.1f}", f"{rss / 1024:,.0f} MiB"]
     for i, (_, x, color, _) in enumerate(icons):
-        label(x, y + 23, values[i], 19, ink, True, "middle")
-        bar(x - 65, y + 42, 130, (sec / max_time, rss / max_mem)[i], color)
+        label(x, y + 19, values[i], 19, ink, True, "middle")
+        bar(x - 65, y + 36, 130, (sec / max_time, rss / max_mem)[i], color)
 
 with (root / "mixed/lengths.tsv").open() as f:
     truth = list(csv.DictReader(f, delimiter="\t"))
-label(30, 540, "Known origin", 22, ink, True)
-label(222, 540, "Original length per mate (nt)", 17, muted, True)
-label(1000, 540, "Both mates correct (%)", 17, muted, True, "end")
-label(1070, 540, "All lengths", 18, ink, True)
-path("M1030 529V755", "#dae6ea", 1)
+label(30, 398, "Known origin", 22, ink, True)
+label(222, 398, "Original length per mate (nt)", 17, muted, True)
+label(1000, 398, "Both mates correct (%)", 17, muted, True, "end")
+label(1070, 398, "All lengths", 18, ink, True)
+path("M1030 385V565", "#dae6ea", 1)
 low = min(80, min(100 * int(r["correct"]) // int(r["total"]) for r in truth) // 20 * 20)
-scale = 140 / (100 - low)
+scale = 100 / (100 - low)
 for tick in range(low, 101, (100 - low) // 4):
-    y = 723 - (tick - low) * scale
+    y = 533 - (tick - low) * scale
     path(f"M222 {y}H1008", "#dfe9ed", 1)
     label(203, y + 5, tick, 15, muted, False, "end")
 for i, r in enumerate(truth):
     label(
-        250 + 729 * i / max(1, len(truth) - 1), 756, r["nt"], 16, muted, True, "middle"
+        250 + 729 * i / max(1, len(truth) - 1), 566, r["nt"], 16, muted, True, "middle"
     )
 correct = sum(int(r["correct"]) for r in truth)
 for j, (name, field, color, denom) in enumerate(
@@ -173,7 +173,7 @@ for j, (name, field, color, denom) in enumerate(
         ("Recall", "total", "#b14f22", "input"),
     ]
 ):
-    y = 607 + 74 * j
+    y = 454 + 66 * j
     path(f"M30 {y}h26", color, 3)
     label(66, y + 6, name, 19, color, True)
     n = sum(int(r[field]) for r in truth)
@@ -188,36 +188,29 @@ for j, (name, field, color, denom) in enumerate(
             continue
         v = int(r["correct"]) * 100 / d
         x = 250 + 729 * i / max(1, len(truth) - 1)
-        b = 723 - (v - low) * scale
+        b = 533 - (v - low) * scale
         if prev:
             path(f"M{prev}L{x} {b}", color, 3)
         prev = f"{x} {b}"
         svg.append(
             f'<circle cx="{x}" cy="{b}" r="5" fill="{color}" stroke="white" stroke-width="1.5"/>'
         )
-        label(x, b + (22 if j else -12), f"{v:.1f}", 16, color, True, "middle")
-path("M30 774H1360", "#dae6ea", 1)
+        label(x, b + (19 if j else -10), f"{v:.1f}", 16, color, True, "middle")
+path("M30 579H1360", "#dae6ea", 1)
 label(
     30,
-    798,
-    "Mapping = target hits / clean R1 per trimmed length bin. Counts below cells use bars scaled to each row maximum.",
-    17,
+    601,
+    "Cells show target mapping (%) above clean R1 counts by trimmed length. Bars scale to each row’s peak count.",
+    16,
     muted,
 )
-svg.append('<circle cx="1100" cy="792" r="4" fill="#ed9244"/>')
-label(1114, 798, "Fewer than 500 reads", 17, muted)
+svg.append('<circle cx="1060" cy="596" r="4" fill="#ed9244"/>')
+label(1074, 601, "Fewer than 500 reads", 16, muted)
 label(
     30,
-    824,
-    "Simulation uses known origins. Both mates must match chromosome, strand and endpoints (±2 nt). All input pairs count toward recall.",
-    17,
-    muted,
-)
-label(
-    30,
-    850,
-    "Time includes indexing through reporting, normalized to one million raw reads (two per pair). Resource bars scale to each column maximum.",
-    17,
+    622,
+    "Simulation requires both mates on the correct reference and strand, with endpoints within 2 nt. Time uses raw reads (two per pair), including indexing.",
+    16,
     muted,
 )
 (root / "performance.svg").write_text("\n".join(svg + ["</svg>"]))
