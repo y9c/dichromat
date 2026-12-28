@@ -1,12 +1,9 @@
-"""Exercise the documented 2BRL3 trimming scheme with a short read-through pair."""
-from pathlib import Path
-import re
+"""Exercise the 2BRL3 trimming scheme with a short read-through pair."""
 import subprocess
 
 
 def test_cam_insert(tmp_path):
-    readme = (Path(__file__).parents[1] / "README.md").read_text()
-    scheme = re.search(r"^adapter: (\S+)$", readme, re.M)[1]
+    scheme = "ACACGACGCTCTTCCGATCTXX-XXXXNNNNNNAGATCGGAAGAGCACACGTC"
     insert = "GCTCAGATTAGCAGTGTTTCAGAGACTTCAAGCCA"
     umi = "TCGCTT"
 

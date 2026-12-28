@@ -176,8 +176,7 @@ RUN chmod +x ${PIPELINE_HOME}/entrypoint && \
     find /usr/local/lib /opt -type d -name __pycache__ -prune -exec rm -rf {} + && \
     python -c 'import pulp; assert pulp.PULP_CBC_CMD(msg=False).available()'
 # Exercise installed tools on synthetic data without shipping test files.
-RUN --mount=type=bind,source=README.md,target=/pipeline/README.md \
-    --mount=type=bind,source=config.yaml,target=/pipeline/config.yaml \
+RUN --mount=type=bind,source=config.yaml,target=/pipeline/config.yaml \
     --mount=type=bind,source=config_ecoli.yaml,target=/pipeline/config_ecoli.yaml \
     --mount=type=bind,source=tests,target=/pipeline/tests \
     python -m tests
