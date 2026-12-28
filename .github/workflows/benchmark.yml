@@ -1,10 +1,44 @@
 name: Benchmark published SIF
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  release:
+    types: [published]
+concurrency:
+  group: benchmark-pages
+  cancel-in-progress: false
 permissions:
   contents: read
 
 jobs:
+  resolve:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'data-v'))
+    runs-on: ubuntu-24.04
+    outputs:
+      sif_tag: ${{ steps.pin.outputs.sif_tag }}
+      sif_url: ${{ steps.pin.outputs.sif_url }}
+      sif_sha: ${{ steps.pin.outputs.sif_sha }}
+      data_tag: ${{ steps.pin.outputs.data_tag }}
+      data_url: ${{ steps.pin.outputs.data_url }}
+      data_sha: ${{ steps.pin.outputs.data_sha }}
+      revision: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          ref: main
+      - id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/release/latest.py >> "$GITHUB_OUTPUT"
+
   benchmark:
+    needs: resolve
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -12,6 +46,8 @@ jobs:
         library: [hp, ubs, etam, cam, mixed]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.revision }}
       - name: Install Apptainer
         run: |
           curl -fsSL --retry 3 https://github.com/apptainer/apptainer/releases/download/v1.6.1/apptainer_1.6.1_amd64.deb -o apptainer.deb
@@ -22,23 +58,23 @@ jobs:
 
       - name: Verify LITMUS release
         env:
-          GH_TOKEN: ${{ github.token }}
+          SIF: ${{ needs.resolve.outputs.sif_url }}
+          DIGEST: ${{ needs.resolve.outputs.sif_sha }}
         run: |
-          tag="v$(cat VERSION)"
-          gh release download "$tag" -p litmus.sif
-          digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[] | select(.name=="litmus.sif") | .digest')
-          echo "${digest#sha256:}  litmus.sif" | sha256sum -c -
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "$SIF" -o litmus.sif
+          echo "$DIGEST  litmus.sif" | sha256sum -c -
       - name: Run benchmark with the verified SIF
         env:
           LIBRARY: ${{ matrix.library }}
-          URL: ${{ vars.BENCHMARK_URL }}
-          SHA: ${{ vars.BENCHMARK_SHA256 }}
+          URL: ${{ needs.resolve.outputs.data_url }}
+          SHA: ${{ needs.resolve.outputs.data_sha }}
         run: bash tests/release/benchmark.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: stats-${{ matrix.library }}
           path: |
+            results/*/report.html
             results/*/stats.tsv
             results/*/lengths.tsv
             results/*/metrics
@@ -46,17 +82,23 @@ jobs:
           if-no-files-found: error
 
   report:
-    needs: benchmark
+    needs: [resolve, benchmark]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.revision }}
       - uses: actions/download-artifact@v4
         with:
           pattern: stats-*
           merge-multiple: true
           path: results
-      - run: |
+      - env:
+          SIF_TAG: ${{ needs.resolve.outputs.sif_tag }}
+          DATA_TAG: ${{ needs.resolve.outputs.data_tag }}
+        run: |
           python3 tests/release/figure.py results 4
+          python3 tests/release/site.py results site
           {
             echo '~~~'
             cat results/*/stats.tsv results/mixed/lengths.tsv
@@ -66,3 +108,20 @@ jobs:
         with:
           name: five-library-benchmark
           path: results
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: report
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

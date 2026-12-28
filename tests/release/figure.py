@@ -1,12 +1,14 @@
 """Render the five-library release benchmark without any plotting dependencies."""
 
 import csv
+import os
 import sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
 cores = int(sys.argv[2])
 version = Path(__file__).resolve().parents[2].joinpath("VERSION").read_text().strip()
+version = os.getenv("SIF_TAG", version).removeprefix("v")
 ink, muted, teal = "#17354a", "#526f80", "#007e78"
 svg = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="1590" height="604" viewBox="0 0 1590 604">',
