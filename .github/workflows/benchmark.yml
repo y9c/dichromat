@@ -1,23 +1,11 @@
-name: Benchmark published SIF
+name: CountMut audit
 on:
-  workflow_dispatch:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
-  release:
-    types: [published]
-concurrency:
-  group: benchmark-pages
-  cancel-in-progress: false
+  push:
+    branches: [audit/countmut-035]
 permissions:
   contents: read
-
 jobs:
   resolve:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
-      (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'data-v'))
     runs-on: ubuntu-24.04
     outputs:
       sif_tag: ${{ steps.pin.outputs.sif_tag }}
@@ -31,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         id: checkout
         with:
-          ref: main
+          ref: audit/countmut-035
       - id: pin
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,61 +56,10 @@ jobs:
           LIBRARY: ${{ matrix.library }}
           URL: ${{ needs.resolve.outputs.data_url }}
           SHA: ${{ needs.resolve.outputs.data_sha }}
-        run: bash tests/release/benchmark.sh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: stats-${{ matrix.library }}
-          path: |
-            results/*/report.html
-            results/*/stats.tsv
-            results/*/lengths.tsv
-            results/*/metrics
-            results/*/yield.tsv
-            results/*/alignment.tsv
-          if-no-files-found: error
-
-  report:
-    needs: [resolve, benchmark]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.resolve.outputs.revision }}
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: stats-*
-          merge-multiple: true
-          path: results
-      - env:
-          SIF_TAG: ${{ needs.resolve.outputs.sif_tag }}
-          DATA_TAG: ${{ needs.resolve.outputs.data_tag }}
         run: |
-          python3 tests/release/figure.py results 4
-          python3 tests/release/site.py results site
-          {
-            echo '~~~'
-            cat results/*/stats.tsv results/mixed/lengths.tsv
-            echo '~~~'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: library-benchmark
-          path: results
+          curl -fsSL https://files.pythonhosted.org/packages/2d/c9/8cf90f293433918547aab0cb89397079e693a136d11ceb28fa27e6fe7aca/countmut-0.3.5-py3-none-any.whl -o cm.zip
+          echo "a8ff06d2a604b1336858554ea9a10bc9b605fe568a86373544013cf4c9bb977f  cm.zip" | sha256sum -c -
+          unzip -q cm.zip -d tests/release/new
+          chmod +x tests/release/new/countmut/_core/countmut_core
+          bash tests/release/benchmark.sh
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: report
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
-    steps:
-      - id: publish
-        uses: actions/deploy-pages@v4

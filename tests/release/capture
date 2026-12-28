@@ -1,0 +1,5 @@
+#!/opt/venv/bin/python
+import sys,json
+from countmut.cli import main
+with open('/run-data/args.jsonl','a') as f:print(json.dumps(sys.argv[1:]),file=f)
+main()

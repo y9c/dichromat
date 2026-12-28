@@ -20,8 +20,8 @@ for sample in "${samples[@]}"; do
     if [[ $sample == mixed ]]; then
         cp "$root/mixed/truth" .
     fi
-    /usr/bin/time -f '%e %M' -o metrics apptainer run "${opts[@]}" "$sif" -c config.yaml -j "${THREADS:-4}"
-    apptainer exec "${opts[@]}" "$sif" python /checks/by_length.py
+    /usr/bin/time -f '%e %M' -o metrics apptainer run "${opts[@]}" -B "$scripts/capture:/opt/venv/bin/countmut:ro" "$sif" -c config.yaml -j "${THREADS:-4}"
+    apptainer exec "${opts[@]}" "$sif" python /checks/audit.py
     apptainer exec "${opts[@]}" "$sif" python /checks/score.py "$sample" | tee stats.tsv >> "$out/results.tsv"
     if [[ $sample == mixed ]]; then test "$(wc -l < lengths.tsv)" -eq 11; fi
 done
