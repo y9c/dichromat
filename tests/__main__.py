@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .test_background import test_background
 from .test_countmut import test_overlap
 from .test_overview import test_overview
 from .test_cam_trim import test_cam_insert, test_unstranded_readthrough_is_not_a_five_prime_primer
@@ -13,6 +14,7 @@ from .test_mapping import test_mapping
 from .test_reports import test_assay_target, test_dependencies, test_reports, test_spike_counts
 
 if __name__ == "__main__":
+    test_background()
     with TemporaryDirectory() as tmp:
         test_overlap(Path(tmp))
         test_cam_insert(Path(tmp))

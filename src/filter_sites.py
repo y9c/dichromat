@@ -107,8 +107,6 @@ def calculate_background_fitting(df_sites, libraries):
     library2background = defaultdict(dict)
     library2gcfit = defaultdict(dict)
 
-    min_GC = 0.2
-    max_GC = 0.8
     for library in libraries:
         logging.info(f"  Calculating background and fitting for {library}")
         df = (
@@ -117,43 +115,21 @@ def calculate_background_fitting(df_sites, libraries):
                 & (pl.col(f"Depth_{library}") >= 1)
                 & (pl.col(f"Depth_{library}") < 100_000)
             )
-            .with_columns(
-                Ratio=(pl.col(f"Uncon_{library}") / pl.col(f"Depth_{library}")).round(2)
+            # Sum integer hundredths so parallel reductions and library
+            # versions cannot perturb the inputs to nonlinear fitting.
+            .select(
+                "Motif3",
+                GC=(pl.col("GC") * 100).round().cast(pl.Int64),
+                Ratio=((pl.col(f"Uncon_{library}") / pl.col(f"Depth_{library}"))
+                       * 100).round(mode="half_to_even").cast(pl.Int64),
             )
-            # Sort before group_by: polars group_by returns groups in a
-            # non-deterministic (hash) order, so the aggregated rows come back
-            # in a different order each run.  Sorting the input makes the group
-            # order deterministic (ties broken by the full key), so the fit
-            # inputs are reproducible.
-            .sort("Motif3", "GC", "Ratio")
-            .group_by(["Motif3", "GC", "Ratio"])
-            .agg(Count=pl.col("Pos").len())
-            .with_columns(
-                GC_bin=pl.when(pl.col("GC") > max_GC)
-                .then(1)
-                .when(pl.col("GC") < min_GC)
-                .then(0)
-                .otherwise(pl.col("GC"))
+            .group_by(
+                "Motif3",
+                GC_bin=pl.when(pl.col("GC") > 80).then(100)
+                .when(pl.col("GC") < 20).then(0).otherwise(pl.col("GC")),
             )
-            # Sort before the second group_by too: the weighted-mean sums
-            # (GC*Count, Ratio*Count) accumulate in the row order polars
-            # presents within each group, which is non-deterministic unless the
-            # input is sorted.  Sorting makes the sum order (and thus the mean
-            # to ~1e-16) reproducible, so curve_fit gets identical inputs.
-            .sort("Motif3", "GC_bin", "GC", "Ratio")
-            .group_by("Motif3", "GC_bin")
-            .agg(
-                # Weighted mean over the repeated (Count-weighted) values.  The
-                # repeat_by/explode/mean path sums floats in a non-deterministic
-                # order (threaded polars), so the Ratio/GC means drifted by ~1e-16
-                # between runs and fed slightly different inputs into curve_fit.
-                # sum(x*Count)/sum(Count) is order-independent and deterministic.
-                Ratio=(pl.col("Ratio") * pl.col("Count")).sum()
-                / pl.col("Count").sum(),
-                GC=(pl.col("GC") * pl.col("Count")).sum()
-                / pl.col("Count").sum(),
-                Count=pl.col("Count").sum(),
-            )
+            .agg(pl.col("GC").sum(), pl.col("Ratio").sum(), Count=pl.len())
+            .with_columns(pl.col("GC", "Ratio") / (pl.col("Count").cast(pl.Int64) * 100))
             .sort("Motif3", "GC")
         )
 
@@ -262,16 +238,13 @@ if __name__ == "__main__":
             .str.slice(14, 3)
             .str.to_uppercase()
             .str.replace("T", "U", n=2),
-            GC=pl.col("Motif")
-            .map_elements(
-                lambda x: (x[14 - 10 : 14] + x[17 : 17 + 10])
-                .upper()
-                .replace("G", "C")
-                .count("C")
-                / 20,
-                return_dtype=pl.Float64,
-            )
-            .round(2),
+            # Ten bases on either side, excluding the central trinucleotide.
+            GC=(
+                pl.concat_str(
+                    pl.col("Motif").str.slice(4, 10),
+                    pl.col("Motif").str.slice(17, 10),
+                ).str.count_matches("[GCgc]") / 20
+            ).round(2),
         )
         .filter((pl.col("Strand") != ".") & ~(pl.col("Motif3").str.contains("N")))
         .collect()

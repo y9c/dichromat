@@ -54,7 +54,17 @@ rule drop_duplicates:
     benchmark:
         BENCHDIR / "drop_duplicates_{sample}_{reftype}.benchmark.txt"
     shell:
-        ("{PATH.markdup} -t {threads} -i {input.bam:q} -o {output.bam:q} --report {output.txt:q}"
+        (r"""
+        # An empty cascade layer needs no worker pool. Include unmapped records.
+        n=$({PATH.samtools} idxstats {input.bam:q} | awk '{{ n += $3 + $4 }} END {{ print n+0 }}')
+        if [ "$n" = 0 ]; then
+            cp {input.bam:q} {output.bam:q}
+            printf '%s\n' 'Empty BAM' 'Total reads processed: 0' 'Duplicates removed: 0' \
+                'Total Unique Reads: 0' 'Deduplication rate: 0.00%' > {output.txt:q}
+        else
+            {PATH.markdup} -t {threads} -i {input.bam:q} -o {output.bam:q} --report {output.txt:q}
+        fi
+        """
          if MARKDUP else "cp {input.bam:q} {output.bam:q} && echo disabled > {output.txt:q}")
 
 
