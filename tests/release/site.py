@@ -23,6 +23,83 @@ libraries = {
 }
 
 
+def alignment_panel(key, bins):
+    path = source / key / "alignment.tsv"
+    if not path.exists():
+        return ""
+    shutil.copyfile(path, site / f"{key}-alignment.tsv")
+    obs = {q: [0] * 9 for q in bins}
+    with path.open() as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            n, ns, mq, soft, k = (
+                int(r[h]) for h in ("nt", "NS", "MAPQ", "soft_clip_nt", "count")
+            )
+            x = obs[n // 10]
+            x[0] += k
+            if ns >= 0:
+                x[1] += k
+                x[2] += k * (ns == 0)
+                x[3] += k * (ns >= 2)
+            if mq != 255:
+                x[4] += k
+                x[5] += k * (mq >= 20)
+            x[6] += k * (soft > 0)
+            x[7] += k * (soft >= 5)
+            x[8] += k * soft
+    if any(v[0] != bins[q][2] for q, v in obs.items()):
+        raise ValueError("Misaligned target denominators")
+    charts = []
+    for title, fields in [
+        ("After assignment", [("On target", 2, 0), ("After dedup", 3, 0)]),
+        ("Unexpected substitutions", [("NS = 0", 2, 1), ("NS ≥ 2", 3, 1)]),
+        (
+            "Alignment quality",
+            [("MAPQ ≥ 20", 5, 4), ("Soft clipping", 6, 0), ("Clip ≥ 5 nt", 7, 0)],
+        ),
+    ]:
+        series = bins if title == "After assignment" else obs
+        out = []
+        first, last = min(bins), max(bins)
+
+        def x(q):
+            return 42 + 290 * (q - first) / (last - first) if last > first else 187
+
+        for y in (0, 25, 50, 75, 100):
+            out.append(
+                f'<path d="M42 {122 - y}H332" stroke="#dae6ea"/><text x="36" y="{126 - y}" text-anchor="end">{y}</text>'
+            )
+        for q in sorted(bins):
+            if q in (first, last) or (q - first) % 2 == 0 and last - q >= 2:
+                out.append(
+                    f'<text x="{x(q)}" y="141" text-anchor="middle">{10 * q}</text>'
+                )
+        legend = []
+        for (name, col, den), color in zip(fields, ("#00796e", "#795292", "#b55721")):
+            legend.append(f'<span style="color:{color}">● {name}</span>')
+            prev = None
+            for q, row in sorted(series.items()):
+                d = row[den]
+                if not d:
+                    prev = None
+                    continue
+                y = 122 - 100 * row[col] / d
+                if prev and q == prev[0] + 1:
+                    out.append(
+                        f'<path d="M{x(prev[0])} {prev[1]}L{x(q)} {y}" stroke="{color}" stroke-width="1.6"/>'
+                    )
+                prev = q, y
+                fill = color if d >= 500 else "white"
+                out.append(
+                    f'<circle cx="{x(q)}" cy="{y}" r="3" stroke="{color}" fill="{fill}"><title>{name} · {q * 10}–{q * 10 + 9} nt · {row[col]:,} / {d:,} ({row[col] / d:.2%})</title></circle>'
+                )
+        charts.append(
+            f'<figure><h3>{title} (%)</h3><svg viewBox="0 0 360 154" role="img" aria-label="{title}">{"".join(out)}</svg><figcaption>{"".join(legend)}</figcaption></figure>'
+        )
+    return f"""<div class="plots">{"".join(charts)}</div>
+    <p>Ticks mark the start of each 10 nt bin. Open circles indicate fewer than 500 observations. Assignment uses all clean R1s. NS, MAPQ and clipping use primary target R1s before deduplication. Missing NS and unavailable MAPQ (255) are excluded from their respective denominators. NS counts unexpected substitutions per end, before pair weighting.</p>
+    <a href="{key}-alignment.tsv">Download joint counts by length, NS, MAPQ and soft clipping ↓</a>"""
+
+
 def length_panel(key):
     with (source / key / "yield.tsv").open() as f:
         rows = [list(map(int, row)) for row in list(csv.reader(f, delimiter="\t"))[1:]]
@@ -33,19 +110,14 @@ def length_panel(key):
         b = bins.setdefault(nt // 10, [0] * 4)
         for i, n in enumerate([clean, mapped, target, kept]):
             b[i] += n
-    peak = max((b[0] for b in bins.values()), default=0) or 1
+
     lines = []
     for q, (n, m, t, k) in sorted(bins.items()):
         if not n:
             continue
         # All three fractions use the same denominator, including unassigned reads.
-        cells = "".join(
-            f'<td><div class="track"><b style="width:{v / n:.3%}"></b></div>{v / n:.1%}</td>'
-            for v in (m, t, k)
-        )
-        lines.append(
-            f'<tr><th>{10 * q}–{10 * q + 9}</th><td><div class="track"><b style="width:{n / peak:.3%}"></b></div>{n:,}</td>{cells}</tr>'
-        )
+        cells = "".join(f"<td>{v / n:.1%}</td>" for v in (m, t, k))
+        lines.append(f"<tr><th>{10 * q}–{10 * q + 9}</th><td>{n:,}</td>{cells}</tr>")
     accuracy = ""
     if key == "mixed":
         with (site / "accuracy.tsv").open() as f:
@@ -67,16 +139,14 @@ def length_panel(key):
         <a href="accuracy.tsv">Download simulation counts ↓</a>"""
     return f"""<div id="length" class="panel" hidden>{accuracy}
     <h2>Yield by trimmed R1 length</h2>
-    <p>Each percentage uses all clean R1 or single reads in that bin. Mapped includes mask layers. Target includes transcript and genome hits. Retained counts target reads after deduplication. Input bars scale to the largest bin.</p>
+    {alignment_panel(key, bins)}
+    <details><summary>Exact yields by length</summary><p>Each percentage uses all clean R1 or single reads in that bin. Mapped includes mask layers. Target includes transcript and genome hits. Retained counts target reads after deduplication.</p>
     <div class="scroll"><table><thead><tr><th>Length (nt)</th><th>Clean</th><th>Mapped</th><th>Target</th><th>Retained</th></tr></thead><tbody>{"".join(lines)}</tbody></table></div>
-    <a href="{key}.tsv">Download counts by nucleotide ↓</a></div>"""
+    <a href="{key}.tsv">Download counts by nucleotide ↓</a></details></div>"""
 
 
 styles = """#length .scroll{overflow:auto}#length table{min-width:700px}
 #length tbody th{position:static;text-align:left}#length td{font:13px system-ui;font-variant-numeric:tabular-nums}
-#length .track{display:inline-block;width:55%;background:#e6edef;height:8px;margin-right:10px;text-align:left}
-#length b{display:block;height:100%;background:#097e75}#length td:nth-child(2) b{background:#7b96aa}
-#length td:nth-child(3) b{background:#566eae}#length td:nth-child(5) b{background:#805b99}
 #length .split{display:flex;height:12px;min-width:160px}#length i{background:#097e75}
 #length i+i{background:#c56a32}#length i+i+i{background:#becdd6}
 #length thead th:nth-child(3){color:#00796e}#length .scroll:first-of-type table:has(.split) thead th:nth-child(4){color:#b55824}
@@ -106,7 +176,7 @@ for key, label in libraries.items():
     html = html.replace("</style>", styles + "</style>", 1)
     html = html.replace(
         "</header>",
-        f'</header><div class="series"><a href="index.html">← All reports</a><strong>{label}</strong><a href="#length">Length analysis ↓</a></div>',
+        f'</header><div class="series"><a href="index.html">← All reports</a><strong>{"Paired-end" if label.endswith("PE") else "Single-end"}</strong><a href="#length">Length analysis ↓</a></div>',
         1,
     )
     html = html.replace("</nav>", '<a href="#length">By length</a></nav>', 1)
@@ -118,7 +188,7 @@ for key, label in libraries.items():
     if sample_id != key:
         raise ValueError(key)
     links.append(
-        f'<a href="{key}.html"><strong>{label} ↗</strong><span>{int(raw):,} input · {float(pct):.2f}% mapped</span><i><b style="width:{float(pct)}%"></b></i></a>'
+        f'<a href="{key}.html"><strong>{label} ↗</strong><span>{int(raw):,} input · {float(pct):.2f}% mapped · {int(candidates):,} candidates</span></a>'
     )
 (site / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -131,14 +201,14 @@ nav{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 2%}}
 nav a{{padding:10px 0;text-decoration:none;display:grid;gap:4px}}
 nav a:hover strong{{text-decoration:underline}}
 span,p{{font-size:13px;color:#49647a}}
-i,b{{height:5px;display:block;background:#dde9ee}}b{{background:#008377}}
-nav a:last-child b{{background:#765a9d}}
+nav a{{border-top:1px solid #d6e4ea}}
+
 figure{{margin:1em 0;overflow:auto}}img{{width:100%;min-width:960px;display:block}}
 footer{{border-top:1px solid #d6e4ea;padding:1em 0;font-size:14px}}
 @media(max-width:780px){{nav{{grid-template-columns:repeat(2,1fr)}}nav a{{font-size:13px}}}}
 @media(max-width:480px){{nav{{grid-template-columns:1fr;gap:0}}}}
 </style><header><h1>LITMUS · Benchmark reports</h1><a href="{repo}/releases/tag/{sif}">{sif} · {data}</a></header>
-<p>Choose a library to inspect QC, mapping and candidate sites. Bars show mapped fragments per trimmed input, including single-mate placements and mask layers.</p>
+<p>Choose a library to inspect QC, mapping and candidate sites. Mapping rates use trimmed input, including single-mate placements and mask layers.</p>
 <nav>{"".join(links)}</nav>
 <figure><img src="performance.svg" alt="Target R1 mapping by trimmed length, time, memory and paired simulation accuracy"></figure>
 <p>Only simulated pairs have known origins. The DNA 4mC sample is a workflow control. Its modification status is unconfirmed.</p>
