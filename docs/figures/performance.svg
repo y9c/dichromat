@@ -89,7 +89,7 @@
 <path d="M1210 196h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1210 196h50.35" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 287H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="30" y="250" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">m5C-UBS-seq</text>
+<text x="30" y="250" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">5mC-UBS-seq</text>
 <rect x="178" y="231" width="32" height="22" rx="5" fill="#e8eff4"/>
 <text x="194" y="247" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#17354a" text-anchor="middle">PE</text>
 <g transform="translate(31 269)">
@@ -97,25 +97,32 @@
 <path d="M0 6C9 6 13 -6 22 -6 M3 -5V5 M7 -3V3 M15 -3V3 M19 -5V5" fill="none" stroke="#765a9d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="60" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#765a9d" text-anchor="start">DNA</text>
-<text x="101" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS · 98,434</text>
-<rect x="221" y="226" width="58" height="36" rx="4" fill="#e7f3f5"><title>318 / 4,587</title></rect>
-<text x="250" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">6.9</text>
-<rect x="221" y="264" width="3.00" height="18" fill="#d6e5f6"/>
-<text x="250" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">4,587</text>
-<rect x="282" y="226" width="58" height="36" rx="4" fill="#d0e5e7"><title>1,247 / 2,224</title></rect>
-<text x="311" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">56.1</text>
-<rect x="282" y="264" width="1.45" height="18" fill="#d6e5f6"/>
-<text x="311" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,224</text>
-<rect x="343" y="226" width="58" height="36" rx="4" fill="#d1e6e7"><title>1,589 / 2,857</title></rect>
-<text x="372" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">55.6</text>
-<rect x="343" y="264" width="1.87" height="18" fill="#d6e5f6"/>
-<text x="372" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,857</text>
-<rect x="404" y="226" width="58" height="36" rx="4" fill="#b5d5d6"><title>60,584 / 88,766</title></rect>
-<text x="433" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">68.3</text>
-<rect x="404" y="264" width="58.00" height="18" fill="#d6e5f6"/>
-<text x="433" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">88,766</text>
-<text x="494" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="555" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="101" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS · 99,711</text>
+<rect x="221" y="226" width="58" height="36" rx="4" fill="#267e7c"><title>433 / 453</title></rect>
+<circle cx="273" cy="232" r="3" fill="#ed9244" stroke="white"/>
+<text x="250" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.6</text>
+<rect x="221" y="264" width="0.28" height="18" fill="#d6e5f6"/>
+<text x="250" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">453</text>
+<rect x="282" y="226" width="58" height="36" rx="4" fill="#1a7674"><title>1,110 / 1,143</title></rect>
+<text x="311" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.1</text>
+<rect x="282" y="264" width="0.71" height="18" fill="#d6e5f6"/>
+<text x="311" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,143</text>
+<rect x="343" y="226" width="58" height="36" rx="4" fill="#12726f"><title>1,579 / 1,611</title></rect>
+<text x="372" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.0</text>
+<rect x="343" y="264" width="1.01" height="18" fill="#d6e5f6"/>
+<text x="372" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,611</text>
+<rect x="404" y="226" width="58" height="36" rx="4" fill="#137370"><title>1,836 / 1,876</title></rect>
+<text x="433" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.9</text>
+<rect x="404" y="264" width="1.17" height="18" fill="#d6e5f6"/>
+<text x="433" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,876</text>
+<rect x="465" y="226" width="58" height="36" rx="4" fill="#167472"><title>1,636 / 1,678</title></rect>
+<text x="494" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.5</text>
+<rect x="465" y="264" width="1.05" height="18" fill="#d6e5f6"/>
+<text x="494" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,678</text>
+<rect x="526" y="226" width="58" height="36" rx="4" fill="#227b79"><title>89,371 / 92,950</title></rect>
+<text x="555" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">96.1</text>
+<rect x="526" y="264" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="555" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">92,950</text>
 <text x="616" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="677" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="738" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
@@ -123,12 +130,12 @@
 <text x="860" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="921" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="982" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="1100" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">278.2</text>
+<text x="1100" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">310.1</text>
 <path d="M1035 268h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1035 268h42.01" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1275" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">237 MiB</text>
+<path d="M1035 268h46.82" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">313 MiB</text>
 <path d="M1210 268h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1210 268h16.42" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 268h21.65" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 359H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="322" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">m5C-UBS-seq</text>
 <rect x="178" y="303" width="32" height="22" rx="5" fill="#e8eff4"/>

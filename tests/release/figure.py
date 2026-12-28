@@ -54,7 +54,7 @@ libraries = [
 
 
 if extra:
-    libraries.insert(1, ("dna", "m5C-UBS-seq", "BS"))
+    libraries.insert(1, ("dna", "5mC-UBS-seq", "BS"))
 
 
 def paired(key):

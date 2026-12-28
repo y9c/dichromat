@@ -14,7 +14,7 @@ shutil.copyfile(source / "mixed/lengths.tsv", site / "accuracy.tsv")
 links = []
 for key, label in [
     ("hp", "DNA 4mC-AMD-seq · SE"),
-    ("dna", "DNA m5C-UBS-seq · PE"),
+    ("dna", "DNA 5mC-UBS-seq · PE"),
     ("ubs", "RNA m5C-UBS-seq · SE"),
     ("etam", "m6A-eTAM-seq · PE"),
     ("cam", "m6A-CAM-seq · PE"),
