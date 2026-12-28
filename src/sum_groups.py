@@ -12,6 +12,7 @@ filtering (Depth>=20, Strand != '.') and p semantics.
 
 import logging
 
+import os
 import duckdb
 import numpy as np
 from scipy.stats import binom
@@ -25,7 +26,7 @@ P_TEMPLATE = 0.01
 
 
 def parse_df(input_file, names):
-    con = duckdb.connect()
+    con = duckdb.connect(config={"threads": int(os.environ.get("OMP_NUM_THREADS", 4))})
 
     def _sum(col):
         return "(" + " + ".join(f"COALESCE(\"{col}_{n}\", 0)" for n in names) + ")"

@@ -11,6 +11,7 @@ that is cleaner outside SQL), then writes the TSV(.gz) directly.
 
 import argparse
 import csv
+import gzip
 import logging
 import os
 import re
@@ -88,7 +89,8 @@ class ParallelGzipWriter:
         self._level = level
         self._chunk_bytes = chunk_bytes
         self._buf = bytearray()
-        workers = max(1, min(threads or (os.cpu_count() or 4), 16))
+        workers = max(1, min(threads or int(os.environ.get("OMP_NUM_THREADS", 4)), 16))
+        self._max_pending = 2 * workers
         self._pool = ThreadPoolExecutor(max_workers=workers,
                                         thread_name_prefix="gz")
         self._pending = deque()
@@ -98,6 +100,8 @@ class ParallelGzipWriter:
         while len(self._buf) >= self._chunk_bytes:
             chunk = bytes(self._buf[:self._chunk_bytes])
             del self._buf[:self._chunk_bytes]
+            if len(self._pending) >= self._max_pending:
+                self._fh.write(self._pending.popleft().result())
             self._pending.append(self._pool.submit(_gzip_member, chunk, self._level))
         # drain finished members (in order) without blocking on the head
         while self._pending and self._pending[0].done():
@@ -123,7 +127,9 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
     has_transcript = bool(gene_df_file and transcript_file)
     gene_order, exons, gidx = parse_transcript(transcript_file) if has_transcript \
         else ([], [], {})
-    con = duckdb.connect()
+    budget = max(1, int(os.environ.get("OMP_NUM_THREADS", 4)))
+    compressors = min(4, budget // 2) if output_file.endswith(".gz") else 0
+    con = duckdb.connect(config={"threads": budget - compressors})
     con.read_parquet(genome_df_file).create_view("pileups")
     if has_transcript:
         # Bulk-load the exon map. con.executemany("INSERT ...", rows) is ~1 ms
@@ -174,11 +180,10 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
     dep_sum = " + ".join(f'SUM("{c}")' for c in depth_cols)
     header = ["Chrom", "Pos", "Strand", "GeneName", "GenePos", "Motif"] + count_cols
 
-    if output_file.endswith(".gz"):
-        # Parallel multi-member gzip at level 6: ~9x faster than the
-        # single-threaded gzip module at the same level, and the same size
-        # (level 9, Python's default, is slower AND larger on this data).
-        fh = ParallelGzipWriter(output_file, level=6)
+    if compressors:
+        fh = ParallelGzipWriter(output_file, level=6, threads=compressors)
+    elif output_file.endswith(".gz"):
+        fh = gzip.open(output_file, "wt", compresslevel=6, newline="")
     else:
         fh = open(output_file, "w", newline="")
     w = csv.writer(fh, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)

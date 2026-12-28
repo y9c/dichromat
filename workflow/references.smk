@@ -115,7 +115,7 @@ rule prepare_reference:
         fai=INTERNALDIR / "ref/{key}.fa.fai",
         # <key>.tsv only for GTF-derived references (used by liftover).
         info=INTERNALDIR / "ref/{key}.tsv",
-    threads: 16
+    threads: 2
     resources:
         mem_mb=64000
     benchmark:

@@ -58,7 +58,7 @@ min_merged_depth: 1
 # (rule generate_pipeline_config) that prismalign consumes.  A genome-only run
 # (e.g. bacteria) overrides this with just the `genome` layer.
 mapping:
-  threads: 128
+  threads: 8
   index_dir: internal_files/ref/map_index
   layers:
     # ---- contamination removal (hisat3n, self-converting) ----

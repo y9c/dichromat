@@ -28,6 +28,7 @@
 import argparse
 import logging
 
+import os
 import duckdb
 
 logging.basicConfig(
@@ -54,7 +55,7 @@ def main():
     )
     args = ap.parse_args()
 
-    con = duckdb.connect()
+    con = duckdb.connect(config={"threads": int(os.environ.get("OMP_NUM_THREADS", 4))})
     pcol = ("p_" + args.sample).replace('"', '""')
     # by_motif 3-mers are DNA; show RNA (T->U) only for A-target runs.
     to_rna = (

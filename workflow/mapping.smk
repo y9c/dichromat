@@ -18,7 +18,7 @@ rule map_cascade:
         genome=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.genome.bam"),
         unmap=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.final_unmap.bam"),
         summary=INTERNALDIR / "stats/map/{libmode}/{sample}_{rn}.summary",
-    threads: int(_mapping_cfg.get("threads", 128))
+    threads: int(_mapping_cfg.get("threads", 8))
     benchmark:
         BENCHDIR / "map_cascade_{libmode}_{sample}_{rn}.benchmark.txt"
     params:
@@ -60,12 +60,12 @@ rule finalize_map_bam:
         ),
     output:
         INTERNALDIR / "bam/per_run/{sample}_{rn}.{reftype}.bam",
-    threads: 64
+    threads: 4
     priority: 4
     benchmark:
         BENCHDIR / "finalize_map_bam_{sample}_{rn}_{reftype}.benchmark.txt"
     shell:
-        "{PATH.samtools} sort -@ {threads} -m 3G -O BAM -o {output} {input}"
+        "{PATH.samtools} sort -@ {threads} -m 512M -O BAM -o {output} {input}"
 
 
 rule finalize_unmapped_fq:

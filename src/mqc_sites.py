@@ -76,7 +76,7 @@ def main():
         return
 
     try:
-        con = duckdb.connect()
+        con = duckdb.connect(config={"threads": int(os.environ.get("OMP_NUM_THREADS", 4))})
         parts = []
         for f in args.sites_file:
             if f.endswith(".parquet"):

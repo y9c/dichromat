@@ -109,7 +109,22 @@ if [ -n "$missing_paths" ]; then
 fi
 
 if [ -z "${cores_cmd}" ]; then
-  cores=64
+  cores=$("$VENV_PYTHON" - <<'PYTHON'
+import os
+limits = [len(os.sched_getaffinity(0)), 16]
+slurm = os.getenv("SLURM_CPUS_PER_TASK", "")
+if slurm.isdigit() and int(slurm):
+    limits.append(int(slurm))
+try:
+    with open("/sys/fs/cgroup/cpu.max") as f:
+        quota, period = f.read().split()
+    if quota != "max":
+        limits.append(max(1, int(quota) // int(period)))
+except OSError:
+    pass
+print(min(limits))
+PYTHON
+  )
 else
   cores=${cores_cmd}
 fi

@@ -15,12 +15,12 @@ rule spike_ratio:
         ),
     output:
         tsv=INTERNALDIR / "stats/ratio/probe.tsv",
-    threads: 8
+    threads: 2
     benchmark:
         BENCHDIR / "spike_ratio.benchmark.txt"
     shell:
         """
-        {PATH.bam_conv} {input.bam} > {output}
+        {PATH.bam_conv} -t {threads} {input.bam} > {output}
         """
 
 
@@ -80,7 +80,7 @@ rule run_countmut:
                 for group in (0, 1)
             ]
         ),
-    threads: 64
+    threads: 4
     benchmark:
         BENCHDIR / "run_countmut_{sample}_{reftype}.benchmark.txt"
     shell:
@@ -142,7 +142,7 @@ rule join_pileup:
         requires=" ".join(
             [("0" if s in SKIP_SAMPLES else "1") for s in SAMPLE2DATA.keys()]
         ),
-    threads: lambda wildcards, input: min(int(len(input) * 4), 32)
+    threads: 4
     benchmark:
         BENCHDIR / "join_pileup_{reftype}.benchmark.txt"
     shell:
@@ -166,7 +166,7 @@ rule merge_sites:
         ),
     output:
         "report_sites/sites.tsv.gz",
-    threads: 32
+    threads: 4
     benchmark:
         BENCHDIR / "merge_sites.benchmark.txt"
     resources:
@@ -190,12 +190,12 @@ rule filter_sites:
     output:
         fl="report_sites/filtered.tsv",
         audit="report_sites/filtered.tsv.audit.json",
-    threads: 64
+    threads: 4
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"
     shell:
         """
-        {PATH.filter_sites} -i {input} -o {output.fl}
+        POLARS_MAX_THREADS={threads} {PATH.filter_sites} -i {input} -o {output.fl}
         """
 
 
@@ -212,12 +212,12 @@ rule annotate_sites:
         gtf=REF[SITE_REF_KEY]["gtf"],
     output:
         "report_sites/filtered.annotated.tsv",
-    threads: 8
+    threads: 2
     benchmark:
         BENCHDIR / "annotate_sites.benchmark.txt"
     shell:
         """
-        {PATH.coralsnake} annotate -i {input.sites} -o {output} \
+        POLARS_MAX_THREADS={threads} {PATH.coralsnake} annotate -i {input.sites} -o {output} \
             --reference-gtf {input.gtf} -c 1,2,3 -H -s
         """
 
@@ -229,7 +229,7 @@ rule group_sites:
         "report_sites/grouped/{group}.parquet",
     params:
         names=lambda wildcards: GROUP2SAMPLE[wildcards.group],
-    threads: 8
+    threads: 2
     benchmark:
         BENCHDIR / "group_sites_{group}.benchmark.txt"
     shell:

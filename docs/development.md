@@ -37,6 +37,27 @@ The nightly build repeats the suite inside the compressed SIF.
 `dist/`. Keep the Snakefile and its workflow directory together.
 See [build and publication](../.github/workflows/README.md) for release triggers.
 
+## CPU budget
+
+The container takes the smallest of the CPU affinity mask size, the visible cgroup v2
+quota (rounded down to whole cores, minimum one), a positive `SLURM_CPUS_PER_TASK`
+and 16. Pass `-j N` to set a workflow budget explicitly. Snakemake can run independent
+rules together and scales each request down to the available budget.
+
+| Task | Default threads per job |
+| --- | ---: |
+| PrismAlign mapping (`mapping.threads`) | 8 |
+| CutSeq, BAM sort, merge, projection and deduplication | 4 |
+| CountMut, sample join, site merge and filtering | 4 |
+| Reference preparation, BAM statistics and indexing, site annotation, site QC and site report | 2 |
+| Per-read QC, RNA QC and HTML assembly | 1 |
+
+These are scheduling requests. Helper threads, subprocesses and library thread pools
+can make observed thread counts differ. For paired reads on a memory-limited node,
+start with `-j 4`. To keep several libraries in flight with a larger budget, set
+`threads: 4` in the `mapping` block. Check overlapping jobs before raising
+the limit. Sorting uses 512 MiB per sorting thread and 768 MiB during projection.
+
 ## Private regression data
 
 Extract the verified fixture archive into a fresh directory. On an allocated

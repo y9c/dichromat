@@ -15,7 +15,7 @@ rule mqc_mapping:
         dedup=INTERNALDIR / "stats/mqc/reads/dedup_stats_mqc.tsv",
     benchmark:
         BENCHDIR / "mqc_mapping.benchmark.txt"
-    threads: 4
+    threads: 1
     shell:
         """
         mkdir -p $(dirname {output.mapping})
@@ -50,7 +50,7 @@ rule mqc_sites:
         ),
     benchmark:
         BENCHDIR / "mqc_sites.benchmark.txt"
-    threads: 16
+    threads: 2
     resources:
         runtime=720
     shell:
@@ -117,7 +117,7 @@ rule report_sites:
         filtered="report_sites/filtered.tsv",
     output:
         "report_sites/sites.html",
-    threads: 8
+    threads: 2
     benchmark:
         BENCHDIR / "report_sites.benchmark.txt"
     params:
@@ -127,6 +127,7 @@ rule report_sites:
         reftypes=SITE_REFTYPES,
     shell:
         """
+        export POLARS_MAX_THREADS={threads}
         export REPORT_HTML="{PATH.report_html}"
         export CORALSNAKE="{PATH.coralsnake}"
         export MOTIF_ENRICH="{PATH.motif_enrich}"

@@ -7,13 +7,21 @@ rule combine_bams:
     output:
         bam=temp(TEMPDIR / "combined/{sample}.{reftype}.bam"),
         bai=temp(TEMPDIR / "combined/{sample}.{reftype}.bam.bai"),
-    threads: 64
+    params:
+        runs=lambda wildcards, input: len(input),
+        extra=lambda wildcards, threads: max(0, threads - 1),
+    threads: 4
     benchmark:
         BENCHDIR / "combine_bams_{sample}_{reftype}.benchmark.txt"
     shell:
         """
         mkdir -p $(dirname {output.bam})
-        {PATH.samtools} merge -@ {threads} -f --write-index -o {output.bam}##idx##{output.bai} {input}
+        if [ {params.runs} -eq 1 ]; then
+            cp {input:q} {output.bam:q}
+            {PATH.samtools} index -@ {params.extra} {output.bam:q} {output.bai:q}
+        else
+            {PATH.samtools} merge -@ {params.extra} -f --write-index -o {output.bam:q}##idx##{output.bai:q} {input:q}
+        fi
         """
 
 
@@ -23,13 +31,15 @@ rule stat_combined:
     output:
         stat=INTERNALDIR / "stats/combined/{sample}.{reftype}.txt",
         n=INTERNALDIR / "stats/combined/{sample}.{reftype}.count",
-    threads: 4
+    params:
+        extra=lambda wildcards, threads: max(0, threads - 1),
+    threads: 2
     benchmark:
         BENCHDIR / "stat_combined_{sample}_{reftype}.benchmark.txt"
     shell:
         """
-        {PATH.samtools} flagstat -@ {threads} -O TSV {input} > {output.stat}
-        {PATH.samtools} view -@ {threads} -c -F 384 {input} > {output.n}
+        {PATH.samtools} flagstat -@ {params.extra} -O TSV {input} > {output.stat}
+        {PATH.samtools} view -@ {params.extra} -c -F 384 {input} > {output.n}
         """
 
 
@@ -40,7 +50,7 @@ rule drop_duplicates:
     output:
         bam=INTERNALDIR / "bam/{sample}.{reftype}.bam",
         txt=INTERNALDIR / "stats/dedup/{sample}.{reftype}.log",
-    threads: 64
+    threads: 4
     benchmark:
         BENCHDIR / "drop_duplicates_{sample}_{reftype}.benchmark.txt"
     shell:
@@ -53,11 +63,13 @@ rule dedup_index:
         bam=INTERNALDIR / "bam/{sample}.{reftype}.bam",
     output:
         bai=INTERNALDIR / "bam/{sample}.{reftype}.bam.bai",
-    threads: 8
+    params:
+        extra=lambda wildcards, threads: max(0, threads - 1),
+    threads: 2
     benchmark:
         BENCHDIR / "dedup_index_{sample}_{reftype}.benchmark.txt"
     shell:
-        "{PATH.samtools} index -@ {threads} {input}"
+        "{PATH.samtools} index -@ {params.extra} {input}"
 
 
 rule stat_dedup:
@@ -66,13 +78,15 @@ rule stat_dedup:
     output:
         stat=INTERNALDIR / "stats/dedup/{sample}.{reftype}.txt",
         n=INTERNALDIR / "stats/dedup/{sample}.{reftype}.count",
-    threads: 4
+    params:
+        extra=lambda wildcards, threads: max(0, threads - 1),
+    threads: 2
     benchmark:
         BENCHDIR / "stat_dedup_{sample}_{reftype}.benchmark.txt"
     shell:
         """
-        {PATH.samtools} flagstat -@ {threads} -O TSV {input} > {output.stat}
-        {PATH.samtools} view -@ {threads} -c -F 384 {input} > {output.n}
+        {PATH.samtools} flagstat -@ {params.extra} -O TSV {input} > {output.stat}
+        {PATH.samtools} view -@ {params.extra} -c -F 384 {input} > {output.n}
         """
 
 
@@ -93,21 +107,16 @@ rule rnaseq_qc:
         genes=INTERNALDIR / "qc/rnaseq/{sample}.gene_reads.tsv",
         tpm=INTERNALDIR / "qc/rnaseq/{sample}.gene_tpm.tsv",
         exons=INTERNALDIR / "qc/rnaseq/{sample}.exon_reads.tsv",
-    threads: 8
+    params:
+        outdir=INTERNALDIR / "qc/rnaseq",
+        layout=lambda w: "" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "--unpaired",
+    threads: 1
     benchmark:
         BENCHDIR / "rnaseq_qc_{sample}.benchmark.txt"
-    run:
-        # coralsnake qc writes into --outdir; the declared paths already match.
-        outdir = INTERNALDIR / "qc/rnaseq"
-        outdir.mkdir(parents=True, exist_ok=True)
-        # PE if any run of the sample is paired-end.
-        is_pe_sample = any(is_pe(wildcards.sample, rn) for rn in SAMPLE2DATA[wildcards.sample])
-        unpaired = "" if is_pe_sample else "--unpaired"
-        shell(
-            "{PATH.coralsnake} qc --bam {input.bam:q} --gtf {input.gtf:q} "
-            "--outdir {outdir:q} --sample {wildcards.sample:q} {unpaired} "
-            "--mapping-quality 20"
-        )
+    shell:
+        "{PATH.coralsnake} qc --bam {input.bam:q} --gtf {input.gtf:q} "
+        "--outdir {params.outdir:q} --sample {wildcards.sample:q} {params.layout} "
+        "--mapping-quality 20"
 
 
 rule liftover_bam:
@@ -122,7 +131,8 @@ rule liftover_bam:
         bai="genome/{sample}.bam.bai",
     params:
         paired=lambda w: "--paired" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "",
-    threads: 8
+        extra=lambda wildcards, threads: max(1, threads - 1),
+    threads: 4
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
     shell:
@@ -130,7 +140,7 @@ rule liftover_bam:
         set -eo pipefail
         {PATH.python} {input.script:q} --genome {input.target:q} --samtools {PATH.samtools:q} \
             --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} | \
-            {PATH.samtools} sort -@ {threads} -m 768M --write-index -O BAM \
+            {PATH.samtools} sort -@ {params.extra} -m 768M --write-index -O BAM \
             -o {output.bam:q}##idx##{output.bai:q} -
         """
 
@@ -171,7 +181,7 @@ rule count_reads:
         INTERNALDIR / "stats/count/{sample}.tsv",
     params:
         counter=str(Path(workflow.basedir) / "src/read_counts.py"),
-    threads: 2
+    threads: 1
     benchmark:
         BENCHDIR / "count_reads_{sample}.benchmark.txt"
     shell:
