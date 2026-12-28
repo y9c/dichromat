@@ -5,7 +5,13 @@ import json
 import math
 from collections import Counter
 from html import escape
+from itertools import pairwise
 from pathlib import Path
+
+if __package__:
+    from .diagnostics import duplication, quality
+else:
+    from diagnostics import duplication, quality
 
 COLORS = ["#00796e", "#476cae", "#c06d33", "#85599a", "#7a8537", "#455665"]
 
@@ -60,9 +66,23 @@ def chart(title, series, unit="", ceiling=0, shade=False):
         f'<text x="190" y="{129 if lo != hi else 10}" text-anchor="middle">{escape(unit)}</text>'
     )
     legend = []
+    hover = {}
     for i, (key, values) in enumerate(series):
         color = COLORS[i % len(COLORS)]
+        for x, y in values:
+            hover.setdefault(x, []).append(f"{key} {y:,.4g}")
         points = " ".join(f"{pos(x):.1f},{height(y):.1f}" for x, y in values)
+        if shade and len(series) == 1 and 1 < len(values) <= 120:
+            width = min(
+                22,
+                0.86 * min(pos(b[0]) - pos(a[0]) for a, b in pairwise(values)),
+            )
+            for x, y in values:
+                out.append(
+                    f'<rect x="{pos(x) - width / 2:.1f}" y="{height(y):.1f}" width="{width:.1f}" height="{111 - height(y):.1f}" fill="{color}" opacity=".86"/>'
+                )
+            legend.append(f'<span style="color:{color}">■ {escape(key)}</span>')
+            continue
         if shade:
             out.append(
                 f'<polygon points="{pos(values[0][0])},111 {points} {pos(values[-1][0])},111" fill="{color}" opacity=".12"/>'
@@ -73,6 +93,15 @@ def chart(title, series, unit="", ceiling=0, shade=False):
             f'<polyline points="{points}" stroke="{color}" stroke-width="1.8" fill="none"><title>{escape(key)}</title></polyline>'
         )
         legend.append(f'<span style="color:{color}">━ {escape(key)}</span>')
+    if len(hover) <= 512:
+        xs = sorted(hover)
+        for i, x in enumerate(xs):
+            left = (pos(xs[i - 1]) + pos(x)) / 2 if i else 38
+            right_edge = (pos(xs[i + 1]) + pos(x)) / 2 if i + 1 < len(xs) else right
+            tip = escape(f"{unit} {x:g} · " + " · ".join(hover[x]))
+            out.append(
+                f'<rect class="slice" x="{left:.2f}" y="12" width="{right_edge - left:.2f}" height="101"><title>{tip}</title></rect>'
+            )
     return (
         "".join(out)
         + "</svg><figcaption>"
@@ -157,8 +186,17 @@ def read_plots(root, run, kind):
     coverage = []
     for e, m in ends.items():
         name = "Sequence Length Distribution"
-        if name in m and all(r[0].isdigit() for r in m[name][2]):
-            bins = values(m[name], 1, True)
+        if name in m:
+            # At each lower bin edge, every read in the bin reaches that cycle.
+            bins = [
+                (int(r[0].split("-")[0]), float(r[1]))
+                for r in m[name][2]
+                if len(r) > 1 and r[0].split("-")[0].isdigit()
+            ]
+            total = sum(y for _, y in bins)
+            if not total:
+                continue
+            bins = [(x, 100 * y / total) for x, y in bins]
             cumulative = 0
             curve = []
             for x, y in sorted(bins, reverse=True):
@@ -168,6 +206,14 @@ def read_plots(root, run, kind):
     plots.append(chart("Reads reaching cycle · %", coverage, "Cycle", 100))
     status = {}
     for end, mods in ends.items():
+        dup = mods.get("Sequence Duplication Levels")
+        if dup and len(dup[1]) >= 2:
+            col = len(dup[1]) - 1
+            bins = [(row[0], row[col]) for row in dup[2] if len(row) > col]
+            if bins:
+                plots.append(duplication(end, bins))
+        if "Per base sequence quality" in mods:
+            plots.append(quality(end, mods["Per base sequence quality"]))
         for name, (flag, hdr, data) in mods.items():
             status.setdefault(name, []).append(
                 f'<span class="{escape(flag.lower())}" title="{end} {escape(flag)}">{end} {escape(flag)}</span>'

@@ -199,13 +199,14 @@ rule filter_sites:
 
     Runs for every pipeline (not just eTAM): fits the per-motif m6A level vs
     GC background, computes a chi-square p-value per site, and keeps sites
-    with a significant conversion (p < 1).  This is a general m6A site filter
+    above background (p < 1, a candidate screen only).  This is a general m6A site filter
     (the historical eTAM filter, made the default).
     """
     input:
         "report_sites/sites.tsv.gz",
     output:
         fl="report_sites/filtered.tsv",
+        audit="report_sites/filtered.tsv.audit.json",
     threads: 64
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"

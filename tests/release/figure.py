@@ -14,6 +14,8 @@ extra = 72
 height = 765 + extra
 svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="{height}" viewBox="0 0 1390 {height}">',
+    '<title>LITMUS mapping yield, resources and paired-end simulation accuracy</title>',
+    '<desc>Heatmap of target mapping by clean read length. Simulation precision and recall below use the original length and both mates.</desc>',
     f'<rect width="1390" height="{height}" fill="white" rx="16"/>',
 ]
 
@@ -181,7 +183,8 @@ label(222, 531, "Original length per mate (nt)", 17, muted, True)
 label(1000, 531, "Both mates correct (%)", 17, muted, True, "end")
 label(1070, 531, "All lengths", 18, ink, True)
 path("M1030 518V698", "#dae6ea", 1)
-low = min(80, min(100 * int(r["correct"]) // int(r["total"]) for r in truth) // 20 * 20)
+minimum = min(100 * int(r["correct"]) / int(r["total"]) for r in truth)
+low = max(0, min(92, int((minimum - 1) // 4) * 4))
 scale = 100 / (100 - low)
 for tick in range(low, 101, (100 - low) // 4):
     y = 666 - (tick - low) * scale
@@ -220,7 +223,8 @@ for j, (name, field, color, denom) in enumerate(
         svg.append(
             f'<circle cx="{x}" cy="{b}" r="5" fill="{color}" stroke="white" stroke-width="1.5"/>'
         )
-        label(x, b + (19 if j else -10), f"{v:.1f}", 16, color, True, "middle")
+        # Keep labels on opposite sides even when precision equals recall.
+        label(x, b + (20 if j else -11), f"{v:.1f}", 16, color, True, "middle")
 path("M30 712H1360", "#dae6ea", 1)
 label(
     30,

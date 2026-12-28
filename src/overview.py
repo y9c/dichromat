@@ -3,8 +3,10 @@
 import csv
 
 if __package__:
+    from .diagnostics import composition, evidence_grid, footprint
     from .figures import figures, site_charts
 else:
+    from diagnostics import composition, evidence_grid, footprint
     from figures import figures, site_charts
 import json
 import math
@@ -45,7 +47,7 @@ def bars(title, values, total, color=""):
     return f'<article class="{color}"><h2>{title}</h2>{"".join(items)}</article>'
 
 
-def build(root, base, runs, summary=""):
+def build(root, base, runs, summary="", panels=None):
     internal = root / "internal_files"
     stats = internal / "stats"
     clean = mapped = raw = target = retained = 0
@@ -68,7 +70,7 @@ def build(root, base, runs, summary=""):
         for key, count in re.findall(
             r"^\s*([^:\n]+):\s*(\d+)\s*$",
             text.partition("Per-layer claimed reads:")[2],
-            re.M,
+            re.MULTILINE,
         ):
             layers[key.strip()] += int(count)
         f = internal / "qc/trimming" / (run + "_mqc.tsv")
@@ -86,6 +88,7 @@ def build(root, base, runs, summary=""):
             for x in (data.get("barcode") or {}).get("parts", [])
             if x["kind"] == "capture"
         )
+    outcomes = []
     samples = []
     for name in sorted(set(runs.values())):
         f = stats / "count" / (name + ".tsv")
@@ -93,11 +96,13 @@ def build(root, base, runs, summary=""):
             counts = {k: int(v) for k, v in csv.reader(stream, delimiter="\t") if v}
         target += sum(counts.get(k + "_Passed", 0) for k in ("Transcript", "Genome"))
         retained += sum(counts.get(k + "_Dedup", 0) for k in ("Transcript", "Genome"))
+        outcomes.append(composition(name, counts))
         samples.append(f.stem)
     if not samples:
         return ""
     unit = next(iter(modes)) if len(modes) == 1 else "fragments"
     hist, motifs = Counter(), Counter()
+    grid = Counter()
     calls = 0
     support, coverage, evidence = Counter(), Counter(), Counter()
     filtered = root / "report_sites/filtered.tsv"
@@ -129,17 +134,20 @@ def build(root, base, runs, summary=""):
                 if not row:
                     continue
                 calls += 1
-                depth = 0
+                depth = unconverted = 0
                 for sample, di, ui in indices:
                     n = count(row[di])
                     if n > 0:
                         depth += n
                         support[sample] += 1
                         coverage[sample] += n
-                        evidence[sample] += count(row[ui])
-                hist[
-                    (depth >= 20) + (depth >= 50) + (depth >= 100) + (depth >= 500)
-                ] += 1
+                        u = count(row[ui])
+                        unconverted += u
+                        evidence[sample] += u
+                band = (depth >= 20) + (depth >= 50) + (depth >= 100) + (depth >= 500)
+                hist[band] += 1
+                if depth and 0 <= unconverted <= depth:
+                    grid[band, min(9, 10 * unconverted // depth)] += 1
                 motifs[
                     (row[motif_idx] if motif_idx is not None else "") or "Unknown"
                 ] += 1
@@ -289,11 +297,23 @@ def build(root, base, runs, summary=""):
         return k.replace("_", " ")[:16]
 
     mapping_panel = f"<article><h2>Mapping · by run</h2>{rates}</article>"
-    extra = bam_plots[0] if len(bam_plots) == 1 else mapping_panel
+    extra = evidence_grid(grid) or mapping_panel
     timing = "".join(
         f'<div class="meter"><span>{escape(job_label(k))}</span><i title="{escape(k)}"><b style="width:{100 * t / (max(stages)[0] or 1)}%"></b></i><small>{t:.1f}s</small></div>'
         for t, k, _ in sorted(stages, reverse=True)[:5]
     )
+    if not timing:
+        timing = "<small>No job timings recorded.</small>"
+    if panels is not None:
+        panels["mapping"] = (
+            '<div class="plots">'
+            + "".join(outcomes)
+            + mapping_panel
+            + footprint(stages)
+            + "</div>"
+        )
+        panels["sites"] = evidence_grid(grid)
+        panels["bam"] = "".join(bam_plots)
     if not calls:
         checks.append(
             "No candidates passed. Check covered sites and depth in Sites &amp; motifs."
@@ -304,11 +324,11 @@ def build(root, base, runs, summary=""):
 <div class="plots">{flow}{layer}<article><h2>Longest jobs · seconds</h2>{timing}</article>{dist}{motif}{extra}</div>
 <p class="note">Mapping includes mask layers and uses trimmed input. Target retention uses deduplicated transcript and genome R1 or single reads per raw input. Inserts require both mates in one exon.</p>
 <details><summary>Exact counts, sample QC and job resources</summary>
-<div class="plots">{mapping_panel}{"".join(bam_plots)}</div>
+
 <p>{" · ".join(f"{k} {d}" for k, _, d in cards)}</p>
 <article><table><thead><tr><th>Sample</th><th>Covered candidates</th><th>Total depth</th><th>Unconverted</th><th>Unconverted / depth</th></tr></thead><tbody>{results}</tbody></table></article>
 <p class="note">Filtered candidates only. The pooled unconverted fraction is conditional on site selection and does not estimate global modification abundance. Motifs show counts without background correction.</p>
-<div class="spread"><article><h2>Genome BAM · RNA QC</h2><table><thead><tr><th>Sample</th><th>High quality</th><th>Exonic</th><th>Intronic</th><th>Intergenic</th><th>Mismatch</th></tr></thead><tbody>{"".join(qc)}</tbody></table></article>
+<div class="spread"><article><h2>Genome BAM · QC</h2><table><thead><tr><th>Sample</th><th>High quality</th><th>Exonic</th><th>Intronic</th><th>Intergenic</th><th>Mismatch</th></tr></thead><tbody>{"".join(qc)}</tbody></table></article>
 <article><h2>Job resources</h2><table><thead><tr><th>Rule</th><th>Seconds</th><th>RSS (MiB)</th></tr></thead><tbody>{perf}</tbody></table></article></div></details>"""
 
 
@@ -356,6 +376,35 @@ select{margin-top:8px}
 .stats{padding:8px 0}
 .stats strong{font-size:24px}
 details{margin:7px 0}
+.slice{fill:transparent;cursor:crosshair}
+.slice:hover,.slice.selected{fill:#00847524}
+figure{position:relative}
+figure svg{max-height:205px}
+figure h3{color:#17394c}
+figcaption{color:var(--muted);line-height:1.45}
+.plots{row-gap:10px;margin:8px 0 14px}
+.plots>*{min-width:0}
+.plots article h2,figure h3{font-size:14px;line-height:1.4;padding:5px 0;border:0;margin:0}
+.plots>article,.plots>figure{border-top:1px solid var(--line);padding-top:5px}
+.stats{border:0;gap:12px;padding:14px 0}
+.stats>div{background:#f1f6f7;padding:9px 12px;border-radius:5px}
+.stats span{color:var(--muted);font-size:12px}
+.stats strong{font-size:clamp(19px,2vw,27px)}
+.stats div:nth-child(3),.stats div:last-child{background:#e7f5f2}
+.flags{gap:4px 16px;margin:8px 0 16px}
+.flags span{padding:0 5px;border-radius:3px;font-size:11px;font-weight:600}
+.flags .pass{background:#e5f4ef;color:#05634f}
+.flags .warn{background:#fff0d7;color:#874b0e}
+.flags .fail{background:#fbe7e1;color:#a53b20}
+.panel{overflow:visible}
+.panel>section,.panel>details,.panel>table,article{overflow-x:auto}
+.panel>table{display:block}
+.note{line-height:1.55}
+#probe{position:fixed;z-index:30;max-width:min(350px,92vw);background:#132f43;color:white;padding:7px 11px;font-size:12px;line-height:1.5;border-radius:4px;pointer-events:none}
+nav a:focus-visible,figure:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+nav a{padding:11px 0}
+@media(max-width:640px){header{padding-top:10px;gap:3px}nav{gap:16px}main{padding-top:9px}.stats{gap:6px}.stats>div{padding:7px}figure svg{max-height:none}.context{font-size:12px}}
+@media print{#probe{display:none}.stats>div{padding:4px}}
 @media(max-width:1030px){.plots,.flags{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.plots,.flags{grid-template-columns:100%}}
 @media(max-width:900px){.spread{grid-template-columns:100%}.stats{grid-template-columns:repeat(3,1fr)}}
@@ -364,6 +413,43 @@ details{margin:7px 0}
 """
 
 NAV = """<script>
+const probe=document.createElement('output');
+probe.id='probe';probe.hidden=true;document.body.append(probe);
+function hideProbe(){
+ probe.hidden=true;document.querySelector('.slice.selected')?.classList.remove('selected');
+}
+function readPoint(el,x,y){
+ hideProbe();
+ if(el.matches('.slice'))el.classList.add('selected');
+ probe.textContent=el.dataset.tip;probe.hidden=false;
+ probe.style.left=Math.max(4,Math.min(innerWidth-probe.offsetWidth-6,x+10))+'px';
+ probe.style.top=(y>probe.offsetHeight+14?y-probe.offsetHeight-10:y+14)+'px';
+}
+document.querySelectorAll('figure svg').forEach(svg=>{
+ const points=Array.from(svg.querySelectorAll('title'),title=>{
+  const el=title.parentElement;el.dataset.tip=title.textContent;title.remove();return el;
+ });
+ if(!points.length)return;
+ svg.setAttribute('tabindex','0');
+ svg.setAttribute('aria-description','Use left and right arrows to inspect values.');
+ let i=-1;
+ svg.addEventListener('keydown',e=>{
+  if(e.key==='Escape')return hideProbe();
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();i=(i+(e.key==='ArrowRight'?1:-1)+points.length)%points.length;
+  const r=points[i].getBoundingClientRect();readPoint(points[i],r.left+r.width/2,r.top);
+ });
+ svg.addEventListener('blur',hideProbe);
+});
+document.addEventListener('pointermove',e=>{
+ const el=e.target.closest('[data-tip]');
+ if(el)readPoint(el,e.clientX,e.clientY);else if(!probe.hidden)hideProbe();
+});
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('[data-tip]');
+ if(el)readPoint(el,e.clientX,e.clientY);else hideProbe();
+});
+window.addEventListener('scroll',hideProbe,true);
 function showPage(){
  const target=document.getElementById(location.hash.slice(1));
  const active=target?.closest('.panel')||document.querySelector('.panel');
@@ -372,7 +458,10 @@ function showPage(){
  if(a.hash==='#'+active.id)a.setAttribute('aria-current','page');
  else a.removeAttribute('aria-current');
  });
- if(target && target!==active)target.scrollIntoView();else window.scrollTo(0,0);
+ if(target && target!==active){
+ for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+ target.scrollIntoView();
+ }else window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',showPage);showPage();
 </script>"""
@@ -386,12 +475,13 @@ def render(root, base, runs, bodies, styles, script, stamp):
         "Unmapped reads",
         "Mapping & dedup",
         "Sites & motifs",
-        "RNA QC",
+        "Genome QC",
     ]
     if len(bodies) != len(labels) - 1:
         raise ValueError("Expected five report sections")
     summary, trim, unmapped, rna = figures(root, runs)
-    panels = [build(root, base, runs, summary), *bodies]
+    supplemental = {}
+    panels = [build(root, base, runs, summary, supplemental), *bodies]
     for i, plots in [(1, trim), (2, unmapped), (5, rna)]:
         if plots:
             panels[i] = (
@@ -401,6 +491,25 @@ def render(root, base, runs, bodies, styles, script, stamp):
                 + "</details>"
             )
     diagnostics = []
+    audit = root / "report_sites/filtered.tsv.audit.json"
+    if audit.exists():
+        a = json.loads(audit.read_text())
+        diagnostics.append(
+            "<div>"
+            + bars(
+                "Candidate screen · eligible loci",
+                [
+                    ("Eligible", a["eligible"]),
+                    (f"Depth >{a['min_depth']}", a["depth"]),
+                    (f"Fraction ≥{a['min_ratio']:.0%}", a["fraction"]),
+                    ("Retained", a["kept"]),
+                ],
+                a["eligible"],
+                "blue",
+            )
+            + "<small>Sequential gates in at least one library. Retained loci exceed model background with p &lt; 1. This is not a significance test cutoff.</small></div>"
+        )
+    diagnostics.append(supplemental.get("sites", ""))
     for row in rows(root / "internal_files/stats/mqc/sites/site_summary_mqc.tsv"):
         if "Plus sites" in row and row["Sample"] in runs.values():
             diagnostics.append(
@@ -423,20 +532,26 @@ def render(root, base, runs, bodies, styles, script, stamp):
     )
     panels[3] = (
         '<p class="note">Sample counts use one R1 or single read per fragment. Deduplication logs count individual reads. Mapping summaries include pairs with only R2 retained.</p>'
+        + supplemental.get("mapping", "")
         + panels[3]
     )
     panels[-1] = (
         '<p class="note">Metrics apply to the final genomic BAM. Mapping rates here exclude reads discarded upstream.</p>'
+        + '<div class="plots">'
+        + supplemental.get("bam", "")
+        + "</div>"
         + panels[-1]
     )
     links, content = [], []
     for i, (label, body) in enumerate(zip(labels, panels)):
         key = ["summary", "trim", "unmapped", "mapping", "sites", "rna"][i]
-        body = re.sub(r'(?<![-\w])(id="|href="#)', lambda m: m[1] + key + "-", body)
+        body = re.sub(
+            r'(?<![-\w])(id="|href="#)', lambda m, key=key: m[1] + key + "-", body
+        )
         links.append(f'<a href="#{key}">{label}</a>')
         content.append(f'<div class="panel" id="{key}">{body}</div>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>LITMUS · Analysis report</title>
-<style>{styles}{STYLE}</style></head><body><header><h1><b>LITMUS</b>Modification analysis</h1>
+<style>{styles}{STYLE}</style></head><body><header><h1><b>LITMUS</b>Conversion analysis</h1>
 <div class="meta">Report v{escape(version)} &nbsp; · &nbsp; {stamp}</div></header>
 <nav>{"".join(links)}</nav><main>{"".join(content)}</main>{script}{NAV}</body></html>"""

@@ -7,6 +7,7 @@
 # Created: 2025-01-21 21:21
 
 import argparse
+import json
 import logging
 import pickle
 from collections import defaultdict
@@ -305,15 +306,24 @@ if __name__ == "__main__":
 
     libraries = [c.removeprefix("Depth_") for c in df_sites.columns if "Depth_" in c]
     
+    audit = {"eligible": len(df_sites), "depth": 0, "fraction": 0, "kept": 0,
+             "min_depth": MIN_DEPTH, "min_ratio": MIN_RATIO}
+
+    def write_audit():
+        with open(output_file + ".audit.json", "w") as f:
+            json.dump(audit, f)
+
     if not libraries:
         logging.warning("No Depth_* columns found in input file. Cannot process sites.")
         # Write empty output with header
         pl.DataFrame().write_csv(output_file, separator="\t")
+        write_audit()
         exit(0)
     
     if len(df_sites) == 0:
         logging.warning("Input file has no data rows. Writing empty output.")
         pl.DataFrame().write_csv(output_file, separator="\t")
+        write_audit()
         exit(0)
 
     logging.info(f"Processing {len(df_sites)} sites for libraries: {libraries}")
@@ -373,6 +383,18 @@ if __name__ == "__main__":
             
         chunk_filtered = chunk.filter(pl.any_horizontal(pl.col("^p_.*$") < 1))
         
+        # Count each locus once, requiring both predicates in the same library.
+        deep = [pl.col(f"Depth_{lib}") > MIN_DEPTH for lib in libraries]
+        supported = [ok & (pl.col(f"Ratio_{lib}") >= MIN_RATIO)
+                     for ok, lib in zip(deep, libraries)]
+        n_depth, n_fraction = chunk.select(
+            pl.any_horizontal(deep).sum().alias("depth"),
+            pl.any_horizontal(supported).sum().alias("fraction"),
+        ).row(0)
+        audit["depth"] += n_depth
+        audit["fraction"] += n_fraction
+        audit["kept"] += len(chunk_filtered)
+
         with open(output_file, "ab" if not first_chunk else "wb") as f:
             chunk_filtered.write_csv(
                 f,
@@ -388,4 +410,5 @@ if __name__ == "__main__":
         del chunk_filtered
         gc.collect()
 
+    write_audit()
     logging.info("Filtering complete")

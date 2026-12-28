@@ -33,6 +33,24 @@ def test_overview(root):
     html = build(root, "C", {"SE/s": "s"})
     assert all(s in html for s in ("75.00%", "50.00%", "15.00%", "&lt;x&gt;", "C → T"))
     assert "999" not in html
+    from src.diagnostics import composition, quality, evidence_grid
+    from src.figures import read_plots
+
+    assert "Fragment outcomes" in composition(
+        "s", {"Raw": 10, "Clean": 8, "Genome_Passed": 6, "Genome_Dedup": 5}
+    )
+    assert "Inconsistent" in composition("s", {"Raw": 1, "Clean": 2})
+    assert "P90 40" in quality(
+        "R1", ("pass", [], [["1-5", "29", "30", "27", "33", "20", "40"]])
+    )
+    assert "90–100%" in evidence_grid({(4, 9): 1})
+    assert not evidence_grid({})
+    write(
+        "internal_files/qc/unmapped/s_R1/fastqc_data.txt",
+        ">>Sequence Length Distribution\tpass\n#Length\tCount\n20-25\t3\n26-30\t1\n>>END_MODULE\n",
+    )
+    plots, _ = read_plots(root / "internal_files/qc", "SE/s", "unmapped")
+    assert "Cycle 26 · R1 25" in "".join(plots)
     f.write_text("")
     assert "—" in build(root, "A", {"SE/s": "s"})
 
@@ -60,3 +78,13 @@ def test_overview(root):
     passthrough(meta, str(fq), gz)
     passthrough(root / "paired.json", gz, str(root / "r1.gz"), gz, str(root / "r2.gz"))
     assert totals([meta, root / "paired.json"]) == (2, 2)
+
+    from src.overview import render
+
+    write(
+        "report_sites/filtered.tsv.audit.json",
+        '{"eligible":30,"depth":21,"fraction":2,"kept":0,"min_depth":10,"min_ratio":0.1}',
+    )
+    page = render(root, "C", {"SE/s": "s"}, [""] * 5, "", "", "test")
+    assert "Candidate screen" in page and "Cycle 26" in page
+    assert page.count('class="panel"') == 6
