@@ -551,7 +551,9 @@ def cmd_metagene(out, files):
         if len(pts) > 1:
             series.append((label, pts))
     body = ""
-    if series:
+    if series and not any(y for _, pts in series for _, y in pts):
+        body = '<p class="small">All reported bins are zero.</p>'
+    elif series:
         if len(series) == 1:
             body = svg_line(series[0][1], ylab="Density",
                             xlab="Normalized gene position")
@@ -583,21 +585,21 @@ def cmd_metagene(out, files):
 
 
 _LOGO_GLYPHS = {
-    # unit-square polygons (x right, y up), simple legible letter shapes
-    "A": [(0, 0), (0.35, 1), (0.65, 1), (1, 0), (0.72, 0), (0.63, 0.30),
-          (0.37, 0.30), (0.28, 0)],
-    "C": [(1, 0.85), (1, 1), (0.5, 1), (0, 0.5), (0.5, 0), (1, 0), (1, 0.15),
-          (0.55, 0.15), (0.18, 0.5), (0.55, 0.85)],
-    "G": [(1, 0.85), (1, 1), (0.5, 1), (0, 0.5), (0.5, 0), (1, 0), (1, 0.15),
-          (0.55, 0.15), (0.18, 0.5), (0.55, 0.85), (0.45, 0.40), (1, 0.40),
-          (1, 0.58), (0.55, 0.58)],
-    "T": [(0.05, 1), (0.95, 1), (0.95, 0.78), (0.58, 0.78), (0.58, 0),
-          (0.42, 0), (0.42, 0.78), (0.05, 0.78)],
-    "U": [(0.05, 1), (0.25, 1), (0.25, 0.15), (0.35, 0.02), (0.65, 0.02),
-          (0.75, 0.15), (0.75, 1), (0.95, 1), (0.95, 0.12), (0.80, 0),
-          (0.20, 0), (0.05, 0.12)],
-    "N": [(0.08, 0), (0.92, 0), (0.92, 1), (0.08, 1)],
+    "A": "M0 100L34 0H66L100 100H74L68 78H32L26 100ZM38 58H62L50 18Z",
+    "C": "M100 29H74C67 12 26 11 26 50S67 88 74 71H100C93 112 0 115 0 50S93 -12 100 29Z",
+    "G": "M100 29H74C67 12 26 11 26 50Q26 90 75 77V61H52V43H100V90C70 111 0 102 0 50S93 -12 100 29Z",
+    "T": "M0 0H100V21H63V100H37V21H0Z",
+    "U": "M0 0H26V60C26 86 74 86 74 60V0H100V60C100 113 0 113 0 60Z",
+    "N": "M0 100V0H26L76 61V0H100V100H74L24 39V100Z",
 }
+
+
+def logo_letter(base, x, y, width, height):
+    color = _LOGO_COLORS[base]
+    return (f'<path transform="translate({x:.2f} {y:.2f}) scale({width/100:.5f} {height/100:.5f})" '
+            f'd="{_LOGO_GLYPHS[base]}" fill-rule="evenodd" fill="{color}"/>')
+
+
 _LOGO_COLORS = {"A": "#d9480f", "C": "#0b7285", "G": "#e8590c", "T": "#2b8a3e",
                 "U": "#2b8a3e", "N": "#57606a"}
 
@@ -619,7 +621,7 @@ def cmd_logo(out, files):
         print(f"[report_html] logo: no base columns found in {files[0]}", file=sys.stderr)
         return 1
     nrows = len(rows)
-    colw, colh, pad_l, pad_b, pad_t = 34, 160, 22, 26, 12
+    colw, colh, pad_l, pad_b, pad_t = 34, 160, 38, 26, 12
     # x-axis advances per POSITION (one row of the matrix), not per base column
     width = pad_l + nrows * colw + 14
     height = pad_t + colh + pad_b
@@ -654,10 +656,7 @@ def cmd_logo(out, files):
             h = v * yscale
             if h < 0.4:
                 continue
-            glyph = _LOGO_GLYPHS.get(b) or _LOGO_GLYPHS["A"]
-            pts = " ".join(f"{x0 + gx * w:.2f},{y - gy * h:.2f}" for gx, gy in glyph)
-            color = _LOGO_COLORS.get(b, "#57606a")
-            parts.append(f'<polygon points="{pts}" fill="{color}" opacity="0.92"/>')
+            parts.append(logo_letter(b, x0, y-h, w, h))
             y -= h
         pos = _num(rows[ci][0])
         if pos is not None:

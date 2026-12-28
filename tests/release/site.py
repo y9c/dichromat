@@ -2,6 +2,7 @@
 
 import csv
 import os
+import re
 import shutil
 import sys
 from html import escape
@@ -9,6 +10,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.report_nav import gallery
+from src.report_html import logo_letter
+
+
+def legacy_letter(match):
+    # Preserve the bounds of each polygon in pre-upgrade SIF reports.
+    points, color = match.groups()
+    x, y = zip(*(map(float, pair.split(",")) for pair in points.split()))
+    base = {"#d9480f": "A", "#0b7285": "C", "#e8590c": "G", "#57606a": "N"}.get(color)
+    if not base:
+        return match[0]
+    return logo_letter(base, min(x), min(y), max(x) - min(x), max(y) - min(y))
+
 
 source, site = map(Path, sys.argv[1:])
 site.mkdir(exist_ok=True)
@@ -259,6 +272,11 @@ for key, label in libraries.items():
         "</header>",
         f'<div class="series"><a href="index.html">← All reports</a><strong>{"Paired-end" if label.endswith("PE") else "Single-end"}</strong></div></header>',
         1,
+    )
+    html = re.sub(
+        r'<polygon points="([0-9., ]+)" fill="(#[a-f0-9]+)" opacity="0.92"/>',
+        legacy_letter,
+        html,
     )
     html = gallery(html, length_panel(key))
     (site / f"{key}.html").write_text(html)
