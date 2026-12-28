@@ -163,11 +163,16 @@ details[open]>summary.flat:before{content:"Hide "}
  #sites .switches button,summary.flat{padding:5px 8px}
 }
 @media screen and (min-width:1240px){
- #sites .plots.five{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:14px}
- #sites .plots.five h2,#sites .plots.five h3{min-height:43px;margin:0;padding:4px 0;border:none}
- #sites .plots.five .meter{grid-template-columns:42% 1fr 24%;line-height:1.55}
- #sites .plots.five .meter span{overflow-wrap:anywhere}
- #sites .plots.five .note{font-size:11px;line-height:1.35}
+ #sites .plots.balanced{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 20px;margin:12px 0 16px}
+ #sites .balanced>article{grid-column:1;grid-row:2}
+ #sites .balanced>figure{grid-row:1/3;padding-top:6px;display:grid;grid-template-rows:auto 1fr auto}
+ #sites .balanced>div{border-top:1px solid var(--line);padding-top:6px}
+ #sites .balanced figcaption{min-height:32px}
+ #sites .balanced>figure svg{max-height:184px;margin:auto 0}
+ #sites .balanced h2,#sites .balanced h3{margin:0;padding:4px 0 6px;border:none}
+ #sites .balanced .meter{grid-template-columns:39% 1fr 22%;line-height:1.55}
+ #sites .balanced>div>small{display:block;line-height:1.35;margin-top:4px}
+ #sites .profile{margin:12px 0 16px;gap:24px}
 }
 @media screen and (max-width:1039px){
  :root{--chart-title:13px;--chart-label:10px}
@@ -188,8 +193,16 @@ details[open]>summary.flat:before{content:"Hide "}
 #sites .motif-line span:before{margin:0}
 #sites .motif-line span:nth-child(3){--color:#4f70a5}
 #sites .motif-line span:last-child{--color:#85552d}
-#sites .motif-line span:last-child:before{height:12px;background:radial-gradient(circle at var(--fill) 50%,var(--color) 0 3px,transparent 3.5px),linear-gradient(#dde7ea,#dde7ea) center/100% 1px no-repeat}
+#sites .motif-line span:last-child:before{height:12px;margin-inline:-4px;background:radial-gradient(circle,var(--color) 0 3px,transparent 3.5px) var(--fill) 50%/8px 8px no-repeat,linear-gradient(#dde7ea,#dde7ea) center/calc(100% - 8px) 1px no-repeat}
 #sites .motif-summary>p{font-size:12px;color:#486278;margin:5px 0}
+#sites .motif-blocks>div+div .labels{display:none}
+@media screen and (min-width:1180px){
+ #sites .motif-blocks:has(>div+div){display:grid;grid-template-columns:1fr 1fr;gap:32px}
+ #sites .motif-blocks>div+div .labels{display:grid}
+ #sites .motif-blocks:has(>div+div) .motif-line{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:14px;min-height:21px}
+ #sites .motif-blocks .motif-line span{grid-template-columns:1fr 56px}
+ #sites .motif-blocks>div+div{border-left:1px solid #dbe6eb;padding-left:16px;margin-left:-16px}
+}
 @media(max-width:719px){
  #sites .motif-line{gap:4px;grid-template-columns:38px repeat(3,minmax(0,1fr));font-size:11px;min-height:21px}
  #sites .motif-line.labels{font-size:10px;text-align:right}
@@ -334,6 +347,16 @@ function motifComparison(left,right){
  const grid=document.createElement('section');
  grid.className='motif-summary';
  grid.innerHTML='<h2>Sequence context</h2><div class="motif-line labels"><b>Motif</b><b>Unconverted</b><b>Enrichment</b><b>Conversion</b></div>';
+ const labels=grid.lastElementChild;
+ const blocks=document.createElement('div');
+ const leftBlock=document.createElement('div'),rightBlock=document.createElement('div');
+ const split=keys.size>=12?Math.ceil(keys.size/2):keys.size;
+ blocks.className='motif-blocks';
+ grid.append(blocks);blocks.append(leftBlock);leftBlock.append(labels);
+ if(split<keys.size){
+   blocks.append(rightBlock);
+   rightBlock.append(labels.cloneNode(true));
+ }
  const maxMean=Math.max(...lookup.values())||1,maxEnrich=Math.max(...calls.map(r=>value(r[3])))||1;
  const useU=calls.some(r=>r[0].includes('U'));
  for(const k of keys){
@@ -347,7 +370,8 @@ function motifComparison(left,right){
    if(n!==null)cell.style.setProperty('--fill',100*n/max+'%');
    row.append(cell);
   }
-  grid.append(row);
+  const block=leftBlock.childElementCount>split?rightBlock:leftBlock;
+  block.append(row);
  }
  const note=document.createElement('p');
  note.textContent='Unconverted: mean per site (group 1). Enrichment: filtered sites per 1,000 candidates. Conversion: depth-weighted, high-quality reads. Bars scale to column maxima. Dots show conversion on a 0–100% scale. — No reported value.';
@@ -367,7 +391,7 @@ if(sitePlots?.length===2 && sitePlots[0].children.length===3 && sitePlots[1].chi
  const first=sitePlots[0],second=sitePlots[1],pair=Array.from(second.children);
  const wideScreen=matchMedia('screen and (min-width:1240px)');
  function pack(){
-   first.classList.toggle('five',wideScreen.matches);
+   first.classList.toggle('balanced',wideScreen.matches);
    (wideScreen.matches?first:second).append(...pair);
    second.hidden=wideScreen.matches;
  }
