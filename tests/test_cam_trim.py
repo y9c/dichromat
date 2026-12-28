@@ -21,3 +21,17 @@ def test_cam_insert(tmp_path):
         assert name == "@pair_" + umi
         assert seq == expected
         assert len(quality) == len(insert)
+
+
+def test_unstranded_readthrough_is_not_a_five_prime_primer(tmp_path):
+    insert = "GCTCAGATTAGCAGTGTTTCAGAGACTTCAAGCCA"
+    adapter = "AGATCGGAAGAGCACACGTC"
+    dimer = adapter + "TGAACTCCAGTCACTACTCGATCTCGTATGCCGTCTTCTGCTTG"
+    with (tmp_path / "reads.fq").open("w") as f:
+        for name, seq in [("empty", dimer), ("real", "AC" + insert + "TT" + adapter)]:
+            f.write(f"@{name}\n{seq}\n+\n{'I' * len(seq)}\n")
+    subprocess.run(["cutseq", "-A", "UNSTRANDED", "-t", "1", "-m", "20",
+                    "-o", "clean.fq", "reads.fq"], cwd=tmp_path, check=True)
+    assert (tmp_path / "clean.fq").read_text().splitlines() == [
+        "@real", insert, "+", "I" * len(insert)
+    ]
