@@ -73,8 +73,7 @@ jobs:
           echo "Building SIF file: $SIF_FILENAME"
           apptainer build --mksquashfs-args "-comp zstd -Xcompression-level 19 -b 256K" "$SIF_FILENAME" "$DOCKER_IMAGE_URI"
           stat --format="SIF bytes: %s" "$SIF_FILENAME" >> "$GITHUB_STEP_SUMMARY"
-          sha256sum "$SIF_FILENAME" > "$SIF_FILENAME.sha256"
-          echo "SIF_FILE_PATH=$SIF_FILENAME" >> $GITHUB_ENV
+          echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       # 7.5 Smoke-test the freshly-built SIF before it is allowed to publish.
       #   - runs the critical runtime imports/tools (polars is the one that
@@ -128,11 +127,11 @@ jobs:
 
             **Commit:** `${{ github.sha }}`
 
-            **Container Images:**
-            - **SIF:** `${{ env.SIF_FILE_PATH }}` (attached below)
-            - **Docker:** `ghcr.io/${{ github.repository_owner }}/litmus:nightly`
+            `ghcr.io/${{ github.repository }}:nightly`
+
+            [Benchmark data](https://github.com/${{ github.repository }}/tree/main/docs/data)
+
+            SHA-256 · `${{ env.SIF_SHA256 }}`
           prerelease: true
           fail_on_unmatched_files: true
-          files: |
-            litmus.sif
-            litmus.sif.sha256
+          files: litmus.sif

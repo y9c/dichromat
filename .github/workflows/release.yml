@@ -80,7 +80,7 @@ jobs:
           apptainer exec --cleanenv litmus.sif prismalign --version | grep -Fx "prismalign 0.6.10"
           apptainer exec --cleanenv litmus.sif python -c 'from importlib.metadata import version; assert version("coralsnake") == "0.3.4"'
           apptainer exec --cleanenv litmus.sif samtools --version
-          sha256sum litmus.sif > litmus.sif.sha256
+          echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: Determine benchmark scope
         id: scope
@@ -120,20 +120,14 @@ jobs:
             results/performance.svg
           if-no-files-found: error
 
-      - name: Bundle workflow and scripts
-        run: tar -czf litmus-workflow.tar.gz Snakefile workflow src default.yaml config.yaml config_ecoli.yaml litmus VERSION
-
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           name: LITMUS ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
+          body: |
+            [Benchmark data](https://github.com/${{ github.repository }}/tree/main/docs/data)
+
+            SHA-256 · `${{ env.SIF_SHA256 }}`
           fail_on_unmatched_files: true
-          files: |
-            VERSION
-            litmus-workflow.tar.gz
-            default.yaml
-            config.yaml
-            config_ecoli.yaml
-            litmus.sif
-            litmus.sif.sha256
+          files: litmus.sif
