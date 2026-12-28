@@ -5,7 +5,7 @@ name: Build and Release SIF Container (Nightly)
 
 on:
   push:
-    paths-ignore: ['docs/**', 'README.md']
+    paths-ignore: ['docs/**', 'README.md', 'tests/release/**', '.github/workflows/release.yml']
     branches:
       - 'main' # Trigger on every push to the 'main' branch
 
