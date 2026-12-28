@@ -18,6 +18,6 @@ Open `report.html` to review read quality, mapping, deduplication and site calls
 
 ## Performance
 
-![Mapping rates for four libraries and paired simulation accuracy by read length](docs/figures/performance.svg)
+![Target mapping and retention by trimmed read length across five libraries](docs/figures/performance.svg)
 
 [Validation data and scoring](docs/development.md#release-benchmark)

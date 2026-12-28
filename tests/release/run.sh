@@ -16,6 +16,8 @@ for sample in hp ubs etam cam mixed; do
         cp "$root/mixed/truth" .
     fi
     /usr/bin/time -f '%e %M' -o metrics apptainer run "${opts[@]}" "$sif" -c config.yaml -j "${THREADS:-4}"
+    apptainer exec "${opts[@]}" "$sif" python /checks/by_length.py
     apptainer exec "${opts[@]}" "$sif" python /checks/score.py "$sample" >> "$out/results.tsv"
 done
 test "$(wc -l < lengths.tsv)" -eq 11
+python3 "$scripts/figure.py" "$out" "${THREADS:-4}"

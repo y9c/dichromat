@@ -116,6 +116,8 @@ jobs:
             results/results.tsv
             results/mixed/lengths.tsv
             results/*/metrics
+            results/*/yield.tsv
+            results/performance.svg
           if-no-files-found: error
 
       - name: Bundle workflow and scripts

@@ -1,108 +1,226 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="536" viewBox="0 0 1260 536"><rect width="1260" height="536" rx="14" fill="white"/>
-<text x="36" y="47" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="27" fill="#007f78">LITMUS   /   v0.3.0</text>
-<text x="328" y="47" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="25" fill="#122e46">Four real libraries and one mixed-length simulation</text>
-<text x="37" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Library</text>
-<text x="310" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Profile</text>
-<text x="450" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Clean inputs</text>
-<text x="640" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Mapped / clean</text>
-<text x="981" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Time</text>
-<text x="1100" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Peak RSS</text>
-<text x="37" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">DNA 4mC  ·  A1</text>
-<text x="310" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">BS</text>
-<text x="450" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">298,989</text>
-<path d="M641,124 L831,124" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
-<path d="M641,124 L821.9503,124" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
-<text x="856" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">95.24%</text>
-<text x="981" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">78 s</text>
-<text x="1100" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">728 MiB</text>
-<text x="37" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">RNA UBS-seq</text>
-<text x="310" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">BS</text>
-<text x="450" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">222,916</text>
-<path d="M641,160 L831,160" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
-<path d="M641,160 L805.939,160" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
-<text x="856" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">86.81%</text>
-<text x="981" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">192 s</text>
-<text x="1100" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">531 MiB</text>
-<text x="37" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">RNA eTAM-seq</text>
-<text x="310" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">CAM</text>
-<text x="450" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">198,830</text>
-<path d="M641,196 L831,196" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
-<path d="M641,196 L813.729,196" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
-<text x="856" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">90.91%</text>
-<text x="981" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">214 s</text>
-<text x="1100" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">1,310 MiB</text>
-<text x="37" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">RNA CAM-seq</text>
-<text x="310" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">CAM</text>
-<text x="450" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">294,354</text>
-<path d="M641,232 L831,232" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
-<path d="M641,232 L820.3866,232" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
-<text x="856" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">94.41%</text>
-<text x="981" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">351 s</text>
-<text x="1100" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">1,275 MiB</text>
-<text x="37" y="278" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="17" fill="#536e81">FASTQ to HTML  ·  8 cores  ·  One run per library  ·  Mapping rates measure coverage, not correctness.</text>
-<path d="M37,301 L1214,301" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
-<g transform="translate(0,-270)">
-<text x="37" y="616" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="22" fill="#122e46">Mixed-length simulation</text>
-<text x="37" y="645" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">60,000 pairs  ·  CAM  ·  6,000 per length</text>
-<text x="37" y="671" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">96% A → G   /   10% C → T   /   2% errors</text>
-<text x="38" y="716" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="#365db1">97.64%</text>
-<text x="38" y="739" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="17" fill="#365db1">Precision</text>
-<text x="222" y="716" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="#007f78">90.60%</text>
-<text x="222" y="739" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="17" fill="#007f78">Recall</text>
-<text x="486" y="736" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">80%</text>
-<path d="M502,730 L1195,730" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
-<text x="486" y="676" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">90%</text>
-<path d="M502,670 L1195,670" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
-<text x="486" y="616" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">100%</text>
-<path d="M502,610 L1195,610" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
-<text x="516" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">30</text>
-<circle cx="516" cy="656.5360000000001" r="5" fill="#365db1"/>
-<circle cx="516" cy="719.998" r="5" fill="#007f78"/>
-<text x="589" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">40</text>
-<path d="M516,656.5360000000001 L589,628.192" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="589" cy="628.192" r="5" fill="#365db1"/>
-<path d="M516,719.998 L589,672.7" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="589" cy="672.7" r="5" fill="#007f78"/>
-<text x="662" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">50</text>
-<path d="M589,628.192 L662,622.258" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="662" cy="622.258" r="5" fill="#365db1"/>
-<path d="M589,672.7 L662,687.298" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="662" cy="687.298" r="5" fill="#007f78"/>
-<text x="735" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">60</text>
-<path d="M662,622.258 L735,620.434" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="735" cy="620.434" r="5" fill="#365db1"/>
-<path d="M662,687.298 L735,662.002" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="735" cy="662.002" r="5" fill="#007f78"/>
-<text x="808" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">70</text>
-<path d="M735,620.434 L808,619.366" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="808" cy="619.366" r="5" fill="#365db1"/>
-<path d="M735,662.002 L808,667.798" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="808" cy="667.798" r="5" fill="#007f78"/>
-<text x="881" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">80</text>
-<path d="M808,619.366 L881,619.066" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="881" cy="619.066" r="5" fill="#365db1"/>
-<path d="M808,667.798 L881,649.4019999999999" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="881" cy="649.4019999999999" r="5" fill="#007f78"/>
-<text x="954" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">90</text>
-<path d="M881,619.066 L954,619.648" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="954" cy="619.648" r="5" fill="#365db1"/>
-<path d="M881,649.4019999999999 L954,659.2" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="954" cy="659.2" r="5" fill="#007f78"/>
-<text x="1027" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">100</text>
-<path d="M954,619.648 L1027,618.592" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="1027" cy="618.592" r="5" fill="#365db1"/>
-<path d="M954,659.2 L1027,645.4000000000001" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="1027" cy="645.4000000000001" r="5" fill="#007f78"/>
-<text x="1100" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">110</text>
-<path d="M1027,618.592 L1100,619.354" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="1100" cy="619.354" r="5" fill="#365db1"/>
-<path d="M1027,645.4000000000001 L1100,654.298" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="1100" cy="654.298" r="5" fill="#007f78"/>
-<text x="1173" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">120</text>
-<path d="M1100,619.354 L1173,619.936" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
-<circle cx="1173" cy="619.936" r="5" fill="#365db1"/>
-<path d="M1100,654.298 L1173,645.898" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
-<circle cx="1173" cy="645.898" r="5" fill="#007f78"/>
-<text x="37" y="783" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">Both mates must match the source, strand and endpoints (±2 nt).</text>
-<text x="852" y="783" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">Read length per mate (nt)</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="573" viewBox="0 0 1410 573">
+<rect width="1410" height="573" fill="white" rx="16"/>
+<text x="30" y="45" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#007e78" text-anchor="start">LITMUS   /   v0.3.0</text>
+<text x="330" y="45" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#17354a" text-anchor="start">Target mapping by trimmed read length</text>
+<text x="1376" y="44" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="end">FASTQ to HTML</text>
+<text x="30" y="84" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#526f80" text-anchor="start">Each cell shows the percentage of clean reads mapped to transcripts or genome. Bars show the length distribution within each library.</text>
+<text x="30" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="start">Library</text>
+<text x="250" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">20</text>
+<text x="311" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">30</text>
+<text x="372" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">40</text>
+<text x="433" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">50</text>
+<text x="494" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">60</text>
+<text x="555" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">70</text>
+<text x="616" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">80</text>
+<text x="677" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">90</text>
+<text x="738" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">100</text>
+<text x="799" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">110</text>
+<text x="860" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">120</text>
+<text x="921" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">130</text>
+<text x="982" y="133" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="middle">140</text>
+<text x="1066" y="133" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">Target</text>
+<text x="1174" y="133" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">Dedup</text>
+<text x="1270" y="133" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">Time</text>
+<text x="1364" y="133" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">MiB</text>
+<text x="30" y="174" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">DNA 4mC · A1</text>
+<text x="30" y="199" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS  ·  298,989</text>
+<rect x="221" y="150" width="58" height="36" rx="4" fill="#e7f3f5"><title>4 / 1,082</title></rect>
+<text x="250" y="174" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">0.4</text>
+<rect x="227" y="203.94" width="46" height="0.06" fill="#7794b0"/>
+<rect x="282" y="150" width="58" height="36" rx="4" fill="#e7f3f5"><title>8 / 1,334</title></rect>
+<text x="311" y="174" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">0.6</text>
+<rect x="288" y="203.93" width="46" height="0.07" fill="#7794b0"/>
+<rect x="343" y="150" width="58" height="36" rx="4" fill="#d7e9eb"><title>131 / 254</title></rect>
+<text x="372" y="174" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">51.6</text>
+<rect x="349" y="203.99" width="46" height="0.01" fill="#7794b0"/>
+<rect x="404" y="150" width="58" height="36" rx="4" fill="#add0d0"><title>204 / 288</title></rect>
+<text x="433" y="174" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">70.8</text>
+<rect x="410" y="203.98" width="46" height="0.02" fill="#7794b0"/>
+<rect x="465" y="150" width="58" height="36" rx="4" fill="#a4cbcb"><title>652 / 890</title></rect>
+<text x="494" y="174" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">73.3</text>
+<rect x="471" y="203.95" width="46" height="0.05" fill="#7794b0"/>
+<rect x="526" y="150" width="58" height="36" rx="4" fill="#227b79"><title>283,750 / 295,141</title></rect>
+<text x="555" y="174" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">96.1</text>
+<rect x="532" y="188.00" width="46" height="16.00" fill="#7794b0"/>
+<text x="616" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="677" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="738" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="799" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="860" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="921" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="982" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="1066" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">95.2%</text>
+<text x="1174" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">90.3%</text>
+<text x="1270" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">78 s</text>
+<text x="1364" y="182" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">728</text>
+<text x="30" y="240" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">RNA UBS-seq</text>
+<text x="30" y="265" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS  ·  222,916</text>
+<rect x="221" y="216" width="58" height="36" rx="4" fill="#c5dedf"><title>256 / 412</title></rect>
+<text x="250" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">62.1</text>
+<rect x="227" y="269.86" width="46" height="0.14" fill="#7794b0"/>
+<rect x="282" y="216" width="58" height="36" rx="4" fill="#b8d6d7"><title>242 / 360</title></rect>
+<text x="311" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">67.2</text>
+<rect x="288" y="269.88" width="46" height="0.12" fill="#7794b0"/>
+<rect x="343" y="216" width="58" height="36" rx="4" fill="#74adad"><title>2,133 / 2,539</title></rect>
+<text x="372" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">84.0</text>
+<rect x="349" y="269.14" width="46" height="0.86" fill="#7794b0"/>
+<rect x="404" y="216" width="58" height="36" rx="4" fill="#68a6a5"><title>21,030 / 24,427</title></rect>
+<text x="433" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.1</text>
+<rect x="410" y="261.76" width="46" height="8.24" fill="#7794b0"/>
+<rect x="465" y="216" width="58" height="36" rx="4" fill="#63a3a2"><title>41,175 / 47,365</title></rect>
+<text x="494" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.9</text>
+<rect x="471" y="254.03" width="46" height="15.97" fill="#7794b0"/>
+<rect x="526" y="216" width="58" height="36" rx="4" fill="#63a3a2"><title>41,249 / 47,443</title></rect>
+<text x="555" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.9</text>
+<rect x="532" y="254.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="587" y="216" width="58" height="36" rx="4" fill="#5fa1a0"><title>34,284 / 39,140</title></rect>
+<text x="616" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">87.6</text>
+<rect x="593" y="256.80" width="46" height="13.20" fill="#7794b0"/>
+<rect x="648" y="216" width="58" height="36" rx="4" fill="#60a1a0"><title>23,249 / 26,609</title></rect>
+<text x="677" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">87.4</text>
+<rect x="654" y="261.03" width="46" height="8.97" fill="#7794b0"/>
+<rect x="709" y="216" width="58" height="36" rx="4" fill="#5b9e9d"><title>14,419 / 16,338</title></rect>
+<text x="738" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.3</text>
+<rect x="715" y="264.49" width="46" height="5.51" fill="#7794b0"/>
+<rect x="770" y="216" width="58" height="36" rx="4" fill="#87b9b9"><title>14,661 / 18,283</title></rect>
+<text x="799" y="240" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">80.2</text>
+<rect x="776" y="263.83" width="46" height="6.17" fill="#7794b0"/>
+<text x="860" y="241" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="921" y="241" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="982" y="241" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="1066" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">86.4%</text>
+<text x="1174" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">59.8%</text>
+<text x="1270" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">192 s</text>
+<text x="1364" y="248" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">531</text>
+<text x="30" y="306" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">RNA eTAM-seq</text>
+<text x="30" y="331" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  198,830</text>
+<rect x="221" y="282" width="58" height="36" rx="4" fill="#bad8d9"><title>194 / 292</title></rect>
+<text x="250" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">66.4</text>
+<rect x="227" y="335.93" width="46" height="0.07" fill="#7794b0"/>
+<rect x="282" y="282" width="58" height="36" rx="4" fill="#8abbbb"><title>569 / 715</title></rect>
+<text x="311" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">79.6</text>
+<rect x="288" y="335.82" width="46" height="0.18" fill="#7794b0"/>
+<rect x="343" y="282" width="58" height="36" rx="4" fill="#4f9796"><title>2,348 / 2,607</title></rect>
+<text x="372" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">90.1</text>
+<rect x="349" y="335.35" width="46" height="0.65" fill="#7794b0"/>
+<rect x="404" y="282" width="58" height="36" rx="4" fill="#418e8c"><title>5,227 / 5,673</title></rect>
+<text x="433" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">92.1</text>
+<rect x="410" y="334.58" width="46" height="1.42" fill="#7794b0"/>
+<rect x="465" y="282" width="58" height="36" rx="4" fill="#368886"><title>10,519 / 11,239</title></rect>
+<text x="494" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.6</text>
+<rect x="471" y="333.20" width="46" height="2.80" fill="#7794b0"/>
+<rect x="526" y="282" width="58" height="36" rx="4" fill="#267e7c"><title>39,575 / 41,405</title></rect>
+<text x="555" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.6</text>
+<rect x="532" y="325.67" width="46" height="10.33" fill="#7794b0"/>
+<rect x="587" y="282" width="58" height="36" rx="4" fill="#2e8381"><title>15,608 / 16,496</title></rect>
+<text x="616" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.6</text>
+<rect x="593" y="331.88" width="46" height="4.12" fill="#7794b0"/>
+<rect x="648" y="282" width="58" height="36" rx="4" fill="#489391"><title>11,375 / 12,487</title></rect>
+<text x="677" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.1</text>
+<rect x="654" y="332.88" width="46" height="3.12" fill="#7794b0"/>
+<rect x="709" y="282" width="58" height="36" rx="4" fill="#5a9d9c"><title>11,265 / 12,739</title></rect>
+<text x="738" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.4</text>
+<rect x="715" y="332.82" width="46" height="3.18" fill="#7794b0"/>
+<rect x="770" y="282" width="58" height="36" rx="4" fill="#1a7775"><title>62,223 / 64,137</title></rect>
+<text x="799" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.0</text>
+<rect x="776" y="320.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="831" y="282" width="58" height="36" rx="4" fill="#92bfc0"><title>4,703 / 6,036</title></rect>
+<text x="860" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">77.9</text>
+<rect x="837" y="334.49" width="46" height="1.51" fill="#7794b0"/>
+<rect x="892" y="282" width="58" height="36" rx="4" fill="#c3ddde"><title>1,014 / 1,611</title></rect>
+<text x="921" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">62.9</text>
+<rect x="898" y="335.60" width="46" height="0.40" fill="#7794b0"/>
+<rect x="953" y="282" width="58" height="36" rx="4" fill="#b3d4d5"><title>16,094 / 23,393</title></rect>
+<text x="982" y="306" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">68.8</text>
+<rect x="959" y="330.16" width="46" height="5.84" fill="#7794b0"/>
+<text x="1066" y="314" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">90.9%</text>
+<text x="1174" y="314" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">73.8%</text>
+<text x="1270" y="314" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">214 s</text>
+<text x="1364" y="314" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">1,310</text>
+<text x="30" y="372" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">RNA CAM-seq</text>
+<text x="30" y="397" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  294,354</text>
+<rect x="221" y="348" width="58" height="36" rx="4" fill="#b6d5d6"><title>19,569 / 28,822</title></rect>
+<text x="250" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">67.9</text>
+<rect x="227" y="394.37" width="46" height="7.63" fill="#7794b0"/>
+<rect x="282" y="348" width="58" height="36" rx="4" fill="#4d9694"><title>41,719 / 46,154</title></rect>
+<text x="311" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">90.4</text>
+<rect x="288" y="389.79" width="46" height="12.21" fill="#7794b0"/>
+<rect x="343" y="348" width="58" height="36" rx="4" fill="#2a807e"><title>57,529 / 60,456</title></rect>
+<text x="372" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.2</text>
+<rect x="349" y="386.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="404" y="348" width="58" height="36" rx="4" fill="#1b7775"><title>51,246 / 52,848</title></rect>
+<text x="433" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.0</text>
+<rect x="410" y="388.01" width="46" height="13.99" fill="#7794b0"/>
+<rect x="465" y="348" width="58" height="36" rx="4" fill="#10716e"><title>38,618 / 39,338</title></rect>
+<text x="494" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.2</text>
+<rect x="471" y="391.59" width="46" height="10.41" fill="#7794b0"/>
+<rect x="526" y="348" width="58" height="36" rx="4" fill="#0c6e6c"><title>25,692 / 26,047</title></rect>
+<text x="555" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.6</text>
+<rect x="532" y="395.11" width="46" height="6.89" fill="#7794b0"/>
+<rect x="587" y="348" width="58" height="36" rx="4" fill="#076b69"><title>16,433 / 16,564</title></rect>
+<text x="616" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.2</text>
+<rect x="593" y="397.62" width="46" height="4.38" fill="#7794b0"/>
+<rect x="648" y="348" width="58" height="36" rx="4" fill="#086c69"><title>9,663 / 9,745</title></rect>
+<text x="677" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.2</text>
+<rect x="654" y="399.42" width="46" height="2.58" fill="#7794b0"/>
+<rect x="709" y="348" width="58" height="36" rx="4" fill="#096d6a"><title>5,840 / 5,901</title></rect>
+<text x="738" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
+<rect x="715" y="400.44" width="46" height="1.56" fill="#7794b0"/>
+<rect x="770" y="348" width="58" height="36" rx="4" fill="#096c69"><title>3,437 / 3,470</title></rect>
+<text x="799" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
+<rect x="776" y="401.08" width="46" height="0.92" fill="#7794b0"/>
+<rect x="831" y="348" width="58" height="36" rx="4" fill="#096d6a"><title>1,907 / 1,927</title></rect>
+<text x="860" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
+<rect x="837" y="401.49" width="46" height="0.51" fill="#7794b0"/>
+<rect x="892" y="348" width="58" height="36" rx="4" fill="#0b6e6b"><title>249 / 252</title></rect>
+<text x="921" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.8</text>
+<rect x="898" y="401.93" width="46" height="0.07" fill="#7794b0"/>
+<rect x="953" y="348" width="58" height="36" rx="4" fill="#6eaaa9"><title>2,406 / 2,830</title></rect>
+<text x="982" y="372" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">85.0</text>
+<rect x="959" y="401.25" width="46" height="0.75" fill="#7794b0"/>
+<text x="1066" y="380" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">93.2%</text>
+<text x="1174" y="380" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">91.1%</text>
+<text x="1270" y="380" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">351 s</text>
+<text x="1364" y="380" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">1,275</text>
+<text x="30" y="438" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">Simulation</text>
+<text x="30" y="463" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  59,997</text>
+<text x="250" y="439" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<rect x="282" y="414" width="58" height="36" rx="4" fill="#67a5a4"><title>5,178 / 5,997</title></rect>
+<text x="311" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.3</text>
+<rect x="288" y="452.01" width="46" height="15.99" fill="#7794b0"/>
+<rect x="343" y="414" width="58" height="36" rx="4" fill="#428f8d"><title>5,515 / 6,000</title></rect>
+<text x="372" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.9</text>
+<rect x="349" y="452.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="404" y="414" width="58" height="36" rx="4" fill="#579b9a"><title>5,335 / 6,000</title></rect>
+<text x="433" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.9</text>
+<rect x="410" y="452.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="465" y="414" width="58" height="36" rx="4" fill="#3b8a89"><title>5,578 / 6,001</title></rect>
+<text x="494" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.0</text>
+<rect x="471" y="452.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="526" y="414" width="58" height="36" rx="4" fill="#43908e"><title>5,509 / 6,001</title></rect>
+<text x="555" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.8</text>
+<rect x="532" y="452.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="587" y="414" width="58" height="36" rx="4" fill="#2c8280"><title>5,691 / 5,999</title></rect>
+<text x="616" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.9</text>
+<rect x="593" y="452.01" width="46" height="15.99" fill="#7794b0"/>
+<rect x="648" y="414" width="58" height="36" rx="4" fill="#388987"><title>5,597 / 5,999</title></rect>
+<text x="677" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.3</text>
+<rect x="654" y="452.01" width="46" height="15.99" fill="#7794b0"/>
+<rect x="709" y="414" width="58" height="36" rx="4" fill="#277f7d"><title>5,729 / 6,001</title></rect>
+<text x="738" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.5</text>
+<rect x="715" y="452.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="770" y="414" width="58" height="36" rx="4" fill="#328583"><title>5,645 / 6,000</title></rect>
+<text x="799" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.1</text>
+<rect x="776" y="452.00" width="46" height="16.00" fill="#7794b0"/>
+<rect x="831" y="414" width="58" height="36" rx="4" fill="#267e7c"><title>5,735 / 5,999</title></rect>
+<text x="860" y="438" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.6</text>
+<rect x="837" y="452.01" width="46" height="15.99" fill="#7794b0"/>
+<text x="921" y="439" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="982" y="439" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="1066" y="446" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">92.5%</text>
+<text x="1174" y="446" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">92.5%</text>
+<text x="1270" y="446" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">91 s</text>
+<text x="1364" y="446" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#17354a" text-anchor="middle">1,879</text>
+<text x="30" y="511" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="start">10 nt bins start at the labeled length (20 = 20–29 nt). Paired libraries use R1. A dash means no reads in that bin.</text>
+<text x="30" y="544" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="start">Dedup = retained target reads / clean reads. Single runs on 8 cores. Memory is peak RSS. Mapping yield does not establish correctness.</text>
+</svg>
