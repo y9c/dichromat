@@ -3,10 +3,26 @@
 import csv
 
 if __package__:
-    from .diagnostics import composition, evidence_grid, footprint
+    from .diagnostics import (
+        assignment,
+        composition,
+        depth_curve,
+        evidence_grid,
+        flanks,
+        footprint,
+        retention,
+    )
     from .figures import figures, site_charts
 else:
-    from diagnostics import composition, evidence_grid, footprint
+    from diagnostics import (
+        assignment,
+        composition,
+        depth_curve,
+        evidence_grid,
+        flanks,
+        footprint,
+        retention,
+    )
     from figures import figures, site_charts
 import json
 import math
@@ -145,7 +161,7 @@ def build(root, base, runs, summary="", panels=None):
                         unconverted += u
                         evidence[sample] += u
                 band = (depth >= 20) + (depth >= 50) + (depth >= 100) + (depth >= 500)
-                hist[band] += 1
+                hist[min(depth, 1000)] += 1
                 if depth and 0 <= unconverted <= depth:
                     grid[band, min(9, 10 * unconverted // depth)] += 1
                 motifs[
@@ -246,33 +262,10 @@ def build(root, base, runs, summary="", panels=None):
         f'<div title="{d}"><span>{k}</span><strong>{v}</strong></div>'
         for k, v, d in cards
     )
-    flow = bars(
-        "Fragment retention · raw input",
-        [
-            ("Input", raw),
-            ("Trimmed", clean),
-            ("Mapped", mapped),
-            ("Target", target),
-            ("Deduplicated", retained),
-        ],
-        raw,
-    )
-    layer = bars(
-        "Layer assignment · trimmed input",
-        list(layers.items()) + [("Unmapped", clean - mapped)],
-        clean,
-        "blue",
-    )
-    dist = bars(
-        "Candidate depth · pooled",
-        [
-            (k, hist[i])
-            for i, k in enumerate(["<20×", "20–49×", "50–99×", "100–499×", "≥500×"])
-        ],
-        calls,
-        "blue",
-    )
-    motif = bars("Top candidate motifs", motifs.most_common(5), calls)
+    flow = retention([raw, clean, mapped, target, retained])
+    layer = assignment(layers, clean, mapped)
+    dist = depth_curve(hist)
+    motif = flanks(motifs) or bars("Top candidate motifs", motifs.most_common(5), calls)
     perf = "".join(
         f"<tr><td>{escape(k)}</td><td>{s:,.1f}</td><td>{escape(rss)}</td></tr>"
         for s, k, rss in sorted(stages, reverse=True)
@@ -282,35 +275,12 @@ def build(root, base, runs, summary="", panels=None):
         for r, n, m in mapping_rows
     )
 
-    def job_label(k):
-        for prefix, label in [
-            ("map_cascade", "Mapping"),
-            ("run_countmut", "CountMut"),
-            ("liftover_bam", "Liftover"),
-            ("rnaseq_qc", "RNA QC"),
-            ("report_sites", "Site report"),
-            ("drop_duplicates", "Markdup"),
-            ("trim", "CutSeq"),
-        ]:
-            if k.startswith(prefix):
-                return label
-        return k.replace("_", " ")[:16]
-
     mapping_panel = f"<article><h2>Mapping · by run</h2>{rates}</article>"
-    extra = evidence_grid(grid) or mapping_panel
-    timing = "".join(
-        f'<div class="meter"><span>{escape(job_label(k))}</span><i title="{escape(k)}"><b style="width:{100 * t / (max(stages)[0] or 1)}%"></b></i><small>{t:.1f}s</small></div>'
-        for t, k, _ in sorted(stages, reverse=True)[:5]
-    )
-    if not timing:
-        timing = "<small>No job timings recorded.</small>"
+    extra = evidence_grid(grid)
+    timing = footprint(stages)
     if panels is not None:
         panels["mapping"] = (
-            '<div class="plots">'
-            + "".join(outcomes)
-            + mapping_panel
-            + footprint(stages)
-            + "</div>"
+            '<div class="plots">' + "".join(outcomes) + mapping_panel + "</div>"
         )
         panels["sites"] = evidence_grid(grid)
         panels["bam"] = "".join(bam_plots)
@@ -321,7 +291,7 @@ def build(root, base, runs, summary="", panels=None):
     notices = "".join(f'<p class="note warn">{msg}</p>' for msg in checks)
     return f"""<div class="context">{escape(assay)} &nbsp; / &nbsp; {escape(", ".join(samples))} &nbsp; · &nbsp; {pipeline}</div>
 <div class="stats">{header}</div>{notices}{summary}
-<div class="plots">{flow}{layer}<article><h2>Longest jobs · seconds</h2>{timing}</article>{dist}{motif}{extra}</div>
+<div class="plots">{flow}{layer}{timing}{dist}{motif}{extra}</div>
 <p class="note">Mapping includes mask layers and uses trimmed input. Target retention uses deduplicated transcript and genome R1 or single reads per raw input. Inserts require both mates in one exon.</p>
 <details><summary>Exact counts, sample QC and job resources</summary>
 
@@ -551,7 +521,7 @@ def render(root, base, runs, bodies, styles, script, stamp):
         links.append(f'<a href="#{key}">{label}</a>')
         content.append(f'<div class="panel" id="{key}">{body}</div>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>LITMUS · Analysis report</title>
-<style>{styles}{STYLE}</style></head><body><header><h1><b>LITMUS</b>Conversion analysis</h1>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>LITMUS · Sequencing report</title>
+<style>{styles}{STYLE}</style></head><body><header><h1><b>LITMUS</b>Sequencing report</h1>
 <div class="meta">Report v{escape(version)} &nbsp; · &nbsp; {stamp}</div></header>
 <nav>{"".join(links)}</nav><main>{"".join(content)}</main>{script}{NAV}</body></html>"""

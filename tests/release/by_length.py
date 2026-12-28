@@ -20,6 +20,7 @@ def by_length():
             length, count = row.split()
             clean[int(length)] += int(float(count))
     mapped, target, retained = Counter(), Counter(), Counter()
+    diagnostics = Counter()
     for folder, dedup in [("bam/per_run", False), ("bam", True)]:
         for path in (root / folder).glob("*.bam"):
             site = path.name.split(".")[-2] in ("transcript", "genome")
@@ -32,6 +33,14 @@ def by_length():
                     n = read.infer_read_length()
                     if not dedup:
                         mapped[n] += 1
+                    if site and not dedup:
+                        # Per-end NS excludes expected conversion events. Never use
+                        # NM as a fallback because it also includes clipping/indels.
+                        ns = read.get_tag("NS") if read.has_tag("NS") else -1
+                        clip = sum(
+                            size for op, size in read.cigartuples or () if op == 4
+                        )
+                        diagnostics[n, ns, read.mapping_quality, clip] += 1
                     if site:
                         (retained if dedup else target)[n] += 1
     with open("yield.tsv", "w") as f:
@@ -41,6 +50,10 @@ def by_length():
                 raise ValueError((n, clean[n], mapped[n], target[n], retained[n]))
             if clean[n]:
                 print(n, clean[n], mapped[n], target[n], retained[n], sep="\t", file=f)
+    with open("alignment.tsv", "w") as f:
+        print("nt", "NS", "MAPQ", "soft_clip_nt", "count", sep="\t", file=f)
+        for group, num in sorted(diagnostics.items()):
+            print(*group, num, sep="\t", file=f)
     return sum(clean.values())
 
 

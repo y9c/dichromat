@@ -98,6 +98,7 @@ jobs:
             results/mixed/lengths.tsv
             results/*/metrics
             results/*/yield.tsv
+            results/*/alignment.tsv
             results/performance.svg
           if-no-files-found: error
 

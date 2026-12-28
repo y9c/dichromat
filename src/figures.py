@@ -9,9 +9,9 @@ from itertools import pairwise
 from pathlib import Path
 
 if __package__:
-    from .diagnostics import duplication, quality
+    from .diagnostics import cycle_plot, duplication, quality
 else:
-    from diagnostics import duplication, quality
+    from diagnostics import cycle_plot, duplication, quality
 
 COLORS = ["#00796e", "#476cae", "#c06d33", "#85599a", "#7a8537", "#455665"]
 
@@ -40,10 +40,13 @@ def chart(title, series, unit="", ceiling=0, shade=False):
     lo = min(v[0][0] for _, v in series)
     hi = max(v[-1][0] for _, v in series)
     peak = max(ceiling, max(y for _, v in series for x, y in v))
-    right = 342
+    right = 334 if shade and len(series) == 1 else 342
+    left_edge = 46 if right == 334 else 38
 
     def pos(x):
-        return 38 + (right - 38) * (x - lo) / (hi - lo) if hi > lo else 190
+        return (
+            left_edge + (right - left_edge) * (x - lo) / (hi - lo) if hi > lo else 190
+        )
 
     def height(y):
         return 111 - 96 * y / (peak or 1)
@@ -170,6 +173,15 @@ def read_plots(root, run, kind):
         ),
         ("Per base N content", "N content · %", "Cycle", False, 0),
     ]:
+        if name in ("Per base sequence quality", "Sequence Length Distribution"):
+            plots.append(
+                cycle_plot(
+                    title,
+                    [(e, m[name]) for e, m in ends.items() if name in m],
+                    normalize,
+                )
+            )
+            continue
         plots.append(
             chart(
                 title,
@@ -325,6 +337,59 @@ def figures(root, runs):
             )
         charts, flags = read_plots(qc, run, "unmapped")
         if charts:
+            paired_qc = []
+            for end in ("R1", "R2"):
+                profiles = [
+                    profile(
+                        qc / step / (Path(run).name + "_" + end) / "fastqc_data.txt"
+                    )
+                    for step in ("trimmed", "unmapped")
+                ]
+                if not all(profiles):
+                    continue
+                for module, title, axis, normalized in [
+                    ("Per base sequence quality", "Mean Phred", "Cycle", False),
+                    ("Per sequence GC content", "GC distribution (%)", "GC (%)", True),
+                    (
+                        "Sequence Length Distribution",
+                        "Length distribution (%)",
+                        "nt",
+                        True,
+                    ),
+                ]:
+                    if all(module in m for m in profiles):
+                        if module != "Per sequence GC content":
+                            paired_qc.append(
+                                cycle_plot(
+                                    end + " · " + title,
+                                    [
+                                        (name, m[module])
+                                        for name, m in zip(
+                                            ("All trimmed", "Unmapped"), profiles
+                                        )
+                                    ],
+                                    normalized,
+                                )
+                            )
+                            continue
+                        paired_qc.append(
+                            chart(
+                                end + " · " + title,
+                                [
+                                    (name, values(m[module], 1, normalized))
+                                    for name, m in zip(
+                                        ("All trimmed", "Unmapped"), profiles
+                                    )
+                                ],
+                                axis,
+                                0,
+                                normalized,
+                            )
+                        )
+            if paired_qc:
+                unmap.append(
+                    f"<h2>{label} · All trimmed vs unmapped</h2>" + group(*paired_qc)
+                )
             unmap.append(f"<h2>{label}</h2>" + flags + group(*charts))
     for sample in sorted(set(runs.values())):
         plots = group(

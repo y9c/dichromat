@@ -88,3 +88,17 @@ def test_overview(root):
     page = render(root, "C", {"SE/s": "s"}, [""] * 5, "", "", "test")
     assert "Candidate screen" in page and "Cycle 26" in page
     assert page.count('class="panel"') == 6
+
+    from src.diagnostics import cycle_plot, retention, assignment
+
+    q = cycle_plot("Phred", [("R1", ("pass", [], [["1-3", "30"], ["4-7", "31"]]))])
+    assert "Cycle 1–3" in q and "Cycle 4–7" in q and ">5.5<" not in q
+    length = cycle_plot(
+        "Length", [("R1", ("pass", [], [["20", "2"], ["21", "6"]]))], True
+    )
+    assert "25.00%" in length and "75.00%" in length
+    assert "Sequencing report" in page
+    assert retention([10, 8, 6, 6, 5]) and not retention([0] * 5)
+    from collections import Counter
+
+    assert "75.00%" in assignment(Counter(genome=6), 8, 6)

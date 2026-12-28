@@ -96,6 +96,13 @@ for key, label in libraries.items():
     ):
         raise ValueError(key)
     shutil.copyfile(sample / "yield.tsv", site / f"{key}.tsv")
+    title = label.split(" · ")[0].replace("m6A", "m⁶A").replace("m5C", "m⁵C")
+    for old in ("Conversion analysis", "Sequencing report", "Analysis report"):
+        html = html.replace(
+            "<b>LITMUS</b>" + old + "</h1>", f"<b>LITMUS</b>{title}</h1>"
+        ).replace(
+            "<title>LITMUS · " + old + "</title>", f"<title>LITMUS · {title}</title>"
+        )
     html = html.replace("</style>", styles + "</style>", 1)
     html = html.replace(
         "</header>",

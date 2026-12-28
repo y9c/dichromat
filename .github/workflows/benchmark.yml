@@ -79,6 +79,7 @@ jobs:
             results/*/lengths.tsv
             results/*/metrics
             results/*/yield.tsv
+            results/*/alignment.tsv
           if-no-files-found: error
 
   report:

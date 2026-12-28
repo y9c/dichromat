@@ -85,9 +85,19 @@ def evidence_grid(grid):
             out.append(
                 f'<g><title>{escape(tip)}</title><rect x="{x}" y="{y}" width="26" height="22" rx="2" fill="{fill}"/>'
             )
-            if 0 < n < 1000:
+            if n:
+                compact = (
+                    str(n)
+                    if n < 1000
+                    else (f"{n / 1000:.1f}k" if n < 9950 else f"{round(n / 1000)}k")
+                )
                 out.append(
-                    text(x + 13, y + 15, n, color="white" if t > 0.65 else "#16354a")
+                    text(
+                        x + 13,
+                        y + 15,
+                        compact,
+                        color="white" if t > 0.65 else "#16354a",
+                    )
                 )
             out.append("</g>")
     for i in range(0, 11, 2):
@@ -179,18 +189,18 @@ def footprint(stages):
             [
                 text(51, y + 4, f"{m * i / 2:,.0f}", "end"),
                 f'<path d="M55 {y}H342" stroke="#dce5eb"/>',
-                text(55 + i * 143, 152, f"{t * i / 2:.1f}"),
+                text(55 + i * 143, 152, f"{math.expm1(math.log1p(t) * i / 2):.1f}"),
             ]
         )
     for s, r, k in sorted(points):
         color = AMBER if r == m else TEAL
         out.append(
-            f'<circle cx="{55 + 286 * s / t}" cy="{132 - 114 * r / m}" r="4" opacity=".8" fill="{color}"><title>{escape(k)} · {s:g} s · {r:g} MiB</title></circle>'
+            f'<circle cx="{55 + 286 * math.log1p(s) / math.log1p(t)}" cy="{132 - 114 * r / m}" r="4" opacity=".8" fill="{color}"><title>{escape(k)} · {s:g} s · {r:g} MiB</title></circle>'
         )
     return panel(
         "Job RSS (MiB) × elapsed time (s)",
         "".join(out),
-        "Peak RSS in amber · one point per benchmarked job",
+        "Time axis log(1 + seconds) · peak RSS in amber",
     )
 
 
@@ -223,4 +233,244 @@ def duplication(end, bins):
         end + " · Sequence duplication (%)",
         "".join(out),
         "Copies per sequence · before alignment-based deduplication",
+    )
+
+
+def retention(counts):
+    """Show cumulative fragment retention at observed processing stages."""
+    if not counts[0]:
+        return ""
+    out = []
+    pts = []
+    for tick in (0, 50, 100):
+        y = 122 - tick * 0.92
+        out.append(f'<path d="M30 {y}H334" stroke="#dfebf0"/>')
+    for i, (label, n) in enumerate(
+        zip(("Input", "Trimmed", "Mapped", "Target", "Dedup"), counts)
+    ):
+        x = 32 + i * 74
+        y = 122 - 92 * n / counts[0]
+        pts.append(f"{x},{y:.2f}")
+        out.append(
+            f'<g><title>{label} · {n:,} / {counts[0]:,}</title><circle cx="{x}" cy="{y}" r="5" stroke="white" stroke-width="2" fill="{TEAL}"/>'
+        )
+        out.append(
+            text(x, y - 11, f"{n / counts[0]:.1%}") + text(x, 144, label) + "</g>"
+        )
+    path = " ".join(pts)
+    out.insert(
+        0,
+        f'<polygon points="32,122 {path} 328,122" fill="#e0f3ef"/><polyline points="{path}" fill="none" stroke="{TEAL}" stroke-width="2"/>',
+    )
+    return panel(
+        "Retention through the pipeline",
+        "".join(out),
+        "Fraction of raw input · one count per fragment",
+    )
+
+
+def assignment(layers, clean, mapped):
+    if not clean:
+        return ""
+    portions = list(layers.most_common())
+    if sum(layers.values()) != mapped:
+        portions = [("Mapped", mapped)]
+    if len(portions) > 4:
+        portions = portions[:3] + [("Other layers", sum(n for _, n in portions[3:]))]
+    portions.append(("Unmapped", clean - mapped))
+    out = [text(78, 78, f"{mapped / clean:.2%}", color=TEAL), text(78, 95, "mapped")]
+    offset = 0
+    for i, (name, count) in enumerate(portions):
+        pct = 100 * count / clean
+        color = "#c9d7df" if name == "Unmapped" else (TEAL, BLUE, "#916ab0", AMBER)[i]
+        y = 84 + (i - (len(portions) - 1) / 2) * 25
+        out.append(f"<g><title>{escape(name)} · {count:,} / {clean:,}</title>")
+        if count:
+            out.append(
+                f'<circle cx="78" cy="79" r="54" transform="rotate(-90 78 79)" stroke="{color}" stroke-width="18" fill="none" pathLength="100" stroke-dasharray="{pct} {100 - pct}" stroke-dashoffset="{-offset}"/>'
+            )
+        out.append(f'<circle cx="166" cy="{y - 4}" fill="{color}" r="4"/>')
+        out.extend(
+            [
+                text(178, y, name if len(name) < 19 else name[:16] + "…", "start"),
+                text(353, y, f"{pct:.1f}%", "end"),
+                "</g>",
+            ]
+        )
+        offset += pct
+    return panel(
+        "Layer assignment",
+        "".join(out),
+        f"{clean:,} trimmed inputs · including mask layers",
+    )
+
+
+def flanks(motifs):
+    valid = [
+        (k, v)
+        for k, v in motifs.items()
+        if len(k) == 3 and all(b in "ACGTU" for b in k)
+    ]
+    if not valid:
+        return ""
+    # Keep the observed alphabet; some workflows use U in all motif labels.
+    letters = "ACG" + ("U" if any("U" in k for k, _ in valid) else "T")
+    out = []
+    total = sum(v for _, v in valid)
+    for i, ch in enumerate(letters):
+        out.extend([text(105 + 60 * i, 15, ch), text(56, 42 + 31 * i, ch)])
+        for j, ch2 in enumerate(letters):
+            n = sum(v for k, v in valid if k[0] == ch and k[2] == ch2)
+            x, y = 105 + 60 * j, 38 + 31 * i
+            out.append(
+                f'<g><title>{ch}·{ch2} · {n:,} loci</title><circle cx="{x}" cy="{y}" r="{max(1, 14 * math.sqrt(n / total)):.2f}" fill="{BLUE if n else "#d6e2eb"}"/>'
+            )
+            out.append(
+                text(
+                    x + 17,
+                    y + 4,
+                    ("<1%" if 0 < n < total * 0.005 else f"{100 * n / total:.0f}%"),
+                    "start",
+                )
+                + "</g>"
+            )
+    return panel(
+        "Flanking bases · candidate motifs",
+        "".join(out),
+        f"Rows −1 · columns +1 · area ∝ share of {total:,} triplets",
+    )
+
+
+def depth_curve(depths):
+    if not depths:
+        return ""
+    # Empirical survival function, exact at the displayed thresholds.
+    xx = [1, 5, 10, 20, 50, 100, 200, 500, 1000]
+    n = sum(depths.values())
+    out = []
+    for t in (0, 50, 100):
+        y = 134 - t * 1.15
+        out.extend(
+            [text(32, y + 4, t, "end"), f'<path stroke="#d6e4eb" d="M38 {y}H340"/>']
+        )
+    pts = []
+    for t in xx:
+        k = sum(v for d, v in depths.items() if d >= t)
+        x, y = 40 + 99 * math.log10(t), 134 - 115 * k / n
+        pts.append(f"{x:.1f},{y:.1f}")
+        out.append(
+            f'<circle cx="{x}" cy="{y}" r="4" fill="{BLUE}"><title>≥{t}× · {k:,} / {n:,} ({k / n:.2%})</title></circle>'
+        )
+        if t not in (5, 50, 500):
+            out.append(text(x, 151, t))
+    out.insert(
+        0,
+        f'<polyline points="{" ".join(pts)}" stroke="{BLUE}" stroke-width="2" fill="none"/>',
+    )
+    return panel(
+        "Candidates reaching depth (%)",
+        "".join(out),
+        "Minimum pooled depth (×) · log scale",
+    )
+
+
+def cycle_plot(title, series, length=False):
+    """Draw observations over the actual FastQC intervals, including grouped cycles."""
+    traces = []
+    for name, module in series:
+        bins = []
+        for row in module[2]:
+            try:
+                lo, *end = map(int, row[0].split("-"))
+                hi = end[-1] if end else lo
+                value = float(row[1])
+            except (ValueError, IndexError):
+                continue
+            if hi >= lo and math.isfinite(value):
+                bins.append((lo, hi, value))
+        if length:
+            total = sum(x[2] for x in bins)
+            if not total:
+                continue
+            bins = [(a, b, 100 * v / total) for a, b, v in bins]
+        if bins:
+            traces.append((name, sorted(bins)))
+    if not traces:
+        return ""
+    lo = min(v[0][0] for _, v in traces)
+    hi = max(v[-1][1] for _, v in traces)
+    peak = max(c for _, v in traces for a, b, c in v)
+    floor = (
+        0
+        if length
+        else max(
+            0, min(20, 5 * math.floor(min(c for _, v in traces for a, b, c in v) / 5))
+        )
+    )
+    if length:
+        step = 10 ** math.floor(math.log10(peak or 1))
+        top = min(100, step * math.ceil(peak / step)) or 1
+    else:
+        top = max(42, math.ceil(peak))
+
+    def x(n):
+        return 40 + 300 * (n - lo + 0.5) / (hi - lo + 1)
+
+    def y(v):
+        return 127 - 111 * (v - floor) / (top - floor)
+
+    out = []
+    for t in (0, top / 2, top) if length else sorted({floor, 20, 30, 40}):
+        out.append(
+            f'<path d="M40 {y(t)}H340" stroke="#dce5eb"/>'
+            + text(35, y(t) + 4, f"{t:g}", "end")
+        )
+    ranges = sorted({(a, b) for _, v in traces for a, b, _ in v})
+    if len(ranges) <= 5 and all(
+        left[1] < right[0] for left, right in zip(ranges, ranges[1:])
+    ):
+        for a, b in ranges:
+            out.append(text(x((a + b) / 2), 142, str(a) if a == b else f"{a}–{b}"))
+    else:
+        for n in sorted({round(lo + i * (hi - lo) / 4) for i in range(5)}):
+            out.append(text(x(n), 142, n))
+    out.append(text(190, 158, "Length (nt)" if length else "Sequencing cycle"))
+    tips = {}
+    for j, (label, bins) in enumerate(traces):
+        color = (TEAL, BLUE)[j % 2]
+        prev = None
+        for a, b, v in bins:
+            start, end = x(a - 0.5), x(b + 0.5)
+            tips.setdefault((a, b), []).append(
+                f"{label} {v:.2f}" + ("%" if length else "")
+            )
+            if length and len(ranges) <= 5 and a == b:
+                cx = x(a) + (j - (len(traces) - 1) / 2) * 11
+                out.append(
+                    f'<path d="M{cx} 127V{y(v)}" stroke="{color}" stroke-width="2"/><circle cx="{cx}" cy="{y(v)}" r="4" fill="{color}"/>'
+                )
+                if len(traces) == 1:
+                    out.append(text(cx, y(v) - 7, f"{v:.1f}%"))
+            else:
+                path = f"M{start:.2f} {y(v):.2f}H{end:.2f}"
+                if prev is not None and prev[0] + 1 == a:
+                    path = f"M{start:.2f} {y(prev[1]):.2f}V{y(v):.2f}H{end:.2f}"
+                out.append(
+                    f'<path d="{path}" stroke="{color}" stroke-width="1.6" fill="none"/>'
+                )
+            prev = b, v
+    for (a, b), data in tips.items():
+        caption = str(a) if a == b else f"{a}–{b}"
+        tip = escape(
+            ("Length " if length else "Cycle ") + caption + " · " + " · ".join(data)
+        )
+        out.append(
+            f'<rect class="slice" x="{x(a - 0.5):.2f}" width="{x(b + 0.5) - x(a - 0.5):.2f}" y="10" height="118"><title>{tip}</title></rect>'
+        )
+    legend = "".join(
+        f'<span style="color:{(TEAL, BLUE)[j % 2]}">━ {escape(name)}</span>'
+        for j, (name, _) in enumerate(traces)
+    )
+    return panel(title, "".join(out), "").replace(
+        "<figcaption></figcaption>", f"<figcaption>{legend}</figcaption>"
     )
