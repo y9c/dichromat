@@ -80,13 +80,13 @@ ENV VENV_PATH=/opt/venv
 RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache \
         snakemake==9.26.1 markdup==0.0.29 \
-        cutseq==0.0.75 \
+        cutseq==0.0.76 \
         countmut==0.3.4 bwa3==0.3.2 \
-        prismalign==0.6.12 \
+        prismalign==0.6.13 \
         coralsnake==0.3.4 \
         duckdb==1.5.5 polars==1.33.1 scipy==1.18.1 numpy==2.5.2 pysam==0.24.0 pyyaml==6.0.3 && \
     uv pip check --python ${VENV_PATH}/bin/python && \
-    ${VENV_PATH}/bin/python -c 'from importlib.metadata import version; assert version("cutseq") == "0.0.75"; import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert prismalign.__version__ == "0.6.12" and reverse_md("3A5") == "5T3"' && \
+    ${VENV_PATH}/bin/python -c 'from importlib.metadata import version; assert version("cutseq") == "0.0.76"; import prismalign; from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert prismalign.__version__ == "0.6.13" and reverse_md("3A5") == "5T3"' && \
     ${VENV_PATH}/bin/prismalign map --help > /dev/null && \
     for t in snakemake cutseq markdup countmut coralsnake prismalign; do \
         ln -s ${VENV_PATH}/bin/$t /usr/local/bin/$t; \
