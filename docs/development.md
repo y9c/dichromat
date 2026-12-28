@@ -72,4 +72,4 @@ The overview uses one run per library on eight cores. The RNA UBS and CAM-seq su
 
 Assay background includes [APOBEC3A](https://www.sciencedirect.com/org/science/article/pii/S2041652023009641), [UBS-seq](https://www.nature.com/articles/s41587-023-02034-w), [eTAM-seq](https://pmc.ncbi.nlm.nih.gov/articles/PMC10625715/) and [CAM-seq](https://polsky.uchicago.edu/technologies/24-t-220/).
 
-Time per read divides elapsed workflow seconds by raw FASTQ records. Each pair contributes two records for CAM-seq, eTAM-seq and simulation. The DNA 4mC and UBS-seq inputs are single-end. The measured wall time includes startup, indexing and report generation. It is an amortized cost for the given dataset size.
+Seconds per million reads equals elapsed workflow seconds × 1,000,000 divided by raw FASTQ records. Each pair contributes two records for CAM-seq, eTAM-seq and simulation. The DNA 4mC and UBS-seq inputs are single-end. The measured wall time includes startup, indexing and report generation. It is an amortized cost for the given dataset size.

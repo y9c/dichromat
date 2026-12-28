@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1590" height="604" viewBox="0 0 1590 604">
-<rect width="1590" height="604" fill="white" rx="16"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="730" viewBox="0 0 1390 730">
+<rect width="1390" height="730" fill="white" rx="16"/>
 <text x="30" y="47" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#007e78" text-anchor="start">LITMUS   /   v0.3.0</text>
 <text x="321" y="47" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#17354a" text-anchor="start">Target mapping by trimmed read length</text>
-<text x="1555" y="45" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#526f80" text-anchor="end">FASTQ → HTML    /    8 cores</text>
-<path d="M30 68H1555" fill="none" stroke="#dae6ea" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1360" y="45" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#526f80" text-anchor="end">FASTQ → HTML    /    8 cores</text>
+<path d="M30 68H1360" fill="none" stroke="#dae6ea" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="102" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="start">Library</text>
-<text x="30" y="129" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Profile · Clean reads</text>
-<text x="222" y="102" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">Length per read (nt)</text>
+<text x="30" y="129" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Profile · Clean R1</text>
+<text x="222" y="102" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">R1 length (nt)</text>
 <text x="583" y="102" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="start">Target mapping (%)</text>
 <rect x="786" y="87" width="22" height="16" fill="#e7f3f5"/>
 <rect x="808" y="87" width="22" height="16" fill="#e7f3f5"/>
@@ -31,23 +31,15 @@
 <text x="860" y="135" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">120</text>
 <text x="921" y="135" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">130</text>
 <text x="982" y="135" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">140</text>
-<g transform="translate(1078 98)">
-<path d="M0 -10a10 10 0 1 0 .01 0 M0 -5a5 5 0 1 0 .01 0 M0 0l11 -11" fill="none" stroke="#007e78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="1078" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">Target</text>
-<g transform="translate(1203 98)">
-<path d="M-10 -5h14v14h-14z M-5 -10h14v14" fill="none" stroke="#46699f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="1203" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">Dedup</text>
-<g transform="translate(1335 98)">
+<g transform="translate(1100 98)">
 <path d="M0 -9a10 10 0 1 0 .01 0 M0 -5v6l5 2 M-3 -13h6" fill="none" stroke="#bc632e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="1335" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">s/read</text>
-<g transform="translate(1484 98)">
+<text x="1100" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">s / 1M reads</text>
+<g transform="translate(1275 98)">
 <path d="M-9 -8h18v16h-18z M-4 -4h8v8h-8z M-5 -11v3 M0 -11v3 M5 -11v3 M-5 8v3 M0 8v3 M5 8v3" fill="none" stroke="#765a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="1484" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">Peak RSS</text>
-<path d="M30 215H1555" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">Peak RSS</text>
+<path d="M30 215H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="178" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">4mC-AMD-seq</text>
 <text x="30" y="203" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS  ·  298,989</text>
 <rect x="221" y="154" width="58" height="36" rx="4" fill="#e7f3f5"><title>4 / 1,082</title></rect>
@@ -75,19 +67,13 @@
 <text x="860" y="179" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="921" y="179" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="982" y="179" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="1078" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">95.2%</text>
-<path d="M1032.0 196h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1032.0 196h87.62" fill="none" stroke="#007e78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1203" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">90.3%</text>
-<path d="M1157.0 196h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1157.0 196h83.08" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000261</text>
-<path d="M1277.0 196h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 196h35.23" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1484" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">728 MiB</text>
-<path d="M1426.0 196h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1426.0 196h44.92" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30 287H1555" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1100" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">261.5</text>
+<path d="M1035 196h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1035 196h39.49" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">728 MiB</text>
+<path d="M1210 196h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 196h50.35" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 287H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="250" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m5C-UBS-seq</text>
 <text x="30" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS  ·  222,916</text>
 <rect x="221" y="226" width="58" height="36" rx="4" fill="#c5dedf"><title>256 / 412</title></rect>
@@ -123,19 +109,13 @@
 <text x="860" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="921" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="982" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="1078" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">86.4%</text>
-<path d="M1032.0 268h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1032.0 268h79.53" fill="none" stroke="#007e78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1203" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">59.8%</text>
-<path d="M1157.0 268h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1157.0 268h55.00" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000861</text>
-<path d="M1277.0 268h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 268h116.00" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1484" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">531 MiB</text>
-<path d="M1426.0 268h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1426.0 268h32.75" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30 359H1555" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1100" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">860.8</text>
+<path d="M1035 268h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1035 268h130.00" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">531 MiB</text>
+<path d="M1210 268h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 268h36.71" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 359H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="322" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m6A-eTAM-seq</text>
 <text x="30" y="347" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  198,830</text>
 <rect x="221" y="298" width="58" height="36" rx="4" fill="#bad8d9"><title>194 / 292</title></rect>
@@ -177,19 +157,13 @@
 <rect x="953" y="298" width="58" height="36" rx="4" fill="#b3d4d5"><title>16,094 / 23,393</title></rect>
 <text x="982" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">68.8</text>
 <rect x="959" y="346.16" width="46" height="5.84" fill="#7794b0"/>
-<text x="1078" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">90.9%</text>
-<path d="M1032.0 340h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1032.0 340h83.62" fill="none" stroke="#007e78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1203" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">73.8%</text>
-<path d="M1157.0 340h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1157.0 340h67.89" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000535</text>
-<path d="M1277.0 340h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 340h72.10" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1484" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,310 MiB</text>
-<path d="M1426.0 340h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1426.0 340h80.90" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30 431H1555" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1100" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">535.0</text>
+<path d="M1035 340h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1035 340h80.80" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,310 MiB</text>
+<path d="M1210 340h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 340h90.66" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 431H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="394" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m6A-CAM-seq</text>
 <text x="30" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  294,354</text>
 <rect x="221" y="370" width="58" height="36" rx="4" fill="#b6d5d6"><title>19,569 / 28,822</title></rect>
@@ -231,19 +205,13 @@
 <rect x="953" y="370" width="58" height="36" rx="4" fill="#6eaaa9"><title>2,406 / 2,830</title></rect>
 <text x="982" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">85.0</text>
 <rect x="959" y="423.25" width="46" height="0.75" fill="#7794b0"/>
-<text x="1078" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">93.2%</text>
-<path d="M1032.0 412h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1032.0 412h85.73" fill="none" stroke="#007e78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1203" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">91.1%</text>
-<path d="M1157.0 412h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1157.0 412h83.84" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000585</text>
-<path d="M1277.0 412h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 412h78.82" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1484" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,275 MiB</text>
-<path d="M1426.0 412h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1426.0 412h78.69" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30 503H1555" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1100" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">584.9</text>
+<path d="M1035 412h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1035 412h88.33" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,275 MiB</text>
+<path d="M1210 412h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 412h88.19" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 503H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="466" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">Simulation</text>
 <text x="30" y="491" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  59,997</text>
 <text x="250" y="467" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
@@ -279,18 +247,72 @@
 <rect x="837" y="480.01" width="46" height="15.99" fill="#7794b0"/>
 <text x="921" y="467" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="982" y="467" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="1078" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">92.5%</text>
-<path d="M1032.0 484h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1032.0 484h85.12" fill="none" stroke="#007e78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1203" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">92.5%</text>
-<path d="M1157.0 484h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1157.0 484h85.12" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000757</text>
-<path d="M1277.0 484h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 484h102.07" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1484" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,879 MiB</text>
-<path d="M1426.0 484h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1426.0 484h116.00" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="30" y="545" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="start">Cells show target hits per clean read in 10 nt bins (20 = 20–29 nt). Paired libraries use R1. Bars below cells show relative abundance within each row.</text>
-<text x="30" y="576" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="start">Dedup = retained target reads / clean reads. Time = wall seconds / raw reads (two per pair). Time and RSS bars scale to each column maximum.</text>
+<text x="1100" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">757.4</text>
+<path d="M1035 484h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1035 484h114.38" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,879 MiB</text>
+<path d="M1210 484h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 484h130.00" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="30" y="533" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">Known origin</text>
+<text x="1100" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">Overall</text>
+<text x="1275" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">Correct / evaluated</text>
+<text x="311" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">30</text>
+<text x="372" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">40</text>
+<text x="433" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">50</text>
+<text x="494" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">60</text>
+<text x="555" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">70</text>
+<text x="616" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">80</text>
+<text x="677" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">90</text>
+<text x="738" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">100</text>
+<text x="799" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">110</text>
+<text x="860" y="533" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="middle">120</text>
+<text x="30" y="569" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">Precision</text>
+<text x="1100" y="569" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="middle">97.64%</text>
+<text x="1275" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="middle">54,360 / 55,673</text>
+<rect x="282" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="311" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">92.2</text>
+<rect x="343" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="372" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">97.0</text>
+<rect x="404" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="433" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.0</text>
+<rect x="465" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="494" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.3</text>
+<rect x="526" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="555" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.4</text>
+<rect x="587" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="616" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.5</text>
+<rect x="648" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="677" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.4</text>
+<rect x="709" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="738" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.6</text>
+<rect x="770" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="799" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.4</text>
+<rect x="831" y="545" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="860" y="569" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">98.3</text>
+<text x="30" y="611" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">Recall</text>
+<text x="1100" y="611" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="middle">90.60%</text>
+<text x="1275" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="middle">54,360 / 60,000</text>
+<rect x="282" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="311" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">81.7</text>
+<rect x="343" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="372" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">89.5</text>
+<rect x="404" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="433" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">87.1</text>
+<rect x="465" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="494" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">91.3</text>
+<rect x="526" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="555" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">90.4</text>
+<rect x="587" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="616" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">93.4</text>
+<rect x="648" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="677" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">91.8</text>
+<rect x="709" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="738" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">94.1</text>
+<rect x="770" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="799" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">92.6</text>
+<rect x="831" y="587" width="58" height="36" rx="4" fill="#e8effb"/>
+<text x="860" y="611" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#284e85" text-anchor="middle">94.0</text>
+<text x="30" y="655" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="start">Mapping (%) uses clean R1 in 10 nt bins (20–29, 30–39, …). Blue bars show relative counts within each library.</text>
+<text x="30" y="683" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="start">Simulation (%) uses original lengths. Both mates must match strand, chromosome and endpoints (±2 nt). Precision uses called pairs, recall uses all pairs.</text>
+<text x="30" y="711" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="start">Time includes indexing through reporting, normalized to one million raw reads (two per pair). Resource bars scale to each column maximum.</text>
 </svg>

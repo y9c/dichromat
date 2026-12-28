@@ -18,6 +18,6 @@ Open `report.html` to review read quality, mapping, deduplication and site calls
 
 ## Performance
 
-![Target mapping and retention by trimmed read length across five libraries](docs/figures/performance.svg)
+![Mapping by length, simulation precision and recall, seconds per million reads and peak memory](docs/figures/performance.svg)
 
 [Explore interactive reports](https://yech.xyz/litmus/) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
