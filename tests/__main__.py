@@ -9,7 +9,7 @@ from .test_overview import test_overview
 from .test_cam_trim import test_cam_insert, test_unstranded_readthrough_is_not_a_five_prime_primer
 from .test_ends import test_reverse_library_cycles
 from .test_liftover import test_liftover, test_map_to_genome, test_negative_pair
-from .test_merge import test_merge
+from .test_merge import test_merge, test_merge_batches
 from .test_mapping import test_mapping
 from .test_reports import test_assay_target, test_dependencies, test_reports, test_spike_counts
 
@@ -24,6 +24,7 @@ if __name__ == "__main__":
         test_reverse_library_cycles(Path(tmp))
     test_mapping()
     test_merge()
+    test_merge_batches()
     test_liftover()
     test_negative_pair()
     test_map_to_genome()

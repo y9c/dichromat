@@ -26,6 +26,12 @@ import duckdb
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 
+def _stream_rows(con, query):
+    cursor = con.execute(query)
+    while chunk := cursor.fetchmany(8192):
+        yield from chunk
+
+
 def parse_transcript(tx_file):
     order, seen, exons = [], set(), []
     raw = open(tx_file).read().splitlines()
@@ -222,7 +228,7 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
                 FROM pileups AS rp
                 WHERE Chrom IN ({inl})
             """)
-            rows = con.sql(f"""
+            rows = _stream_rows(con, f"""
                 WITH u AS (SELECT * FROM mapped_sites UNION ALL BY NAME SELECT * FROM raw_sites),
                 grp AS (
                     SELECT Chrom, Pos, "Strand",
@@ -239,13 +245,13 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
                        {", ".join(f'"{c}"' for c in count_cols)}
                 FROM grp
                 ORDER BY Chrom, Pos, "Strand"
-            """).fetchall()
+            """)
         else:
             # Genome-only: no transcript sites to lift; the genome pileup IS
             # the sites table (empty gene annotation).  The depth filter uses
-            # an aggregate, so fetch all and filter in Python (the pileup is
+            # an aggregate, so filter streamed rows in Python (the pileup is
             # already one row per site).
-            rows = con.sql(f"""
+            rows = _stream_rows(con, f"""
                 SELECT Chrom, CAST(Pos AS BIGINT) AS Pos, "Strand",
                        CAST(NULL AS VARCHAR) AS GeneName,
                        CAST(NULL AS BIGINT) AS GenePos,
@@ -253,12 +259,12 @@ def remap_and_join_files_parquet(gene_df_file, genome_df_file, transcript_file,
                 FROM pileups
                 WHERE Chrom IN ({inl})
                 ORDER BY Chrom, Pos, "Strand"
-            """).fetchall()
+            """)
             if depth_cols:
                 # depth_cols indices: count_cols = Uncon_* then Depth_*; the
                 # row layout is Chrom,Pos,Strand,GeneName,GenePos,Motif,counts.
                 di = [6 + count_cols.index(c) for c in depth_cols]
-                rows = [r for r in rows if sum(r[i] or 0 for i in di) >= int(min_depth)]
+                rows = (r for r in rows if sum(r[i] or 0 for i in di) >= int(min_depth))
 
         # Fast path: the csv.writer below runs with QUOTE_NONE, which RAISES if
         # any field contains the delimiter/quotechar - so every value it would

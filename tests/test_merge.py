@@ -39,3 +39,35 @@ def test_merge():
         assert len(writer._pending) <= 4
         writer.close()
         assert gzip.decompress(out.read_bytes()).decode() == text
+
+
+def test_merge_batches():
+    from src.remap_genome import remap_and_join_files_parquet
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        path = tmp_path / "genome.parquet"
+        duckdb.sql("""
+            SELECT 'chr1' AS Chrom, i AS Pos, '+' AS Strand, 'AAA' AS Motif,
+                   0 AS Uncon_s, i % 3 AS Depth_s
+            FROM range(20001) t(i) ORDER BY i DESC
+        """).write_parquet(str(path))
+        out = tmp_path / "sites.tsv"
+        remap_and_join_files_parquet("", [str(path)], "", str(out), 2)
+        with out.open() as f:
+            rows = csv.DictReader(f, delimiter="\t")
+            assert [int(r["Pos"]) for r in rows] == list(range(2, 20001, 3))
+
+        annotation = tmp_path / "tx.tsv"
+        annotation.write_text("gene_id\tchrom\tstrand\tspans\ntx\tchr1\t+\t1-20001\n")
+        gene = tmp_path / "tx.parquet"
+        duckdb.sql("""
+            SELECT 'tx' AS Chrom, 8193 AS Pos, 'AAA' AS Motif,
+                   1 AS Uncon_s, 3 AS Depth_s
+        """).write_parquet(str(gene))
+        remap_and_join_files_parquet(str(gene), [str(path)], str(annotation), str(out), 0)
+        with out.open() as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        assert len(rows) == 20001
+        assert rows[8193]["GeneName"] == "tx"
+        assert rows[8193]["Depth_s"] == "3"
