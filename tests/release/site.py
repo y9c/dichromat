@@ -7,6 +7,9 @@ import sys
 from html import escape
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from src.report_nav import gallery
+
 source, site = map(Path, sys.argv[1:])
 site.mkdir(exist_ok=True)
 sif, data = map(escape, (os.environ["SIF_TAG"], os.environ["DATA_TAG"]))
@@ -21,6 +24,60 @@ libraries = {
     "cam": "RNA m6A-CAM-seq · PE",
     "mixed": "Simulation · PE",
 }
+
+
+def lens(bins, obs):
+    total = sum(row[0] for row in bins.values())
+    peak = max(row[0] for row in bins.values())
+    if not peak:
+        return ""
+    controls, panels = [], []
+    mode = max(bins, key=lambda j: bins[j][0])
+    for q, (n, m, t, k) in sorted(bins.items()):
+        if not n:
+            continue
+        active = q == mode
+        label = f"{10 * q}–{10 * q + 9} nt"
+        controls.append(
+            f'<button type="button" data-bin="{q}" aria-pressed="{str(active).lower()}" aria-label="{label}, {n:,} clean reads" style="--freq:{n / peak:.3%}">{10 * q}</button>'
+        )
+        x = obs[q]
+        cells = ""
+        for name, num, den in [
+            ("Clean input", n, total),
+            ("Mapped", m, n),
+            ("On target", t, n),
+            ("After dedup", k, n),
+            ("NS ≥ 2", x[3], x[1]),
+            ("MAPQ ≥ 20", x[5], x[4]),
+            ("Clip ≥ 5 nt", x[7], t),
+        ]:
+            rate = f"{num / den:.2%}" if den else "—"
+            cells += f"<span>{name}<strong>{rate}</strong>{num:,} / {den:,}</span>"
+        panels.append(
+            f'<div data-readout="{q}"{"" if active else " hidden"}><b>{label}</b>{cells}</div>'
+        )
+    return f"""<section class="lens"><h3>Clean read distribution · select a length bin</h3>
+    <div class="bins">{"".join(controls)}</div><div aria-live="polite">{"".join(panels)}</div></section>
+    <script>
+    const lens=document.querySelector('.lens');
+    function choose(q){{
+      lens.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bin===q));
+      lens.querySelectorAll('[data-readout]').forEach(row=>row.hidden=row.dataset.readout!==q);
+      document.querySelectorAll('#length circle[data-q]').forEach(dot=>dot.setAttribute('r',dot.dataset.q===q?5:3));
+    }}
+    lens.querySelectorAll('button').forEach(b=>{{
+      b.onclick=b.onfocus=()=>choose(b.dataset.bin);
+      b.onkeydown=e=>{{
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft'){{
+          e.preventDefault();
+          (e.key==='ArrowRight'?b.nextElementSibling:b.previousElementSibling)?.focus();
+        }}
+      }}
+    }});
+    document.querySelectorAll('#length circle[data-q]').forEach(dot=>dot.onclick=()=>choose(dot.dataset.q));
+    choose(lens.querySelector('[aria-pressed=true]').dataset.bin);
+    </script>"""
 
 
 def alignment_panel(key, bins):
@@ -90,12 +147,13 @@ def alignment_panel(key, bins):
                 prev = q, y
                 fill = color if d >= 500 else "white"
                 out.append(
-                    f'<circle cx="{x(q)}" cy="{y}" r="3" stroke="{color}" fill="{fill}"><title>{name} · {q * 10}–{q * 10 + 9} nt · {row[col]:,} / {d:,} ({row[col] / d:.2%})</title></circle>'
+                    f'<circle data-q="{q}" cx="{x(q)}" cy="{y}" r="3" stroke="{color}" fill="{fill}"><title>{name} · {q * 10}–{q * 10 + 9} nt · {row[col]:,} / {d:,} ({row[col] / d:.2%})</title></circle>'
                 )
         charts.append(
             f'<figure><h3>{title} (%)</h3><svg viewBox="0 0 360 154" role="img" aria-label="{title}">{"".join(out)}</svg><figcaption>{"".join(legend)}</figcaption></figure>'
         )
     return f"""<div class="plots">{"".join(charts)}</div>
+    {lens(bins, obs)}
     <p>Ticks mark the start of each 10 nt bin. Open circles indicate fewer than 500 observations. Assignment uses all clean R1s. NS, MAPQ and clipping use primary target R1s before deduplication. Missing NS and unavailable MAPQ (255) are excluded from their respective denominators. NS counts unexpected substitutions per end, before pair weighting.</p>
     <a href="{key}-alignment.tsv">Download joint counts by length, NS, MAPQ and soft clipping ↓</a>"""
 
@@ -145,7 +203,20 @@ def length_panel(key):
     <a href="{key}.tsv">Download counts by nucleotide ↓</a></details></div>"""
 
 
-styles = """#length .scroll{overflow:auto}#length table{min-width:700px}
+styles = """
+#length circle[data-q]{cursor:pointer}
+.lens{margin:18px 0;border-block:1px solid #d1e1e5;padding:12px 0}
+.lens .bins{display:flex;gap:3px;overflow:auto;padding:3px 0}
+.lens button{flex:1;min-width:32px;cursor:pointer;color:#355769;border:0;background:white;font:12px system-ui;padding:3px}
+.lens button:before{content:"";display:block;height:48px;margin-bottom:4px;background:linear-gradient(to top,#84bdb8 var(--freq),#f1f6f7 var(--freq))}
+.lens button[aria-pressed=true],.lens button:hover{background:#006e66;color:white}
+.lens button:focus-visible{outline:2px solid #be7124;outline-offset:-2px}
+.lens [data-readout]:not([hidden]){display:grid;grid-template-columns:repeat(8,1fr);gap:10px;padding:12px;background:#f2f7f8;align-items:center;font:12px system-ui;color:#496274;font-variant-numeric:tabular-nums}
+.lens strong,.lens b{display:block;color:#163549;font-size:18px}
+.lens b{color:#00796e}
+@media(max-width:1050px){.lens [data-readout]:not([hidden]){grid-template-columns:repeat(4,1fr)}}
+@media(max-width:620px){.lens [data-readout]:not([hidden]){grid-template-columns:repeat(2,1fr)}}
+#length .scroll{overflow:auto}#length table{min-width:700px}
 #length tbody th{position:static;text-align:left}#length td{font:13px system-ui;font-variant-numeric:tabular-nums}
 #length .split{display:flex;height:12px;min-width:160px}#length i{background:#097e75}
 #length i+i{background:#c56a32}#length i+i+i{background:#becdd6}
@@ -176,11 +247,10 @@ for key, label in libraries.items():
     html = html.replace("</style>", styles + "</style>", 1)
     html = html.replace(
         "</header>",
-        f'</header><div class="series"><a href="index.html">← All reports</a><strong>{"Paired-end" if label.endswith("PE") else "Single-end"}</strong><a href="#length">Length analysis ↓</a></div>',
+        f'</header><div class="series"><a href="index.html">← All reports</a><strong>{"Paired-end" if label.endswith("PE") else "Single-end"}</strong></div>',
         1,
     )
-    html = html.replace("</nav>", '<a href="#length">By length</a></nav>', 1)
-    html = html.replace("</main>", length_panel(key) + "</main>", 1)
+    html = gallery(html, length_panel(key))
     (site / f"{key}.html").write_text(html)
     sample_id, raw, clean, mapped, pct, target, candidates = (
         (sample / "stats.tsv").read_text().split()

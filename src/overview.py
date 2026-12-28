@@ -3,6 +3,7 @@
 import csv
 
 if __package__:
+    from . import report_nav
     from .diagnostics import (
         assignment,
         composition,
@@ -14,6 +15,7 @@ if __package__:
     )
     from .figures import figures, site_charts
 else:
+    import report_nav
     from diagnostics import (
         assignment,
         composition,
@@ -439,15 +441,7 @@ window.addEventListener('hashchange',showPage);showPage();
 
 def render(root, base, runs, bodies, styles, script, stamp):
     version = (Path(__file__).resolve().parents[1] / "VERSION").read_text().strip()
-    labels = [
-        "Overview",
-        "Trimmed reads",
-        "Unmapped reads",
-        "Mapping & dedup",
-        "Sites & motifs",
-        "Genome QC",
-    ]
-    if len(bodies) != len(labels) - 1:
+    if len(bodies) != 5:
         raise ValueError("Expected five report sections")
     summary, trim, unmapped, rna = figures(root, runs)
     supplemental = {}
@@ -512,16 +506,16 @@ def render(root, base, runs, bodies, styles, script, stamp):
         + "</div>"
         + panels[-1]
     )
-    links, content = [], []
-    for i, (label, body) in enumerate(zip(labels, panels)):
+    content = []
+    for i in (0, 1, 3, 2, 5, 4):
+        body = panels[i]
         key = ["summary", "trim", "unmapped", "mapping", "sites", "rna"][i]
         body = re.sub(
             r'(?<![-\w])(id="|href="#)', lambda m, key=key: m[1] + key + "-", body
         )
-        links.append(f'<a href="#{key}">{label}</a>')
         content.append(f'<div class="panel" id="{key}">{body}</div>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>LITMUS · Sequencing report</title>
-<style>{styles}{STYLE}</style></head><body><header><h1><b>LITMUS</b>Sequencing report</h1>
+<style>{styles}{STYLE}</style>{report_nav.STYLE}</head><body><header><h1><b>LITMUS</b>Sequencing report</h1>
 <div class="meta">Report v{escape(version)} &nbsp; · &nbsp; {stamp}</div></header>
-<nav>{"".join(links)}</nav><main>{"".join(content)}</main>{script}{NAV}</body></html>"""
+{report_nav.navigation()}<main>{"".join(content)}</main>{script}{NAV}{report_nav.SCRIPT}</body></html>"""
