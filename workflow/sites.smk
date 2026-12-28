@@ -89,7 +89,7 @@ rule run_countmut:
         # countmut writes to a file (not stdout); write to a temp file then bgzip.
         tmp=$(mktemp)
         trap 'rm -f "$tmp"' EXIT
-        {PATH.countmut} --engine pileup -i {input.bam} -r {input.ref} -o $tmp -t {threads} \
+        {PATH.countmut} --engine read-walk -i {input.bam} -r {input.ref} -o $tmp -t {threads} \
             -e \"{params.router}\" --target-base {params.target} -p \"{params.site_filter}\" --motif-pad 15 \
             --fmt-header \"{params.fmt_header}\" --output-format \"{params.output_fmt}\"
         if [ {params.flip_strand} = 1 ]; then

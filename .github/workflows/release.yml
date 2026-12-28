@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      require_parity:
+        description: Require exact agreement with the checked-in data-v1 benchmark
+        type: boolean
+        default: false
   push:
     tags:
       - 'v[0-9]+.[0-9]+.0'
@@ -80,9 +85,17 @@ jobs:
         run: |
           apptainer build --mksquashfs-args "-comp zstd -Xcompression-level 19 -b 256K" litmus.sif "$DOCKER_IMAGE_URI"
           apptainer exec --cleanenv litmus.sif prismalign --version | grep -Fx "prismalign 0.6.13"
-          apptainer exec --cleanenv litmus.sif python -c 'from importlib.metadata import version; assert version("countmut") == "0.3.5" and version("cutseq") == "0.0.76" and version("coralsnake") == "0.3.4"'
+          apptainer exec --cleanenv litmus.sif python -c 'from importlib.metadata import version; assert version("countmut") == "0.3.10" and version("cutseq") == "0.0.76" and version("coralsnake") == "0.3.4"'
           apptainer exec --cleanenv litmus.sif samtools --version
           echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.require_parity
+        with:
+          name: verified-sif
+          path: litmus.sif
+          compression-level: 0
+          retention-days: 1
 
       - name: Run benchmark with the verified SIF
         env:
@@ -104,6 +117,15 @@ jobs:
 
       - name: Check simulated precision and recall before publishing
         run: python3 tests/release/accuracy.py docs/data/lengths.tsv results/mixed/lengths.tsv
+
+      - name: Verify all six libraries against the previous release
+        if: inputs.require_parity
+        run: |
+          diff -u <(cut -f1-7 docs/data/benchmark.tsv) results/results.tsv
+          diff -u docs/data/lengths.tsv results/mixed/lengths.tsv
+          for sample in hp dna ubs etam cam mixed; do
+            diff -u <(awk -F '\t' -v s="$sample" '$1 == s' docs/data/by-length.tsv | cut -f2-) <(tail -n +2 "results/$sample/yield.tsv")
+          done
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
