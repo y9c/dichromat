@@ -20,4 +20,4 @@ Open `report.html` to review read quality, mapping, deduplication and site calls
 
 ![Mapping by length, simulation precision and recall, seconds per million reads and peak memory](docs/figures/performance.svg)
 
-[Explore interactive reports](https://yech.xyz/litmus/) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
+[Explore interactive reports](https://yech.xyz/litmus/) · [Download data-v1 (excludes DNA UBS-seq)](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)

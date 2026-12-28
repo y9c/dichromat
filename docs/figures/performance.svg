@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="765" viewBox="0 0 1390 765">
-<rect width="1390" height="765" fill="white" rx="16"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="837" viewBox="0 0 1390 837">
+<rect width="1390" height="837" fill="white" rx="16"/>
 <text x="30" y="47" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#007e78" text-anchor="start">LITMUS   /   v0.3.0</text>
 <text x="321" y="47" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#17354a" text-anchor="start">Mapping yield and simulation accuracy</text>
 <text x="1360" y="45" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#526f80" text-anchor="end">FASTQ → HTML    /    8 cores</text>
@@ -40,7 +40,9 @@
 </g>
 <text x="1275" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">Peak RSS</text>
 <path d="M30 215H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="30" y="178" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">4mC-AMD-seq</text>
+<text x="30" y="178" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">4mC-AMD-seq</text>
+<rect x="178" y="159" width="32" height="22" rx="5" fill="#e8eff4"/>
+<text x="194" y="175" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#17354a" text-anchor="middle">SE</text>
 <g transform="translate(31 197)">
 <path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#765a9d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M0 6C9 6 13 -6 22 -6 M3 -5V5 M7 -3V3 M15 -3V3 M19 -5V5" fill="none" stroke="#765a9d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -87,250 +89,300 @@
 <path d="M1210 196h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1210 196h50.35" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 287H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="30" y="250" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m5C-UBS-seq</text>
+<text x="30" y="250" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">m5C-UBS-seq</text>
+<rect x="178" y="231" width="32" height="22" rx="5" fill="#e8eff4"/>
+<text x="194" y="247" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#17354a" text-anchor="middle">PE</text>
 <g transform="translate(31 269)">
-<path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#007e78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6" fill="none" stroke="#007e78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#765a9d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 6C9 6 13 -6 22 -6 M3 -5V5 M7 -3V3 M15 -3V3 M19 -5V5" fill="none" stroke="#765a9d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="60" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#007e78" text-anchor="start">RNA</text>
-<text x="101" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS · 222,916</text>
-<rect x="221" y="226" width="58" height="36" rx="4" fill="#c5dedf"><title>256 / 412</title></rect>
-<circle cx="273" cy="232" r="3" fill="#ed9244" stroke="white"/>
-<text x="250" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">62.1</text>
-<rect x="221" y="264" width="0.50" height="18" fill="#d6e5f6"/>
-<text x="250" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">412</text>
-<rect x="282" y="226" width="58" height="36" rx="4" fill="#b8d6d7"><title>242 / 360</title></rect>
-<circle cx="334" cy="232" r="3" fill="#ed9244" stroke="white"/>
-<text x="311" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">67.2</text>
-<rect x="282" y="264" width="0.44" height="18" fill="#d6e5f6"/>
-<text x="311" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">360</text>
-<rect x="343" y="226" width="58" height="36" rx="4" fill="#74adad"><title>2,133 / 2,539</title></rect>
-<text x="372" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">84.0</text>
-<rect x="343" y="264" width="3.10" height="18" fill="#d6e5f6"/>
-<text x="372" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,539</text>
-<rect x="404" y="226" width="58" height="36" rx="4" fill="#68a6a5"><title>21,030 / 24,427</title></rect>
-<text x="433" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.1</text>
-<rect x="404" y="264" width="29.86" height="18" fill="#d6e5f6"/>
-<text x="433" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">24,427</text>
-<rect x="465" y="226" width="58" height="36" rx="4" fill="#63a3a2"><title>41,175 / 47,365</title></rect>
-<text x="494" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.9</text>
-<rect x="465" y="264" width="57.90" height="18" fill="#d6e5f6"/>
-<text x="494" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">47,365</text>
-<rect x="526" y="226" width="58" height="36" rx="4" fill="#63a3a2"><title>41,249 / 47,443</title></rect>
-<text x="555" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.9</text>
-<rect x="526" y="264" width="58.00" height="18" fill="#d6e5f6"/>
-<text x="555" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">47,443</text>
-<rect x="587" y="226" width="58" height="36" rx="4" fill="#5fa1a0"><title>34,284 / 39,140</title></rect>
-<text x="616" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">87.6</text>
-<rect x="587" y="264" width="47.85" height="18" fill="#d6e5f6"/>
-<text x="616" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">39,140</text>
-<rect x="648" y="226" width="58" height="36" rx="4" fill="#60a1a0"><title>23,249 / 26,609</title></rect>
-<text x="677" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">87.4</text>
-<rect x="648" y="264" width="32.53" height="18" fill="#d6e5f6"/>
-<text x="677" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">26,609</text>
-<rect x="709" y="226" width="58" height="36" rx="4" fill="#5b9e9d"><title>14,419 / 16,338</title></rect>
-<text x="738" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.3</text>
-<rect x="709" y="264" width="19.97" height="18" fill="#d6e5f6"/>
-<text x="738" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">16,338</text>
-<rect x="770" y="226" width="58" height="36" rx="4" fill="#87b9b9"><title>14,661 / 18,283</title></rect>
-<text x="799" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">80.2</text>
-<rect x="770" y="264" width="22.35" height="18" fill="#d6e5f6"/>
-<text x="799" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">18,283</text>
+<text x="60" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#765a9d" text-anchor="start">DNA</text>
+<text x="101" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS · 98,434</text>
+<rect x="221" y="226" width="58" height="36" rx="4" fill="#e7f3f5"><title>318 / 4,587</title></rect>
+<text x="250" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">6.9</text>
+<rect x="221" y="264" width="3.00" height="18" fill="#d6e5f6"/>
+<text x="250" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">4,587</text>
+<rect x="282" y="226" width="58" height="36" rx="4" fill="#d0e5e7"><title>1,247 / 2,224</title></rect>
+<text x="311" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">56.1</text>
+<rect x="282" y="264" width="1.45" height="18" fill="#d6e5f6"/>
+<text x="311" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,224</text>
+<rect x="343" y="226" width="58" height="36" rx="4" fill="#d1e6e7"><title>1,589 / 2,857</title></rect>
+<text x="372" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">55.6</text>
+<rect x="343" y="264" width="1.87" height="18" fill="#d6e5f6"/>
+<text x="372" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,857</text>
+<rect x="404" y="226" width="58" height="36" rx="4" fill="#b5d5d6"><title>60,584 / 88,766</title></rect>
+<text x="433" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">68.3</text>
+<rect x="404" y="264" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="433" y="278" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">88,766</text>
+<text x="494" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="555" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="616" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="677" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="738" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="799" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="860" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="921" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <text x="982" y="251" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="1100" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">860.8</text>
+<text x="1100" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">278.2</text>
 <path d="M1035 268h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1035 268h130.00" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1275" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">531 MiB</text>
+<path d="M1035 268h42.01" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">237 MiB</text>
 <path d="M1210 268h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1210 268h36.71" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 268h16.42" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 359H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="30" y="322" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m6A-eTAM-seq</text>
+<text x="30" y="322" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">m5C-UBS-seq</text>
+<rect x="178" y="303" width="32" height="22" rx="5" fill="#e8eff4"/>
+<text x="194" y="319" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#17354a" text-anchor="middle">SE</text>
 <g transform="translate(31 341)">
 <path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#007e78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6" fill="none" stroke="#007e78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="60" y="347" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#007e78" text-anchor="start">RNA</text>
-<text x="101" y="347" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM · 198,830</text>
-<rect x="221" y="298" width="58" height="36" rx="4" fill="#bad8d9"><title>194 / 292</title></rect>
+<text x="101" y="347" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS · 222,916</text>
+<rect x="221" y="298" width="58" height="36" rx="4" fill="#c5dedf"><title>256 / 412</title></rect>
 <circle cx="273" cy="304" r="3" fill="#ed9244" stroke="white"/>
-<text x="250" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">66.4</text>
-<rect x="221" y="336" width="0.26" height="18" fill="#d6e5f6"/>
-<text x="250" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">292</text>
-<rect x="282" y="298" width="58" height="36" rx="4" fill="#8abbbb"><title>569 / 715</title></rect>
-<text x="311" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">79.6</text>
-<rect x="282" y="336" width="0.65" height="18" fill="#d6e5f6"/>
-<text x="311" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">715</text>
-<rect x="343" y="298" width="58" height="36" rx="4" fill="#4f9796"><title>2,348 / 2,607</title></rect>
-<text x="372" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">90.1</text>
-<rect x="343" y="336" width="2.36" height="18" fill="#d6e5f6"/>
-<text x="372" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,607</text>
-<rect x="404" y="298" width="58" height="36" rx="4" fill="#418e8c"><title>5,227 / 5,673</title></rect>
-<text x="433" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">92.1</text>
-<rect x="404" y="336" width="5.13" height="18" fill="#d6e5f6"/>
-<text x="433" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,673</text>
-<rect x="465" y="298" width="58" height="36" rx="4" fill="#368886"><title>10,519 / 11,239</title></rect>
-<text x="494" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.6</text>
-<rect x="465" y="336" width="10.16" height="18" fill="#d6e5f6"/>
-<text x="494" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">11,239</text>
-<rect x="526" y="298" width="58" height="36" rx="4" fill="#267e7c"><title>39,575 / 41,405</title></rect>
-<text x="555" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.6</text>
-<rect x="526" y="336" width="37.44" height="18" fill="#d6e5f6"/>
-<text x="555" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">41,405</text>
-<rect x="587" y="298" width="58" height="36" rx="4" fill="#2e8381"><title>15,608 / 16,496</title></rect>
-<text x="616" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.6</text>
-<rect x="587" y="336" width="14.92" height="18" fill="#d6e5f6"/>
-<text x="616" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">16,496</text>
-<rect x="648" y="298" width="58" height="36" rx="4" fill="#489391"><title>11,375 / 12,487</title></rect>
-<text x="677" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.1</text>
-<rect x="648" y="336" width="11.29" height="18" fill="#d6e5f6"/>
-<text x="677" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">12,487</text>
-<rect x="709" y="298" width="58" height="36" rx="4" fill="#5a9d9c"><title>11,265 / 12,739</title></rect>
-<text x="738" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.4</text>
-<rect x="709" y="336" width="11.52" height="18" fill="#d6e5f6"/>
-<text x="738" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">12,739</text>
-<rect x="770" y="298" width="58" height="36" rx="4" fill="#1a7775"><title>62,223 / 64,137</title></rect>
-<text x="799" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.0</text>
-<rect x="770" y="336" width="58.00" height="18" fill="#d6e5f6"/>
-<text x="799" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">64,137</text>
-<rect x="831" y="298" width="58" height="36" rx="4" fill="#92bfc0"><title>4,703 / 6,036</title></rect>
-<text x="860" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">77.9</text>
-<rect x="831" y="336" width="5.46" height="18" fill="#d6e5f6"/>
-<text x="860" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,036</text>
-<rect x="892" y="298" width="58" height="36" rx="4" fill="#c3ddde"><title>1,014 / 1,611</title></rect>
-<text x="921" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">62.9</text>
-<rect x="892" y="336" width="1.46" height="18" fill="#d6e5f6"/>
-<text x="921" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,611</text>
-<rect x="953" y="298" width="58" height="36" rx="4" fill="#b3d4d5"><title>16,094 / 23,393</title></rect>
-<text x="982" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">68.8</text>
-<rect x="953" y="336" width="21.15" height="18" fill="#d6e5f6"/>
-<text x="982" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">23,393</text>
-<text x="1100" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">535.0</text>
+<text x="250" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">62.1</text>
+<rect x="221" y="336" width="0.50" height="18" fill="#d6e5f6"/>
+<text x="250" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">412</text>
+<rect x="282" y="298" width="58" height="36" rx="4" fill="#b8d6d7"><title>242 / 360</title></rect>
+<circle cx="334" cy="304" r="3" fill="#ed9244" stroke="white"/>
+<text x="311" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">67.2</text>
+<rect x="282" y="336" width="0.44" height="18" fill="#d6e5f6"/>
+<text x="311" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">360</text>
+<rect x="343" y="298" width="58" height="36" rx="4" fill="#74adad"><title>2,133 / 2,539</title></rect>
+<text x="372" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">84.0</text>
+<rect x="343" y="336" width="3.10" height="18" fill="#d6e5f6"/>
+<text x="372" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,539</text>
+<rect x="404" y="298" width="58" height="36" rx="4" fill="#68a6a5"><title>21,030 / 24,427</title></rect>
+<text x="433" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.1</text>
+<rect x="404" y="336" width="29.86" height="18" fill="#d6e5f6"/>
+<text x="433" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">24,427</text>
+<rect x="465" y="298" width="58" height="36" rx="4" fill="#63a3a2"><title>41,175 / 47,365</title></rect>
+<text x="494" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.9</text>
+<rect x="465" y="336" width="57.90" height="18" fill="#d6e5f6"/>
+<text x="494" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">47,365</text>
+<rect x="526" y="298" width="58" height="36" rx="4" fill="#63a3a2"><title>41,249 / 47,443</title></rect>
+<text x="555" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.9</text>
+<rect x="526" y="336" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="555" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">47,443</text>
+<rect x="587" y="298" width="58" height="36" rx="4" fill="#5fa1a0"><title>34,284 / 39,140</title></rect>
+<text x="616" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">87.6</text>
+<rect x="587" y="336" width="47.85" height="18" fill="#d6e5f6"/>
+<text x="616" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">39,140</text>
+<rect x="648" y="298" width="58" height="36" rx="4" fill="#60a1a0"><title>23,249 / 26,609</title></rect>
+<text x="677" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">87.4</text>
+<rect x="648" y="336" width="32.53" height="18" fill="#d6e5f6"/>
+<text x="677" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">26,609</text>
+<rect x="709" y="298" width="58" height="36" rx="4" fill="#5b9e9d"><title>14,419 / 16,338</title></rect>
+<text x="738" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.3</text>
+<rect x="709" y="336" width="19.97" height="18" fill="#d6e5f6"/>
+<text x="738" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">16,338</text>
+<rect x="770" y="298" width="58" height="36" rx="4" fill="#87b9b9"><title>14,661 / 18,283</title></rect>
+<text x="799" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">80.2</text>
+<rect x="770" y="336" width="22.35" height="18" fill="#d6e5f6"/>
+<text x="799" y="350" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">18,283</text>
+<text x="860" y="323" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="921" y="323" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="982" y="323" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="1100" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">860.8</text>
 <path d="M1035 340h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1035 340h80.80" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1275" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,310 MiB</text>
+<path d="M1035 340h130.00" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">531 MiB</text>
 <path d="M1210 340h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1210 340h90.66" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 340h36.71" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 431H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="30" y="394" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m6A-CAM-seq</text>
+<text x="30" y="394" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">m6A-eTAM-seq</text>
+<rect x="178" y="375" width="32" height="22" rx="5" fill="#e8eff4"/>
+<text x="194" y="391" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#17354a" text-anchor="middle">PE</text>
 <g transform="translate(31 413)">
 <path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#007e78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6" fill="none" stroke="#007e78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="60" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#007e78" text-anchor="start">RNA</text>
-<text x="101" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM · 294,354</text>
-<rect x="221" y="370" width="58" height="36" rx="4" fill="#b6d5d6"><title>19,569 / 28,822</title></rect>
-<text x="250" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">67.9</text>
-<rect x="221" y="408" width="27.65" height="18" fill="#d6e5f6"/>
-<text x="250" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">28,822</text>
-<rect x="282" y="370" width="58" height="36" rx="4" fill="#4d9694"><title>41,719 / 46,154</title></rect>
-<text x="311" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">90.4</text>
-<rect x="282" y="408" width="44.28" height="18" fill="#d6e5f6"/>
-<text x="311" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">46,154</text>
-<rect x="343" y="370" width="58" height="36" rx="4" fill="#2a807e"><title>57,529 / 60,456</title></rect>
-<text x="372" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.2</text>
-<rect x="343" y="408" width="58.00" height="18" fill="#d6e5f6"/>
-<text x="372" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">60,456</text>
-<rect x="404" y="370" width="58" height="36" rx="4" fill="#1b7775"><title>51,246 / 52,848</title></rect>
-<text x="433" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.0</text>
-<rect x="404" y="408" width="50.70" height="18" fill="#d6e5f6"/>
-<text x="433" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">52,848</text>
-<rect x="465" y="370" width="58" height="36" rx="4" fill="#10716e"><title>38,618 / 39,338</title></rect>
-<text x="494" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.2</text>
-<rect x="465" y="408" width="37.74" height="18" fill="#d6e5f6"/>
-<text x="494" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">39,338</text>
-<rect x="526" y="370" width="58" height="36" rx="4" fill="#0c6e6c"><title>25,692 / 26,047</title></rect>
-<text x="555" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.6</text>
-<rect x="526" y="408" width="24.99" height="18" fill="#d6e5f6"/>
-<text x="555" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">26,047</text>
-<rect x="587" y="370" width="58" height="36" rx="4" fill="#076b69"><title>16,433 / 16,564</title></rect>
-<text x="616" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.2</text>
-<rect x="587" y="408" width="15.89" height="18" fill="#d6e5f6"/>
-<text x="616" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">16,564</text>
-<rect x="648" y="370" width="58" height="36" rx="4" fill="#086c69"><title>9,663 / 9,745</title></rect>
-<text x="677" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.2</text>
-<rect x="648" y="408" width="9.35" height="18" fill="#d6e5f6"/>
-<text x="677" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">9,745</text>
-<rect x="709" y="370" width="58" height="36" rx="4" fill="#096d6a"><title>5,840 / 5,901</title></rect>
-<text x="738" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
-<rect x="709" y="408" width="5.66" height="18" fill="#d6e5f6"/>
-<text x="738" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,901</text>
-<rect x="770" y="370" width="58" height="36" rx="4" fill="#096c69"><title>3,437 / 3,470</title></rect>
-<text x="799" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
-<rect x="770" y="408" width="3.33" height="18" fill="#d6e5f6"/>
-<text x="799" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">3,470</text>
-<rect x="831" y="370" width="58" height="36" rx="4" fill="#096d6a"><title>1,907 / 1,927</title></rect>
-<text x="860" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
-<rect x="831" y="408" width="1.85" height="18" fill="#d6e5f6"/>
-<text x="860" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,927</text>
-<rect x="892" y="370" width="58" height="36" rx="4" fill="#0b6e6b"><title>249 / 252</title></rect>
-<circle cx="944" cy="376" r="3" fill="#ed9244" stroke="white"/>
-<text x="921" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.8</text>
-<rect x="892" y="408" width="0.24" height="18" fill="#d6e5f6"/>
-<text x="921" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">252</text>
-<rect x="953" y="370" width="58" height="36" rx="4" fill="#6eaaa9"><title>2,406 / 2,830</title></rect>
-<text x="982" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">85.0</text>
-<rect x="953" y="408" width="2.72" height="18" fill="#d6e5f6"/>
-<text x="982" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,830</text>
-<text x="1100" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">584.9</text>
+<text x="101" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM · 198,830</text>
+<rect x="221" y="370" width="58" height="36" rx="4" fill="#bad8d9"><title>194 / 292</title></rect>
+<circle cx="273" cy="376" r="3" fill="#ed9244" stroke="white"/>
+<text x="250" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">66.4</text>
+<rect x="221" y="408" width="0.26" height="18" fill="#d6e5f6"/>
+<text x="250" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">292</text>
+<rect x="282" y="370" width="58" height="36" rx="4" fill="#8abbbb"><title>569 / 715</title></rect>
+<text x="311" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">79.6</text>
+<rect x="282" y="408" width="0.65" height="18" fill="#d6e5f6"/>
+<text x="311" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">715</text>
+<rect x="343" y="370" width="58" height="36" rx="4" fill="#4f9796"><title>2,348 / 2,607</title></rect>
+<text x="372" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">90.1</text>
+<rect x="343" y="408" width="2.36" height="18" fill="#d6e5f6"/>
+<text x="372" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,607</text>
+<rect x="404" y="370" width="58" height="36" rx="4" fill="#418e8c"><title>5,227 / 5,673</title></rect>
+<text x="433" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">92.1</text>
+<rect x="404" y="408" width="5.13" height="18" fill="#d6e5f6"/>
+<text x="433" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,673</text>
+<rect x="465" y="370" width="58" height="36" rx="4" fill="#368886"><title>10,519 / 11,239</title></rect>
+<text x="494" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.6</text>
+<rect x="465" y="408" width="10.16" height="18" fill="#d6e5f6"/>
+<text x="494" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">11,239</text>
+<rect x="526" y="370" width="58" height="36" rx="4" fill="#267e7c"><title>39,575 / 41,405</title></rect>
+<text x="555" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.6</text>
+<rect x="526" y="408" width="37.44" height="18" fill="#d6e5f6"/>
+<text x="555" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">41,405</text>
+<rect x="587" y="370" width="58" height="36" rx="4" fill="#2e8381"><title>15,608 / 16,496</title></rect>
+<text x="616" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.6</text>
+<rect x="587" y="408" width="14.92" height="18" fill="#d6e5f6"/>
+<text x="616" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">16,496</text>
+<rect x="648" y="370" width="58" height="36" rx="4" fill="#489391"><title>11,375 / 12,487</title></rect>
+<text x="677" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.1</text>
+<rect x="648" y="408" width="11.29" height="18" fill="#d6e5f6"/>
+<text x="677" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">12,487</text>
+<rect x="709" y="370" width="58" height="36" rx="4" fill="#5a9d9c"><title>11,265 / 12,739</title></rect>
+<text x="738" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.4</text>
+<rect x="709" y="408" width="11.52" height="18" fill="#d6e5f6"/>
+<text x="738" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">12,739</text>
+<rect x="770" y="370" width="58" height="36" rx="4" fill="#1a7775"><title>62,223 / 64,137</title></rect>
+<text x="799" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.0</text>
+<rect x="770" y="408" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="799" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">64,137</text>
+<rect x="831" y="370" width="58" height="36" rx="4" fill="#92bfc0"><title>4,703 / 6,036</title></rect>
+<text x="860" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">77.9</text>
+<rect x="831" y="408" width="5.46" height="18" fill="#d6e5f6"/>
+<text x="860" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,036</text>
+<rect x="892" y="370" width="58" height="36" rx="4" fill="#c3ddde"><title>1,014 / 1,611</title></rect>
+<text x="921" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">62.9</text>
+<rect x="892" y="408" width="1.46" height="18" fill="#d6e5f6"/>
+<text x="921" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,611</text>
+<rect x="953" y="370" width="58" height="36" rx="4" fill="#b3d4d5"><title>16,094 / 23,393</title></rect>
+<text x="982" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">68.8</text>
+<rect x="953" y="408" width="21.15" height="18" fill="#d6e5f6"/>
+<text x="982" y="422" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">23,393</text>
+<text x="1100" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">535.0</text>
 <path d="M1035 412h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1035 412h88.33" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1275" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,275 MiB</text>
+<path d="M1035 412h80.80" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,310 MiB</text>
 <path d="M1210 412h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1210 412h88.19" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 412h90.66" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 503H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="30" y="466" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">Simulation</text>
-<text x="30" y="491" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  59,997 clean R1</text>
-<text x="250" y="467" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<rect x="282" y="442" width="58" height="36" rx="4" fill="#67a5a4"><title>5,178 / 5,997</title></rect>
-<text x="311" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.3</text>
-<rect x="282" y="480" width="57.96" height="18" fill="#d6e5f6"/>
-<text x="311" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,997</text>
-<rect x="343" y="442" width="58" height="36" rx="4" fill="#428f8d"><title>5,515 / 6,000</title></rect>
-<text x="372" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.9</text>
-<rect x="343" y="480" width="57.99" height="18" fill="#d6e5f6"/>
-<text x="372" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,000</text>
-<rect x="404" y="442" width="58" height="36" rx="4" fill="#579b9a"><title>5,335 / 6,000</title></rect>
-<text x="433" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.9</text>
-<rect x="404" y="480" width="57.99" height="18" fill="#d6e5f6"/>
-<text x="433" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,000</text>
-<rect x="465" y="442" width="58" height="36" rx="4" fill="#3b8a89"><title>5,578 / 6,001</title></rect>
-<text x="494" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.0</text>
-<rect x="465" y="480" width="58.00" height="18" fill="#d6e5f6"/>
-<text x="494" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,001</text>
-<rect x="526" y="442" width="58" height="36" rx="4" fill="#43908e"><title>5,509 / 6,001</title></rect>
-<text x="555" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.8</text>
-<rect x="526" y="480" width="58.00" height="18" fill="#d6e5f6"/>
-<text x="555" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,001</text>
-<rect x="587" y="442" width="58" height="36" rx="4" fill="#2c8280"><title>5,691 / 5,999</title></rect>
-<text x="616" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.9</text>
-<rect x="587" y="480" width="57.98" height="18" fill="#d6e5f6"/>
-<text x="616" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,999</text>
-<rect x="648" y="442" width="58" height="36" rx="4" fill="#388987"><title>5,597 / 5,999</title></rect>
-<text x="677" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.3</text>
-<rect x="648" y="480" width="57.98" height="18" fill="#d6e5f6"/>
-<text x="677" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,999</text>
-<rect x="709" y="442" width="58" height="36" rx="4" fill="#277f7d"><title>5,729 / 6,001</title></rect>
-<text x="738" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.5</text>
-<rect x="709" y="480" width="58.00" height="18" fill="#d6e5f6"/>
-<text x="738" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,001</text>
-<rect x="770" y="442" width="58" height="36" rx="4" fill="#328583"><title>5,645 / 6,000</title></rect>
-<text x="799" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.1</text>
-<rect x="770" y="480" width="57.99" height="18" fill="#d6e5f6"/>
-<text x="799" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,000</text>
-<rect x="831" y="442" width="58" height="36" rx="4" fill="#267e7c"><title>5,735 / 5,999</title></rect>
-<text x="860" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.6</text>
-<rect x="831" y="480" width="57.98" height="18" fill="#d6e5f6"/>
-<text x="860" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,999</text>
-<text x="921" y="467" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="982" y="467" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
-<text x="1100" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">757.4</text>
+<text x="30" y="466" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">m6A-CAM-seq</text>
+<rect x="178" y="447" width="32" height="22" rx="5" fill="#e8eff4"/>
+<text x="194" y="463" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#17354a" text-anchor="middle">PE</text>
+<g transform="translate(31 485)">
+<path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#007e78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6" fill="none" stroke="#007e78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="491" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#007e78" text-anchor="start">RNA</text>
+<text x="101" y="491" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM · 294,354</text>
+<rect x="221" y="442" width="58" height="36" rx="4" fill="#b6d5d6"><title>19,569 / 28,822</title></rect>
+<text x="250" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">67.9</text>
+<rect x="221" y="480" width="27.65" height="18" fill="#d6e5f6"/>
+<text x="250" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">28,822</text>
+<rect x="282" y="442" width="58" height="36" rx="4" fill="#4d9694"><title>41,719 / 46,154</title></rect>
+<text x="311" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">90.4</text>
+<rect x="282" y="480" width="44.28" height="18" fill="#d6e5f6"/>
+<text x="311" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">46,154</text>
+<rect x="343" y="442" width="58" height="36" rx="4" fill="#2a807e"><title>57,529 / 60,456</title></rect>
+<text x="372" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.2</text>
+<rect x="343" y="480" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="372" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">60,456</text>
+<rect x="404" y="442" width="58" height="36" rx="4" fill="#1b7775"><title>51,246 / 52,848</title></rect>
+<text x="433" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">97.0</text>
+<rect x="404" y="480" width="50.70" height="18" fill="#d6e5f6"/>
+<text x="433" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">52,848</text>
+<rect x="465" y="442" width="58" height="36" rx="4" fill="#10716e"><title>38,618 / 39,338</title></rect>
+<text x="494" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.2</text>
+<rect x="465" y="480" width="37.74" height="18" fill="#d6e5f6"/>
+<text x="494" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">39,338</text>
+<rect x="526" y="442" width="58" height="36" rx="4" fill="#0c6e6c"><title>25,692 / 26,047</title></rect>
+<text x="555" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.6</text>
+<rect x="526" y="480" width="24.99" height="18" fill="#d6e5f6"/>
+<text x="555" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">26,047</text>
+<rect x="587" y="442" width="58" height="36" rx="4" fill="#076b69"><title>16,433 / 16,564</title></rect>
+<text x="616" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.2</text>
+<rect x="587" y="480" width="15.89" height="18" fill="#d6e5f6"/>
+<text x="616" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">16,564</text>
+<rect x="648" y="442" width="58" height="36" rx="4" fill="#086c69"><title>9,663 / 9,745</title></rect>
+<text x="677" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.2</text>
+<rect x="648" y="480" width="9.35" height="18" fill="#d6e5f6"/>
+<text x="677" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">9,745</text>
+<rect x="709" y="442" width="58" height="36" rx="4" fill="#096d6a"><title>5,840 / 5,901</title></rect>
+<text x="738" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
+<rect x="709" y="480" width="5.66" height="18" fill="#d6e5f6"/>
+<text x="738" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,901</text>
+<rect x="770" y="442" width="58" height="36" rx="4" fill="#096c69"><title>3,437 / 3,470</title></rect>
+<text x="799" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
+<rect x="770" y="480" width="3.33" height="18" fill="#d6e5f6"/>
+<text x="799" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">3,470</text>
+<rect x="831" y="442" width="58" height="36" rx="4" fill="#096d6a"><title>1,907 / 1,927</title></rect>
+<text x="860" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">99.0</text>
+<rect x="831" y="480" width="1.85" height="18" fill="#d6e5f6"/>
+<text x="860" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">1,927</text>
+<rect x="892" y="442" width="58" height="36" rx="4" fill="#0b6e6b"><title>249 / 252</title></rect>
+<circle cx="944" cy="448" r="3" fill="#ed9244" stroke="white"/>
+<text x="921" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">98.8</text>
+<rect x="892" y="480" width="0.24" height="18" fill="#d6e5f6"/>
+<text x="921" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">252</text>
+<rect x="953" y="442" width="58" height="36" rx="4" fill="#6eaaa9"><title>2,406 / 2,830</title></rect>
+<text x="982" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">85.0</text>
+<rect x="953" y="480" width="2.72" height="18" fill="#d6e5f6"/>
+<text x="982" y="494" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">2,830</text>
+<text x="1100" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">584.9</text>
 <path d="M1035 484h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1035 484h114.38" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1275" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,879 MiB</text>
+<path d="M1035 484h88.33" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,275 MiB</text>
 <path d="M1210 484h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1210 484h130.00" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 484h88.19" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 575H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="30" y="538" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="start">Simulation</text>
+<rect x="178" y="519" width="32" height="22" rx="5" fill="#e8eff4"/>
+<text x="194" y="535" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#17354a" text-anchor="middle">PE</text>
+<text x="30" y="563" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  59,997 clean R1</text>
+<text x="250" y="539" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<rect x="282" y="514" width="58" height="36" rx="4" fill="#67a5a4"><title>5,178 / 5,997</title></rect>
+<text x="311" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.3</text>
+<rect x="282" y="552" width="57.96" height="18" fill="#d6e5f6"/>
+<text x="311" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,997</text>
+<rect x="343" y="514" width="58" height="36" rx="4" fill="#428f8d"><title>5,515 / 6,000</title></rect>
+<text x="372" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.9</text>
+<rect x="343" y="552" width="57.99" height="18" fill="#d6e5f6"/>
+<text x="372" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,000</text>
+<rect x="404" y="514" width="58" height="36" rx="4" fill="#579b9a"><title>5,335 / 6,000</title></rect>
+<text x="433" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">88.9</text>
+<rect x="404" y="552" width="57.99" height="18" fill="#d6e5f6"/>
+<text x="433" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,000</text>
+<rect x="465" y="514" width="58" height="36" rx="4" fill="#3b8a89"><title>5,578 / 6,001</title></rect>
+<text x="494" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.0</text>
+<rect x="465" y="552" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="494" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,001</text>
+<rect x="526" y="514" width="58" height="36" rx="4" fill="#43908e"><title>5,509 / 6,001</title></rect>
+<text x="555" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">91.8</text>
+<rect x="526" y="552" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="555" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,001</text>
+<rect x="587" y="514" width="58" height="36" rx="4" fill="#2c8280"><title>5,691 / 5,999</title></rect>
+<text x="616" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.9</text>
+<rect x="587" y="552" width="57.98" height="18" fill="#d6e5f6"/>
+<text x="616" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,999</text>
+<rect x="648" y="514" width="58" height="36" rx="4" fill="#388987"><title>5,597 / 5,999</title></rect>
+<text x="677" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">93.3</text>
+<rect x="648" y="552" width="57.98" height="18" fill="#d6e5f6"/>
+<text x="677" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,999</text>
+<rect x="709" y="514" width="58" height="36" rx="4" fill="#277f7d"><title>5,729 / 6,001</title></rect>
+<text x="738" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.5</text>
+<rect x="709" y="552" width="58.00" height="18" fill="#d6e5f6"/>
+<text x="738" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,001</text>
+<rect x="770" y="514" width="58" height="36" rx="4" fill="#328583"><title>5,645 / 6,000</title></rect>
+<text x="799" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">94.1</text>
+<rect x="770" y="552" width="57.99" height="18" fill="#d6e5f6"/>
+<text x="799" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">6,000</text>
+<rect x="831" y="514" width="58" height="36" rx="4" fill="#267e7c"><title>5,735 / 5,999</title></rect>
+<text x="860" y="538" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">95.6</text>
+<rect x="831" y="552" width="57.98" height="18" fill="#d6e5f6"/>
+<text x="860" y="566" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526f80" text-anchor="middle">5,999</text>
+<text x="921" y="539" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="982" y="539" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
+<text x="1100" y="537" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">757.4</text>
+<path d="M1035 556h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1035 556h114.38" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1275" y="537" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,879 MiB</text>
+<path d="M1210 556h130" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1210 556h130.00" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(0 72)">
 <text x="30" y="531" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#17354a" text-anchor="start">Known origin</text>
 <text x="222" y="531" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="start">Original length per mate (nt)</text>
 <text x="1000" y="531" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#526f80" text-anchor="end">Both mates correct (%)</text>
@@ -429,4 +481,4 @@
 <circle cx="1060" cy="729" r="4" fill="#ed9244"/>
 <text x="1074" y="734" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Fewer than 500 reads</text>
 <text x="30" y="755" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Simulation requires both mates on the correct reference and strand, with endpoints within 2 nt. Time uses raw reads (two per pair), including indexing.</text>
-</svg>
+</g></svg>

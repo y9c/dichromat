@@ -1,4 +1,4 @@
-"""Render the five-library release benchmark without any plotting dependencies."""
+"""Render the release benchmark without any plotting dependencies."""
 
 import csv
 import os
@@ -10,9 +10,11 @@ cores = int(sys.argv[2])
 version = Path(__file__).resolve().parents[2].joinpath("VERSION").read_text().strip()
 version = os.getenv("SIF_TAG", version).removeprefix("v")
 ink, muted, teal = "#17354a", "#526f80", "#007e78"
+extra = 72 if (root / "dna").is_dir() else 0
+height = 765 + extra
 svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="765" viewBox="0 0 1390 765">',
-    '<rect width="1390" height="765" fill="white" rx="16"/>',
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="{height}" viewBox="0 0 1390 {height}">',
+    f'<rect width="1390" height="{height}" fill="white" rx="16"/>',
 ]
 
 
@@ -51,13 +53,21 @@ libraries = [
 ]
 
 
+if extra:
+    libraries.insert(1, ("dna", "m5C-UBS-seq", "BS"))
+
+
+def paired(key):
+    return key in ("dna", "etam", "cam", "mixed")
+
+
 def resources(key):
     sample = root / key
     fields = (sample / "stats.tsv").read_text().strip().split("\t")
     if fields[0] != key:
         raise ValueError(f"Wrong statistics for {key}")
     raw_fragments = int(fields[1])
-    mates = 2 if key in ("etam", "cam", "mixed") else 1
+    mates = 2 if paired(key) else 1
     seconds, rss = map(float, (sample / "metrics").read_text().split())
     return 1_000_000 * seconds / (raw_fragments * mates), rss
 
@@ -109,11 +119,15 @@ for j, (key, name, profile) in enumerate(libraries):
 
     path(f"M30 {y + 61}H1360", "#edf1f4", 1)
     total = count("clean")
-    label(30, y + 24, name, 20, ink, True)
+    label(30, y + 24, name, 19, ink, True)
+    svg.append(
+        f'<rect x="178" y="{y + 5}" width="32" height="22" rx="5" fill="#e8eff4"/>'
+    )
+    label(194, y + 21, "PE" if paired(key) else "SE", 14, ink, True, "middle")
     if key == "mixed":
         label(30, y + 49, f"{profile}  ·  {total:,} clean R1", 16, muted)
     else:
-        dna = key == "hp"
+        dna = key in ("hp", "dna")
         color = "#765a9d" if dna else teal
         svg.append(f'<g transform="translate(31 {y + 43})">')
         path("M0 -6C9 -6 13 6 22 6", color, 2.2)
@@ -162,6 +176,7 @@ for j, (key, name, profile) in enumerate(libraries):
         label(x, y + 23, values[i], 19, ink, True, "middle")
         bar(x - 65, y + 42, 130, (sec / max_time, rss / max_mem)[i], color)
 
+svg.append(f'<g transform="translate(0 {extra})">')
 with (root / "mixed/lengths.tsv").open() as f:
     truth = list(csv.DictReader(f, delimiter="\t"))
 label(30, 531, "Known origin", 22, ink, True)
@@ -226,4 +241,4 @@ label(
     16,
     muted,
 )
-(root / "performance.svg").write_text("\n".join(svg + ["</svg>"]))
+(root / "performance.svg").write_text("\n".join(svg + ["</g></svg>"]))
