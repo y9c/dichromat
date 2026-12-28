@@ -58,6 +58,8 @@ Keep the raw input denominator when comparing templates.
 
 ## Release benchmark
 
+The **By length** tab links to joint counts in `alignment.tsv`. Each observation is a primary R1 or single-end alignment to a transcript or genome before deduplication. NS counts unexpected substitutions. Missing NS and unavailable MAPQ are excluded from their respective percentages.
+
 Tags matching vX.Y.0 run the benchmark on the newly built SIF before the GitHub release. Patch tags skip it. Set both repository variables `BENCHMARK_URL` (HTTPS tar.xz) and `BENCHMARK_SHA256`. Missing settings or a checksum mismatch stop publication. Run [Benchmark published SIF](https://github.com/y9c/litmus/actions/workflows/benchmark.yml) on main to test the release named by VERSION in six parallel jobs. Include only data cleared for distribution.
 
 The six-library overview includes two UBS-seq libraries. The single-end RNA sample uses chr22. The paired-end DNA pilot (A7 BS, A7c) uses Lambda, pUC19 and synthetic controls. We sampled 100,000 pairs per library with seed 20261228. The PE78 library A7c covers more length bins than PE61 D3 and D4, with a higher clean R1 target rate and broader pUC19 coverage than PE78 A7d. Most A7c reads are 70–79 nt after trimming. This is a workflow example, not an independent accuracy test. The DNA sample is in `dna/` and the RNA sample is in `ubs/`.

@@ -6,6 +6,15 @@
 <text x="30" y="47" text-anchor="start" font-size="32" font-weight="700" fill="#007f7b">LITMUS</text>
 <text x="193" y="47" text-anchor="start" font-size="27" font-weight="700" fill="#16384b">One workflow for DNA and RNA sequencing</text>
 <text x="31" y="81" text-anchor="start" font-size="19" font-weight="400" fill="#506c7d">One YAML file  ·  One command  ·  Shown here with human RNA conversion reads</text>
+<g transform="translate(951 16)">
+<rect x="0" y="0" width="68" height="49" rx="5" fill="#eff7f7" stroke="#507385" stroke-width="1.7"/>
+<path d="M0 11H68" stroke="#507385" stroke-width="1.5"/>
+<circle cx="7" cy="6" r="1.8" fill="#007f7b"/><circle cx="13" cy="6" r="1.8" fill="#2877a3"/>
+<path d="M8 41V35M15 41V22M22 41V27M29 41V17" stroke="#007f7b" stroke-width="4"/>
+<path d="M37 37L45 28L51 30L60 18" stroke="#2877a3" stroke-width="2.5" fill="none"/>
+<text x="83" y="20" font-size="19" font-weight="700" fill="#16384b">Interactive HTML</text>
+<text x="83" y="44" font-size="17" fill="#506c7d">QC · mapping · sites</text>
+</g>
 <path d="M130 246H264C346 246 341 317 425 317H482C567 317 535 246 631 246H970" fill="none" stroke="#e2edf0" stroke-width="18"/>
 <path d="M130 246H264C346 246 341 317 425 317H482C567 317 535 246 631 246H970" fill="none" stroke="#007f7b" stroke-width="2.7"/>
 <path d="M427 317C510 317 486 407 564 407H715C845 407 775 246 886 246" fill="none" stroke="#e2edf0" stroke-width="18"/>
@@ -29,12 +38,12 @@
 <text x="94" y="167" text-anchor="middle" font-size="21" font-weight="700" fill="#16384b">FASTQ</text>
 <text x="94" y="191" text-anchor="middle" font-size="16" font-weight="400" fill="#506c7d">Single or paired</text>
 <text x="190" y="306" text-anchor="middle" font-size="25" font-weight="700" fill="#ac481e">CutSeq</text>
-<text x="190" y="331" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Trim adapters</text>
+<text x="190" y="331" text-anchor="middle" font-size="17" font-weight="400" fill="#506c7d">Trim adapters · extract UMIs</text>
 <path d="M163 246 L213 246" fill="none" stroke="#007f7b" stroke-width="2.4"/>
 <path d="M205 241l8 5 -8 5" fill="none" stroke="#007f7b" stroke-width="2.4"/>
 <text x="175" y="374" text-anchor="start" font-size="25" font-weight="700" fill="#ac481e">PrismAlign</text>
-<text x="175" y="401" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">Only unassigned reads</text>
-<text x="175" y="423" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">enter the next layer.</text>
+<text x="175" y="401" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">Map in layers and</text>
+<text x="175" y="423" text-anchor="start" font-size="17" font-weight="400" fill="#506c7d">review ambiguous pairs.</text>
 <text x="447" y="292" text-anchor="middle" font-size="20" font-weight="700" fill="#007f7b">Transcriptome</text>
 <path d="M417 317 L464 317" fill="none" stroke="#007f7b" stroke-width="2.4"/>
 <path d="M456 312l8 5 -8 5" fill="none" stroke="#007f7b" stroke-width="2.4"/>
@@ -96,7 +105,7 @@
 <circle cx="310.0" cy="258.0" r="5" stroke="#506c7d" stroke-width="2" fill="white"/>
 <circle cx="440.0" cy="317.0" r="5" stroke="#506c7d" stroke-width="2" fill="white"/>
 <circle cx="879.0" cy="246.0" r="5" stroke="#506c7d" stroke-width="2" fill="white"/>
-<text x="1100" y="438" text-anchor="middle" font-size="20" font-weight="700" fill="#16384b">Annotated sites · TSV</text>
+<text x="1100" y="438" text-anchor="middle" font-size="20" font-weight="700" fill="#16384b">Candidate sites · TSV</text>
 <path d="M520 310V396" fill="none" stroke="#506c7d" stroke-width="1.7" stroke-dasharray="3 5"/>
 <circle cx="520.0" cy="310.0" r="6" stroke="#007f7b" stroke-width="2.5" fill="white"/>
 <circle cx="520.0" cy="396.0" r="6" stroke="#2877a3" stroke-width="2.5" fill="white"/>

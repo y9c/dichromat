@@ -14,10 +14,10 @@ Download the [standalone SIF](https://github.com/y9c/litmus/releases/latest/down
 apptainer run -B /data litmus.sif -c config.yaml -j 8
 ```
 
-Open `report.html` to review read quality, mapping, deduplication and site calls.
+Open `report.html` offline to inspect quality by cycle, fragment retention, job resources and candidate sites by depth and unconverted fraction.
 
 ## Performance
 
 ![Mapping by length, simulation precision and recall, seconds per million reads and peak memory](docs/figures/performance.svg)
 
-[Explore interactive reports](https://yech.xyz/litmus/) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
+[Explore six reports](https://yech.xyz/litmus/) · [Accuracy by length](https://yech.xyz/litmus/mixed.html#length) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
