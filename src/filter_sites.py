@@ -15,7 +15,7 @@ from collections import defaultdict
 import numpy as np
 import polars as pl
 from scipy.optimize import curve_fit
-from scipy.stats import chi2
+from scipy.special import chdtrc
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -175,13 +175,19 @@ def calculate_background_fitting(df_sites, libraries):
 
 
 def validate_site_vectorized(u, d, b):
-    # u, d, b are NumPy arrays
-    r = np.zeros_like(d, dtype=float)
-    valid = d > 0
-    r[valid] = u[valid] / d[valid]
-    
-    b = np.maximum(0.0001, b)
-    
+    # Most loci fail the depth or fraction gate. Fit only eligible rows.
+    p_vals = np.ones_like(d, dtype=float)
+    indices = np.flatnonzero(d > MIN_DEPTH)
+    if not indices.size:
+        return p_vals
+    ratio = u[indices] / d[indices]
+    background = np.maximum(0.0001, b[indices])
+    keep = ~((ratio < MIN_RATIO) | (ratio <= background) | (ratio == 0))
+    indices = indices[keep]
+    if not indices.size:
+        return p_vals
+    u, d, b = u[indices], d[indices], background[keep]
+
     # Calculate Chi-Square statistic
     expected_u = d * b
     expected_c = d * (1 - b)
@@ -193,12 +199,7 @@ def validate_site_vectorized(u, d, b):
     
     chi2_stat = ((u - expected_u)**2 / expected_u) + ((c - expected_c)**2 / expected_c)
     
-    # Calculate p-value
-    p_vals = chi2.sf(chi2_stat, df=1)
-    
-    # Apply conditions (where d <= MIN_DEPTH, r < MIN_RATIO, etc., p_val = 1.0)
-    mask = (d <= MIN_DEPTH) | (d == 0) | (r < MIN_RATIO) | (r <= b) | (r == 0)
-    p_vals[mask] = 1.0
+    p_vals[indices] = chdtrc(1, chi2_stat)
     return p_vals
 
 
@@ -325,7 +326,7 @@ if __name__ == "__main__":
     ).pivot(index=["Motif3", "GC"], on="library", values="bg")
 
     logging.info("Combining background statistics and validating sites in chunks")
-    chunk_size = 10_000_000
+    chunk_size = 500_000
     first_chunk = True
     total_sites = len(df_sites)
     

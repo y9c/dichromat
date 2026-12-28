@@ -18,3 +18,20 @@ def test_background():
         assert gc.to_list() == [0.075, 0.2, 0.8, 0.925]
         assert ratio.to_list() == [0.25, 0.185, 0.5, 0.25]
         assert count.to_list() == [2, 2, 1, 2]
+
+
+def test_sparse_site_probabilities():
+    import numpy as np
+    from scipy.stats import chi2
+    from src.filter_sites import validate_site_vectorized
+
+    d = np.array([0, 10, 11, 50, 100, 20, 20])
+    u = np.array([0, 10, 10, 0, 50, 1, 19])
+    b = np.array([0., .1, .1, .3, .5, .5, 0.])
+    expected = np.ones(len(d))
+    for i in (2, 6):
+        a = d[i] * max(.0001, b[i])
+        c = d[i] * (1 - max(.0001, b[i]))
+        expected[i] = chi2.sf((u[i]-a)**2/a + (d[i]-u[i]-c)**2/c, 1)
+    np.testing.assert_allclose(validate_site_vectorized(u, d, b), expected, rtol=1e-13)
+    np.testing.assert_array_equal(validate_site_vectorized(u[:2], d[:2], b[:2]), [1., 1.])
