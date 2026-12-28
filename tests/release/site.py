@@ -224,6 +224,16 @@ styles = """
 #length p{font-size:13px;color:#425f74;max-width:100ch}
 .series{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;padding:8px 3%;background:#eff6f6;font-size:13px}
 .series strong{margin-right:auto}.series a{text-decoration:underline}
+@media screen and (min-width:720px){
+ .series{padding:0;background:none;font-size:12px;gap:12px}
+ header h1{font-size:clamp(17px,2vw,21px)}
+ header b{margin-right:10px}
+ header .meta{order:3;font-size:11px}
+ .lens [data-readout]:not([hidden]){gap:6px;padding:8px}
+ .lens{margin:10px 0;padding:6px 0}
+ .lens button:before{height:38px}
+}
+@media(max-width:719px){.series{width:100%}}
 @media print{.series{display:none}#length .scroll{overflow:visible}#length table{min-width:0}}"""
 
 links = []
@@ -247,7 +257,7 @@ for key, label in libraries.items():
     html = html.replace("</style>", styles + "</style>", 1)
     html = html.replace(
         "</header>",
-        f'</header><div class="series"><a href="index.html">← All reports</a><strong>{"Paired-end" if label.endswith("PE") else "Single-end"}</strong></div>',
+        f'<div class="series"><a href="index.html">← All reports</a><strong>{"Paired-end" if label.endswith("PE") else "Single-end"}</strong></div></header>',
         1,
     )
     html = gallery(html, length_panel(key))
@@ -275,7 +285,8 @@ nav a{{border-top:1px solid #d6e4ea}}
 
 figure{{margin:1em 0;overflow:auto}}img{{width:100%;min-width:960px;display:block}}
 footer{{border-top:1px solid #d6e4ea;padding:1em 0;font-size:14px}}
-@media(max-width:780px){{nav{{grid-template-columns:repeat(2,1fr)}}nav a{{font-size:13px}}}}
+@media(min-width:720px) and (max-width:1280px){{body{{padding:0 2vw}}img{{min-width:0}}nav a{{font-size:14px}}}}
+@media(max-width:719px){{nav{{grid-template-columns:repeat(2,1fr)}}nav a{{font-size:13px}}}}
 @media(max-width:480px){{nav{{grid-template-columns:1fr;gap:0}}}}
 </style><header><h1>LITMUS · Benchmark reports</h1><a href="{repo}/releases/tag/{sif}">{sif} · {data}</a></header>
 <p>Choose a library to inspect QC, mapping and candidate sites. Mapping rates use trimmed input, including single-mate placements and mask layers.</p>
