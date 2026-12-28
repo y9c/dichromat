@@ -92,7 +92,7 @@ jobs:
             falco --version | head -1
             countmut --version
             coralsnake --version
-            prismalign --version | grep -Fx "prismalign 0.6.9"
+            prismalign --version | grep -Fx "prismalign 0.6.10"
             cutseq --version | head -1
             samtools --version | head -1
             [ -x /pipeline/entrypoint ] && echo "  entrypoint present"

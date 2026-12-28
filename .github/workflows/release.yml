@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.0'
 
 env:
   REGISTRY: ghcr.io
@@ -77,10 +77,46 @@ jobs:
           DOCKER_IMAGE_URI: docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.image.outputs.digest }}
         run: |
           apptainer build --mksquashfs-args "-comp zstd -Xcompression-level 19 -b 256K" litmus.sif "$DOCKER_IMAGE_URI"
-          apptainer exec --cleanenv litmus.sif prismalign --version | grep -Fx "prismalign 0.6.9"
+          apptainer exec --cleanenv litmus.sif prismalign --version | grep -Fx "prismalign 0.6.10"
           apptainer exec --cleanenv litmus.sif python -c 'from importlib.metadata import version; assert version("coralsnake") == "0.3.4"'
           apptainer exec --cleanenv litmus.sif samtools --version
           sha256sum litmus.sif > litmus.sif.sha256
+
+      - name: Determine benchmark scope
+        id: scope
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.0$ ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run five-library benchmark on the built SIF
+        if: steps.scope.outputs.enabled == 'true'
+        env:
+          URL: ${{ vars.BENCHMARK_URL }}
+          SHA: ${{ vars.BENCHMARK_SHA256 }}
+        run: |
+          if [[ -z "$URL" && -z "$SHA" ]]; then
+            echo "::notice::Benchmark skipped. Set BENCHMARK_URL and BENCHMARK_SHA256."
+            echo "Benchmark skipped (dataset not configured)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$SHA" =~ ^[a-fA-F0-9]{64}$ ]]
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "$URL" -o data.tar.xz
+          echo "$SHA  data.tar.xz" | sha256sum -c -
+          python3 -c 'import tarfile; tarfile.open("data.tar.xz").extractall("data", filter="data")'
+          bash tests/release/run.sh litmus.sif data results
+          cat results/results.tsv results/mixed/lengths.tsv >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.scope.outputs.enabled == 'true' && vars.BENCHMARK_URL != ''
+        with:
+          name: five-library-benchmark
+          path: |
+            results/results.tsv
+            results/mixed/lengths.tsv
+            results/*/metrics
+          if-no-files-found: error
 
       - name: Bundle workflow and scripts
         run: tar -czf litmus-workflow.tar.gz Snakefile workflow src default.yaml config.yaml config_ecoli.yaml litmus VERSION

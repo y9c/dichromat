@@ -55,3 +55,19 @@ cycle with `python tests/check_ends.py genome/sample.bam genome.fa R` (use
 capture separately from insert trimming. ECLIP10 captures ten bases and
 masks one additional base. The README template captures six and masks four.
 Keep the raw input denominator when comparing templates.
+
+## Release benchmark
+
+Tags matching vX.Y.0 run the five-library check on the newly built SIF before the GitHub release. Patch tags skip it. Set both repository variables `BENCHMARK_URL` (HTTPS tar.xz) and `BENCHMARK_SHA256`. With both unset, the job records a skip. Include only data cleared for distribution.
+
+The archive root contains `refs/` and five directories named `hp`, `ubs`, `etam`, `cam`, and `mixed`. Each contains a single-sample config.yaml with input paths under `/benchmark`. Include reference indexes such as refs/k.fa.fai for read-only access. The mixed config uses /benchmark/mixed/R1.fq and /benchmark/mixed/R2.fq, ECLIP6 and forward CAM. Package its reads and truth together, generated with tests/release/simulate.py from refs/k.fa and decompressed before archiving. Run locally with a fresh output path.
+
+```bash
+bash tests/release/run.sh litmus.sif data results
+```
+
+Mapping rate uses clean inputs. The mixed benchmark counts a pair as correct only if the reference, strand and both endpoints (±2 nt) match for each mate. Recall uses every generated pair. Precision includes every pair with a mapped primary, including orphans. The workflow exports aggregate counts, length metrics and timing only.
+
+The overview uses one run per library on eight cores. The RNA UBS and CAM-seq subsets use chr22. The DNA 4mC sample is a candidate control for workflow testing only. Its modification status and the RNA background filter have not been validated for DNA. Real mapping rates measure coverage, not accuracy. The mixed E. coli simulation uses 96% A→G, 10% C→T and 2% random substitutions. The plot aggregates 6,000 pairs per length before rounding. The three base structures show the methyl group in orange.
+
+Assay background includes [APOBEC3A](https://www.sciencedirect.com/org/science/article/pii/S2041652023009641), [UBS-seq](https://www.nature.com/articles/s41587-023-02034-w), [eTAM-seq](https://pmc.ncbi.nlm.nih.gov/articles/PMC10625715/) and [CAM-seq](https://polsky.uchicago.edu/technologies/24-t-220/).
