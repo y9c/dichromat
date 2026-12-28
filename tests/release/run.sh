@@ -7,8 +7,7 @@ out=$(realpath -m "$3")
 mkdir -p "$out"
 (cd "$root" && sha256sum -c SHA256SUMS)
 printf 'sample\traw\tclean\tmapped\tmapped_pct\ttarget\tcandidates\n' > "$out/results.tsv"
-samples=(hp ubs etam cam mixed)
-if [[ -f "$root/dna/config.yaml" ]]; then samples+=(dna); fi
+samples=(hp dna ubs etam cam mixed)
 if [[ -n "${LIBRARY:-}" ]]; then
     [[ "$LIBRARY" =~ ^(hp|dna|ubs|etam|cam|mixed)$ ]]
     samples=("$LIBRARY")

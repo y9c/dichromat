@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        library: ${{ fromJSON(needs.resolve.outputs.data_tag == 'data-v1' && '["hp","ubs","etam","cam","mixed"]' || '["hp","dna","ubs","etam","cam","mixed"]') }}
+        library: [hp, dna, ubs, etam, cam, mixed]
     steps:
       - uses: actions/checkout@v4
         with:

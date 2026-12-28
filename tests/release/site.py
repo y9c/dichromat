@@ -20,8 +20,6 @@ for key, label in [
     ("cam", "m6A-CAM-seq · PE"),
     ("mixed", "Simulation · PE"),
 ]:
-    if key == "dna" and not (source / key).is_dir():
-        continue
     html = (source / key / "report.html").read_text()
     if "LITMUS" not in html or len(html) < 1000:
         raise ValueError(key)

@@ -10,7 +10,7 @@ cores = int(sys.argv[2])
 version = Path(__file__).resolve().parents[2].joinpath("VERSION").read_text().strip()
 version = os.getenv("SIF_TAG", version).removeprefix("v")
 ink, muted, teal = "#17354a", "#526f80", "#007e78"
-extra = 72 if (root / "dna").is_dir() else 0
+extra = 72
 height = 765 + extra
 svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="{height}" viewBox="0 0 1390 {height}">',
@@ -46,15 +46,12 @@ def bar(x, y, width, ratio, color):
 
 libraries = [
     ("hp", "4mC-AMD-seq", "BS"),
+    ("dna", "5mC-UBS-seq", "BS"),
     ("ubs", "m5C-UBS-seq", "BS"),
     ("etam", "m6A-eTAM-seq", "CAM"),
     ("cam", "m6A-CAM-seq", "CAM"),
     ("mixed", "Simulation", "CAM"),
 ]
-
-
-if extra:
-    libraries.insert(1, ("dna", "5mC-UBS-seq", "BS"))
 
 
 def paired(key):
