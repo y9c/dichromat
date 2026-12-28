@@ -18,3 +18,4 @@ src/*
 !tests/
 tests/*
 !tests/*.py
+!docker/requirements.txt

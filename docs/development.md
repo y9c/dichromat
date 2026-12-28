@@ -14,7 +14,7 @@ The [human](../config.yaml) and [E. coli](../config_ecoli.yaml) examples overrid
 
 ## Test and build
 
-Use the versions pinned in the [Dockerfile](../Dockerfile) and put samtools
+Use the [container dependency pins](../docker/requirements.txt) and put samtools
 on PATH. Run from the repository root.
 
 ```bash
@@ -77,11 +77,24 @@ capture separately from insert trimming. ECLIP10 captures ten bases and
 masks one additional base. The README template captures six and masks four.
 Keep the raw input denominator when comparing templates.
 
+## Regression checks
+
+Run `python -m tests` in the build environment. This includes sparse site
+probabilities at the depth cutoff, overlapping mates, negative-strand
+projection and report generation. To isolate the site model, run
+`python -m pytest tests/test_background.py`.
+
+For a mapping change, compare primary coordinates and mate flags before
+inspecting secondary candidates. Compare the uncompressed pileup and the
+sorted filtered table separately. If either changes, inspect the affected
+coordinates, depths and unconverted counts. A matching number of sites
+alone does not establish equivalence.
+
 ## Release benchmark
 
 The **By length** tab links to joint counts in `alignment.tsv`. Each observation is a primary R1 or single-end alignment to a transcript or genome before deduplication. NS counts unexpected substitutions. Missing NS and unavailable MAPQ are excluded from their respective percentages.
 
-Tags matching vX.Y.0 run the benchmark on the newly built SIF before the GitHub release. Patch tags skip it. Set both repository variables `BENCHMARK_URL` (HTTPS tar.xz) and `BENCHMARK_SHA256`. Missing settings or a checksum mismatch stop publication. Run [Benchmark published SIF](https://github.com/y9c/litmus/actions/workflows/benchmark.yml) on main to test the release named by VERSION in six parallel jobs. Include only data cleared for distribution.
+Tags matching vX.Y.0 run the benchmark on the newly built SIF before the GitHub release. Patch tags require a manual Release dispatch against the tag and run the same checks. Set both repository variables `BENCHMARK_URL` (HTTPS tar.xz) and `BENCHMARK_SHA256`. Missing settings or a checksum mismatch stop publication. Run [Benchmark published SIF](https://github.com/y9c/litmus/actions/workflows/benchmark.yml) on main to test the release named by VERSION in six parallel jobs. Include only data cleared for distribution.
 
 The six-library overview includes two UBS-seq libraries. The single-end RNA sample uses chr22. The paired-end DNA pilot (A7 BS, A7c) uses Lambda, pUC19 and synthetic controls. We sampled 100,000 pairs per library with seed 20261228. The PE78 library A7c covers more length bins than PE61 D3 and D4, with a higher clean R1 target rate and broader pUC19 coverage than PE78 A7d. Most A7c reads are 70–79 nt after trimming. This is a workflow example, not an independent accuracy test. The DNA sample is in `dna/` and the RNA sample is in `ubs/`.
 
@@ -91,7 +104,7 @@ The data-v1 archive root contains `refs/` and six directories named `hp`, `dna`,
 bash tests/release/run.sh litmus.sif data results
 ```
 
-Mapping rate uses clean inputs. The mixed benchmark counts a pair as correct only if the reference, strand and both endpoints (±2 nt) match for each mate. Recall uses every generated pair. Precision includes every pair with a mapped primary, including orphans. The workflow exports aggregate counts, length metrics and timing only.
+Mapping rate uses clean inputs. The mixed benchmark counts a pair as correct only if the reference, strand and both endpoints (±2 nt) match for each mate. Recall uses every generated pair. Precision includes every pair with a mapped primary, including orphans. The release job checks aggregate precision and recall against the previous baseline. The Pages job also publishes per-library HTML reports.
 
 The README figure and Pages reports use the same run, with four threads per library. The RNA UBS and CAM-seq subsets use chr22. The DNA 4mC sample is a candidate control for workflow testing only. Its modification status and the RNA background filter have not been validated for DNA. Real mapping rates measure coverage, not accuracy. The mixed E. coli simulation uses 96% A→G, 10% C→T and 2% random substitutions. The mixed library starts with 6,000 pairs per length. The heatmap groups clean R1s into 10 nt bins after trimming. Its numerator counts primary R1 alignments in transcript and genome layers. R2-only placements do not count. The bars scale to the largest bin in each row. The independent accuracy table uses simulated source lengths before trimming. The orange dot flags bins below 500 clean reads for context. It does not filter reads.
 

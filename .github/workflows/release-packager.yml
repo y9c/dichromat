@@ -92,12 +92,13 @@ jobs:
             falco --version | head -1
             countmut --version
             coralsnake --version
-            prismalign --version | grep -Fx "prismalign 0.6.13"
+            prismalign --version
             cutseq --version | head -1
             samtools --version | head -1
             [ -x /pipeline/entrypoint ] && echo "  entrypoint present"
             python /pipeline/src/report_html.py --help >/dev/null && echo "  report-ok"
           '
+          apptainer exec --cleanenv -B "$PWD/tests/release:/checks:ro" litmus.sif python /checks/verify_sif.py < docker/requirements.txt
           echo "--- real falco -> report_html round-trip (inside SIF) ---"
           apptainer exec -B "$PWD":/workspace -W /workspace litmus.sif bash -c '
             set -e
