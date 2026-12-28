@@ -2,9 +2,9 @@
 
 Run DNA and RNA sequencing workflows from FASTQ to an indexed genome BAM and an interactive QC report. For conversion assays, LITMUS also quantifies strand-specific signals at individual sites.
 
-![Four assay examples, shared processing steps and accuracy by read length](docs/figures/litmus-workflow.svg)
+![One workflow for conventional RNA-seq and conversion assays](docs/figures/litmus-workflow.svg)
 
-The four assays illustrate a shared workflow. Choose the references, mapping order and conversion rules in one YAML file. For standard RNA-seq, use unconverted reads and stop at the genome BAM. [Benchmark details](docs/development.md#release-benchmark)
+The four assays illustrate a shared workflow. Choose the references, mapping order and conversion rules in one YAML file. For standard RNA-seq, use unconverted reads and stop at the genome BAM.
 
 ## Run with one command
 
@@ -15,3 +15,9 @@ apptainer run -B /data litmus.sif -c config.yaml -j 8
 ```
 
 Open `report.html` to review read quality, mapping, deduplication and site calls.
+
+## Performance
+
+![Mapping rates for four libraries and paired simulation accuracy by read length](docs/figures/performance.svg)
+
+[Validation data and scoring](docs/development.md#release-benchmark)

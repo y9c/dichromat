@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="536" viewBox="0 0 1260 536"><rect width="1260" height="536" rx="14" fill="white"/>
+<text x="36" y="47" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="27" fill="#007f78">LITMUS   /   v0.3.0</text>
+<text x="328" y="47" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="25" fill="#122e46">Four real libraries and one mixed-length simulation</text>
+<text x="37" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Library</text>
+<text x="310" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Profile</text>
+<text x="450" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Clean inputs</text>
+<text x="640" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Mapped / clean</text>
+<text x="981" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Time</text>
+<text x="1100" y="92" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#536e81">Peak RSS</text>
+<text x="37" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">DNA 4mC  ·  A1</text>
+<text x="310" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">BS</text>
+<text x="450" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">298,989</text>
+<path d="M641,124 L831,124" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
+<path d="M641,124 L821.9503,124" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
+<text x="856" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">95.24%</text>
+<text x="981" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">78 s</text>
+<text x="1100" y="130" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">728 MiB</text>
+<text x="37" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">RNA UBS-seq</text>
+<text x="310" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">BS</text>
+<text x="450" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">222,916</text>
+<path d="M641,160 L831,160" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
+<path d="M641,160 L805.939,160" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
+<text x="856" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">86.81%</text>
+<text x="981" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">192 s</text>
+<text x="1100" y="166" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">531 MiB</text>
+<text x="37" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">RNA eTAM-seq</text>
+<text x="310" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">CAM</text>
+<text x="450" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">198,830</text>
+<path d="M641,196 L831,196" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
+<path d="M641,196 L813.729,196" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
+<text x="856" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">90.91%</text>
+<text x="981" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">214 s</text>
+<text x="1100" y="202" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">1,310 MiB</text>
+<text x="37" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="19" fill="#122e46">RNA CAM-seq</text>
+<text x="310" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#365db1">CAM</text>
+<text x="450" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="19" fill="#122e46">294,354</text>
+<path d="M641,232 L831,232" stroke="#e1ebef" stroke-width="11" stroke-linecap="round"/>
+<path d="M641,232 L820.3866,232" stroke="#007f78" stroke-width="11" stroke-linecap="round"/>
+<text x="856" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#122e46">94.41%</text>
+<text x="981" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">351 s</text>
+<text x="1100" y="238" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="18" fill="#122e46">1,275 MiB</text>
+<text x="37" y="278" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="17" fill="#536e81">FASTQ to HTML  ·  8 cores  ·  One run per library  ·  Mapping rates measure coverage, not correctness.</text>
+<path d="M37,301 L1214,301" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
+<g transform="translate(0,-270)">
+<text x="37" y="616" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="22" fill="#122e46">Mixed-length simulation</text>
+<text x="37" y="645" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">60,000 pairs  ·  CAM  ·  6,000 per length</text>
+<text x="37" y="671" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">96% A → G   /   10% C → T   /   2% errors</text>
+<text x="38" y="716" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="#365db1">97.64%</text>
+<text x="38" y="739" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="17" fill="#365db1">Precision</text>
+<text x="222" y="716" text-anchor="start" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="#007f78">90.60%</text>
+<text x="222" y="739" text-anchor="start" font-family="Arial, sans-serif" font-weight="600" font-size="17" fill="#007f78">Recall</text>
+<text x="486" y="736" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">80%</text>
+<path d="M502,730 L1195,730" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
+<text x="486" y="676" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">90%</text>
+<path d="M502,670 L1195,670" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
+<text x="486" y="616" text-anchor="end" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">100%</text>
+<path d="M502,610 L1195,610" stroke="#e1ebef" stroke-width="2" stroke-linecap="round"/>
+<text x="516" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">30</text>
+<circle cx="516" cy="656.5360000000001" r="5" fill="#365db1"/>
+<circle cx="516" cy="719.998" r="5" fill="#007f78"/>
+<text x="589" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">40</text>
+<path d="M516,656.5360000000001 L589,628.192" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="589" cy="628.192" r="5" fill="#365db1"/>
+<path d="M516,719.998 L589,672.7" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="589" cy="672.7" r="5" fill="#007f78"/>
+<text x="662" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">50</text>
+<path d="M589,628.192 L662,622.258" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="662" cy="622.258" r="5" fill="#365db1"/>
+<path d="M589,672.7 L662,687.298" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="662" cy="687.298" r="5" fill="#007f78"/>
+<text x="735" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">60</text>
+<path d="M662,622.258 L735,620.434" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="735" cy="620.434" r="5" fill="#365db1"/>
+<path d="M662,687.298 L735,662.002" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="735" cy="662.002" r="5" fill="#007f78"/>
+<text x="808" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">70</text>
+<path d="M735,620.434 L808,619.366" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="808" cy="619.366" r="5" fill="#365db1"/>
+<path d="M735,662.002 L808,667.798" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="808" cy="667.798" r="5" fill="#007f78"/>
+<text x="881" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">80</text>
+<path d="M808,619.366 L881,619.066" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="881" cy="619.066" r="5" fill="#365db1"/>
+<path d="M808,667.798 L881,649.4019999999999" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="881" cy="649.4019999999999" r="5" fill="#007f78"/>
+<text x="954" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">90</text>
+<path d="M881,619.066 L954,619.648" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="954" cy="619.648" r="5" fill="#365db1"/>
+<path d="M881,649.4019999999999 L954,659.2" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="954" cy="659.2" r="5" fill="#007f78"/>
+<text x="1027" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">100</text>
+<path d="M954,619.648 L1027,618.592" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1027" cy="618.592" r="5" fill="#365db1"/>
+<path d="M954,659.2 L1027,645.4000000000001" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1027" cy="645.4000000000001" r="5" fill="#007f78"/>
+<text x="1100" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">110</text>
+<path d="M1027,618.592 L1100,619.354" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1100" cy="619.354" r="5" fill="#365db1"/>
+<path d="M1027,645.4000000000001 L1100,654.298" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1100" cy="654.298" r="5" fill="#007f78"/>
+<text x="1173" y="756" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="16" fill="#536e81">120</text>
+<path d="M1100,619.354 L1173,619.936" stroke="#365db1" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1173" cy="619.936" r="5" fill="#365db1"/>
+<path d="M1100,654.298 L1173,645.898" stroke="#007f78" stroke-width="3" stroke-linecap="round"/>
+<circle cx="1173" cy="645.898" r="5" fill="#007f78"/>
+<text x="37" y="783" text-anchor="start" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">Both mates must match the source, strand and endpoints (±2 nt).</text>
+<text x="852" y="783" text-anchor="middle" font-family="Arial, sans-serif" font-weight="400" font-size="15" fill="#536e81">Read length per mate (nt)</text>
+</g></svg>
