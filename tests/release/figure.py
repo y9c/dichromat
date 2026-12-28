@@ -9,8 +9,8 @@ cores = int(sys.argv[2])
 version = Path(__file__).resolve().parents[2].joinpath("VERSION").read_text().strip()
 ink, muted, teal = "#17354a", "#526f80", "#007e78"
 svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="573" viewBox="0 0 1410 573">',
-    '<rect width="1410" height="573" fill="white" rx="16"/>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1590" height="604" viewBox="0 0 1590 604">',
+    '<rect width="1590" height="604" fill="white" rx="16"/>',
 ]
 
 
@@ -28,32 +28,70 @@ def shade(rate):
     )
 
 
-label(30, 45, f"LITMUS   /   v{version}", 28, teal, True)
-label(330, 45, "Target mapping by trimmed read length", 28, ink, True)
-label(1376, 44, "FASTQ to HTML", 18, muted, False, "end")
-label(
-    30,
-    84,
-    "Each cell shows the percentage of clean reads mapped to transcripts or genome. Bars show the length distribution within each library.",
-    19,
-    muted,
-)
-label(30, 133, "Library", 18, muted, True)
+def path(d, color=muted, width=2):
+    svg.append(
+        f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
+    )
+
+
+def bar(x, y, width, ratio, color):
+    path(f"M{x} {y}h{width}", "#e6edf1", 8)
+    if ratio:
+        path(f"M{x} {y}h{width * ratio:.2f}", color, 8)
+
+
+libraries = [
+    ("hp", "4mC-AMD-seq", "BS"),
+    ("ubs", "m5C-UBS-seq", "BS"),
+    ("etam", "m6A-eTAM-seq", "CAM"),
+    ("cam", "m6A-CAM-seq", "CAM"),
+    ("mixed", "Simulation", "CAM"),
+]
+metrics = [
+    tuple(map(float, (root / k / "metrics").read_text().split()))
+    for k, _, _ in libraries
+]
+max_time, max_mem = map(max, zip(*metrics))
+label(30, 47, f"LITMUS   /   v{version}", 28, teal, True)
+label(321, 47, "Target mapping by trimmed read length", 29, ink, True)
+label(1555, 45, f"FASTQ → HTML    /    {cores} cores", 19, muted, True, "end")
+path("M30 68H1555", "#dae6ea", 1)
+label(30, 102, "Library", 18, muted, True)
+label(30, 129, "Profile · Clean reads", 16, muted)
+label(222, 102, "Length per read (nt)", 18, ink, True)
+label(583, 102, "Target mapping (%)", 17, muted)
+for i, v in enumerate(i / 7 for i in range(8)):
+    svg.append(
+        f'<rect x="{786 + i * 22}" y="87" width="22" height="16" fill="{shade(v)}"/>'
+    )
+label(778, 102, "0", 16, muted, False, "end")
+label(970, 102, "100", 16, muted)
 for i in range(13):
-    label(250 + 61 * i, 133, f"{20 + 10 * i}", 18, muted, True, "middle")
-for x, name in [(1066, "Target"), (1174, "Dedup"), (1270, "Time"), (1364, "MiB")]:
-    label(x, 133, name, 17, muted, True, "middle")
-for j, (key, name, profile) in enumerate(
-    [
-        ("hp", "DNA 4mC · A1", "BS"),
-        ("ubs", "RNA UBS-seq", "BS"),
-        ("etam", "RNA eTAM-seq", "CAM"),
-        ("cam", "RNA CAM-seq", "CAM"),
-        ("mixed", "Simulation", "CAM"),
-    ]
-):
+    label(250 + 61 * i, 135, str(20 + 10 * i), 17, muted, True, "middle")
+icons = [
+    (
+        "Target",
+        1078,
+        teal,
+        "M0 -10a10 10 0 1 0 .01 0 M0 -5a5 5 0 1 0 .01 0 M0 0l11 -11",
+    ),
+    ("Dedup", 1203, "#46699f", "M-10 -5h14v14h-14z M-5 -10h14v14"),
+    ("Time", 1335, "#bc632e", "M0 -9a10 10 0 1 0 .01 0 M0 -5v6l5 2 M-3 -13h6"),
+    (
+        "Peak RSS",
+        1484,
+        "#765a9d",
+        "M-9 -8h18v16h-18z M-4 -4h8v8h-8z M-5 -11v3 M0 -11v3 M5 -11v3 M-5 8v3 M0 8v3 M5 8v3",
+    ),
+]
+for title, x, color, d in icons:
+    svg.append(f'<g transform="translate({x} 98)">')
+    path(d, color)
+    svg.append("</g>")
+    label(x, 134, title, 18, ink, True, "middle")
+for j, (key, name, profile) in enumerate(libraries):
     data = root / key
-    y = 150 + j * 66
+    y = 154 + j * 72
     with (data / "yield.tsv").open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
 
@@ -64,6 +102,7 @@ for j, (key, name, profile) in enumerate(
             if bin_id is None or int(r["nt"]) // 10 == bin_id
         )
 
+    path(f"M30 {y + 61}H1555", "#edf1f4", 1)
     total = count("clean")
     label(30, y + 24, name, 20, ink, True)
     label(30, y + 49, f"{profile}  ·  {total:,}", 16, muted)
@@ -94,25 +133,24 @@ for j, (key, name, profile) in enumerate(
         svg.append(
             f'<rect x="{x - 23}" y="{y + 54 - h:.2f}" width="46" height="{h:.2f}" fill="#7794b0"/>'
         )
-    sec, rss = map(float, (data / "metrics").read_text().split())
-    for x, value in [
-        (1066, f"{count('target') / total:.1%}"),
-        (1174, f"{count('retained') / total:.1%}"),
-        (1270, f"{sec:.0f} s"),
-        (1364, f"{rss / 1024:,.0f}"),
-    ]:
-        label(x, y + 32, value, 18, ink, x == 1066, "middle")
+    sec, rss = metrics[j]
+    rates = count("target") / total, count("retained") / total
+    values = [f"{r:.1%}" for r in rates] + [f"{sec:.1f} s", f"{rss / 1024:,.0f} MiB"]
+    for i, (_, x, color, _) in enumerate(icons):
+        label(x, y + 23, values[i], 19, ink, True, "middle")
+        w = 92 if i < 2 else 116
+        bar(x - w / 2, y + 42, w, (*rates, sec / max_time, rss / max_mem)[i], color)
 label(
     30,
-    511,
-    "10 nt bins start at the labeled length (20 = 20–29 nt). Paired libraries use R1. A dash means no reads in that bin.",
+    545,
+    "Cells show target hits per clean read in 10 nt bins (20 = 20–29 nt). Paired libraries use R1. Bars below cells show relative abundance within each row.",
     18,
     muted,
 )
 label(
     30,
-    544,
-    f"Dedup = retained target reads / clean reads. Single runs on {cores} cores. Memory is peak RSS. Mapping yield does not establish correctness.",
+    576,
+    "Dedup shows target reads retained after deduplication. Time and peak memory bars scale to the largest value in each column. One run per library.",
     18,
     muted,
 )

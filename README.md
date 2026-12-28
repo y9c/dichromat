@@ -20,4 +20,4 @@ Open `report.html` to review read quality, mapping, deduplication and site calls
 
 ![Target mapping and retention by trimmed read length across five libraries](docs/figures/performance.svg)
 
-[Validation data and scoring](docs/development.md#release-benchmark)
+[Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)

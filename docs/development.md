@@ -58,7 +58,7 @@ Keep the raw input denominator when comparing templates.
 
 ## Release benchmark
 
-Tags matching vX.Y.0 run the five-library check on the newly built SIF before the GitHub release. Patch tags skip it. Set both repository variables `BENCHMARK_URL` (HTTPS tar.xz) and `BENCHMARK_SHA256`. With both unset, the job records a skip. Include only data cleared for distribution.
+Tags matching vX.Y.0 run the five-library check on the newly built SIF before the GitHub release. Patch tags skip it. Set both repository variables `BENCHMARK_URL` (HTTPS tar.xz) and `BENCHMARK_SHA256`. Missing settings or a checksum mismatch stop publication. Run [Benchmark published SIF](https://github.com/y9c/litmus/actions/workflows/benchmark.yml) on main to test the release named by VERSION in five parallel jobs. Include only data cleared for distribution.
 
 The archive root contains `refs/` and five directories named `hp`, `ubs`, `etam`, `cam`, and `mixed`. Each contains a single-sample config.yaml with input paths under `/benchmark`. Include reference indexes such as refs/k.fa.fai for read-only access. The mixed config uses /benchmark/mixed/R1.fq and /benchmark/mixed/R2.fq, ECLIP6 and forward CAM. Package its reads and truth together, generated with tests/release/simulate.py from refs/k.fa and decompressed before archiving. Run locally with a fresh output path.
 

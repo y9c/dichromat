@@ -129,7 +129,7 @@ jobs:
 
             `ghcr.io/${{ github.repository }}:nightly`
 
-            [Benchmark data](https://github.com/${{ github.repository }}/tree/main/docs/data)
+            [Download benchmark data · data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz)
 
             SHA-256 · `${{ env.SIF_SHA256 }}`
           prerelease: true

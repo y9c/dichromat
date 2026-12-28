@@ -7,7 +7,12 @@ out=$(realpath -m "$3")
 mkdir -p "$out"
 (cd "$root" && sha256sum -c SHA256SUMS)
 printf 'sample\traw\tclean\tmapped\tmapped_pct\ttarget\tcandidates\n' > "$out/results.tsv"
-for sample in hp ubs etam cam mixed; do
+samples=(hp ubs etam cam mixed)
+if [[ -n "${LIBRARY:-}" ]]; then
+    [[ "$LIBRARY" =~ ^(hp|ubs|etam|cam|mixed)$ ]]
+    samples=("$LIBRARY")
+fi
+for sample in "${samples[@]}"; do
     mkdir "$out/$sample"
     cd "$out/$sample"
     cp "$root/$sample/config.yaml" .
@@ -17,7 +22,8 @@ for sample in hp ubs etam cam mixed; do
     fi
     /usr/bin/time -f '%e %M' -o metrics apptainer run "${opts[@]}" "$sif" -c config.yaml -j "${THREADS:-4}"
     apptainer exec "${opts[@]}" "$sif" python /checks/by_length.py
-    apptainer exec "${opts[@]}" "$sif" python /checks/score.py "$sample" >> "$out/results.tsv"
+    apptainer exec "${opts[@]}" "$sif" python /checks/score.py "$sample" | tee stats.tsv >> "$out/results.tsv"
+    if [[ $sample == mixed ]]; then test "$(wc -l < lengths.tsv)" -eq 11; fi
 done
-test "$(wc -l < lengths.tsv)" -eq 11
+if [[ -n "${LIBRARY:-}" ]]; then exit 0; fi
 python3 "$scripts/figure.py" "$out" "${THREADS:-4}"

@@ -82,34 +82,13 @@ jobs:
           apptainer exec --cleanenv litmus.sif samtools --version
           echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
-      - name: Determine benchmark scope
-        id: scope
-        shell: bash
-        run: |
-          if [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.0$ ]]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Run five-library benchmark on the built SIF
-        if: steps.scope.outputs.enabled == 'true'
+      - name: Run benchmark with the verified SIF
         env:
           URL: ${{ vars.BENCHMARK_URL }}
           SHA: ${{ vars.BENCHMARK_SHA256 }}
-        run: |
-          if [[ -z "$URL" && -z "$SHA" ]]; then
-            echo "::notice::Benchmark skipped. Set BENCHMARK_URL and BENCHMARK_SHA256."
-            echo "Benchmark skipped (dataset not configured)." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          [[ "$SHA" =~ ^[a-fA-F0-9]{64}$ ]]
-          curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 "$URL" -o data.tar.xz
-          echo "$SHA  data.tar.xz" | sha256sum -c -
-          python3 -c 'import tarfile; tarfile.open("data.tar.xz").extractall("data", filter="data")'
-          bash tests/release/run.sh litmus.sif data results
-          cat results/results.tsv results/mixed/lengths.tsv >> "$GITHUB_STEP_SUMMARY"
+        run: bash tests/release/benchmark.sh
 
       - uses: actions/upload-artifact@v4
-        if: steps.scope.outputs.enabled == 'true' && vars.BENCHMARK_URL != ''
         with:
           name: five-library-benchmark
           path: |
@@ -126,7 +105,7 @@ jobs:
           name: LITMUS ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
           body: |
-            [Benchmark data](https://github.com/${{ github.repository }}/tree/main/docs/data)
+            [Download benchmark data · data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz)
 
             SHA-256 · `${{ env.SIF_SHA256 }}`
           fail_on_unmatched_files: true
