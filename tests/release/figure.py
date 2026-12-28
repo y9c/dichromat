@@ -69,7 +69,7 @@ label(321, 47, "Mapping yield and simulation accuracy", 29, ink, True)
 label(1360, 45, f"FASTQ → HTML    /    {cores} cores", 19, muted, True, "end")
 path("M30 68H1360", "#dae6ea", 1)
 label(30, 102, "Library", 18, muted, True)
-label(30, 129, "Profile · Clean R1", 16, muted)
+label(30, 129, "Type · Profile · Clean R1", 16, muted)
 label(222, 102, "R1 length (nt)", 18, ink, True)
 label(583, 102, "Target mapping (%)", 17, muted)
 for i, v in enumerate(i / 7 for i in range(8)):
@@ -110,7 +110,20 @@ for j, (key, name, profile) in enumerate(libraries):
     path(f"M30 {y + 61}H1360", "#edf1f4", 1)
     total = count("clean")
     label(30, y + 24, name, 20, ink, True)
-    label(30, y + 49, f"{profile}  ·  {total:,}", 16, muted)
+    if key == "mixed":
+        label(30, y + 49, f"{profile}  ·  {total:,} clean R1", 16, muted)
+    else:
+        dna = key == "hp"
+        color = "#765a9d" if dna else teal
+        svg.append(f'<g transform="translate(31 {y + 43})">')
+        path("M0 -6C9 -6 13 6 22 6", color, 2.2)
+        if dna:
+            path("M0 6C9 6 13 -6 22 -6 M3 -5V5 M7 -3V3 M15 -3V3 M19 -5V5", color, 1.7)
+        else:
+            path("M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6", color, 1.7)
+        svg.append("</g>")
+        label(60, y + 49, "DNA" if dna else "RNA", 16, color, True)
+        label(101, y + 49, f"{profile} · {total:,}", 16, muted)
     peak = max(count("clean", b) for b in range(2, 15))
     if sum(count("clean", b) for b in range(2, 15)) != total:
         raise ValueError("Extend plot bins for lengths outside 20–149 nt")

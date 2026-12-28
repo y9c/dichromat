@@ -5,7 +5,7 @@
 <text x="1360" y="45" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#526f80" text-anchor="end">FASTQ → HTML    /    8 cores</text>
 <path d="M30 68H1360" fill="none" stroke="#dae6ea" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="102" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#526f80" text-anchor="start">Library</text>
-<text x="30" y="129" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Profile · Clean R1</text>
+<text x="30" y="129" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Type · Profile · Clean R1</text>
 <text x="222" y="102" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">R1 length (nt)</text>
 <text x="583" y="102" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="start">Target mapping (%)</text>
 <rect x="786" y="87" width="22" height="16" fill="#e7f3f5"/>
@@ -41,7 +41,12 @@
 <text x="1275" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">Peak RSS</text>
 <path d="M30 215H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="178" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">4mC-AMD-seq</text>
-<text x="30" y="203" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS  ·  298,989</text>
+<g transform="translate(31 197)">
+<path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#765a9d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 6C9 6 13 -6 22 -6 M3 -5V5 M7 -3V3 M15 -3V3 M19 -5V5" fill="none" stroke="#765a9d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="203" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#765a9d" text-anchor="start">DNA</text>
+<text x="101" y="203" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS · 298,989</text>
 <rect x="221" y="154" width="58" height="36" rx="4" fill="#e7f3f5"><title>4 / 1,082</title></rect>
 <text x="250" y="178" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">0.4</text>
 <rect x="221" y="192" width="0.21" height="18" fill="#d6e5f6"/>
@@ -83,7 +88,12 @@
 <path d="M1210 196h50.35" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 287H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="250" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m5C-UBS-seq</text>
-<text x="30" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS  ·  222,916</text>
+<g transform="translate(31 269)">
+<path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#007e78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6" fill="none" stroke="#007e78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#007e78" text-anchor="start">RNA</text>
+<text x="101" y="275" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">BS · 222,916</text>
 <rect x="221" y="226" width="58" height="36" rx="4" fill="#c5dedf"><title>256 / 412</title></rect>
 <circle cx="273" cy="232" r="3" fill="#ed9244" stroke="white"/>
 <text x="250" y="250" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">62.1</text>
@@ -137,7 +147,12 @@
 <path d="M1210 268h36.71" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 359H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="322" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m6A-eTAM-seq</text>
-<text x="30" y="347" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  198,830</text>
+<g transform="translate(31 341)">
+<path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#007e78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6" fill="none" stroke="#007e78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="347" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#007e78" text-anchor="start">RNA</text>
+<text x="101" y="347" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM · 198,830</text>
 <rect x="221" y="298" width="58" height="36" rx="4" fill="#bad8d9"><title>194 / 292</title></rect>
 <circle cx="273" cy="304" r="3" fill="#ed9244" stroke="white"/>
 <text x="250" y="322" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">66.4</text>
@@ -199,7 +214,12 @@
 <path d="M1210 340h90.66" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 431H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="394" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">m6A-CAM-seq</text>
-<text x="30" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  294,354</text>
+<g transform="translate(31 413)">
+<path d="M0 -6C9 -6 13 6 22 6" fill="none" stroke="#007e78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6" fill="none" stroke="#007e78" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#007e78" text-anchor="start">RNA</text>
+<text x="101" y="419" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM · 294,354</text>
 <rect x="221" y="370" width="58" height="36" rx="4" fill="#b6d5d6"><title>19,569 / 28,822</title></rect>
 <text x="250" y="394" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#17354a" text-anchor="middle">67.9</text>
 <rect x="221" y="408" width="27.65" height="18" fill="#d6e5f6"/>
@@ -261,7 +281,7 @@
 <path d="M1210 412h88.19" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M30 503H1360" fill="none" stroke="#edf1f4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="466" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17354a" text-anchor="start">Simulation</text>
-<text x="30" y="491" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  59,997</text>
+<text x="30" y="491" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">CAM  ·  59,997 clean R1</text>
 <text x="250" y="467" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#96adb9" text-anchor="middle">–</text>
 <rect x="282" y="442" width="58" height="36" rx="4" fill="#67a5a4"><title>5,178 / 5,997</title></rect>
 <text x="311" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="white" text-anchor="middle">86.3</text>
