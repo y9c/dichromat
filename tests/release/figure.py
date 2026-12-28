@@ -49,10 +49,20 @@ libraries = [
     ("cam", "m6A-CAM-seq", "CAM"),
     ("mixed", "Simulation", "CAM"),
 ]
-metrics = [
-    tuple(map(float, (root / k / "metrics").read_text().split()))
-    for k, _, _ in libraries
-]
+
+
+def resources(key):
+    sample = root / key
+    fields = (sample / "stats.tsv").read_text().strip().split("\t")
+    if fields[0] != key:
+        raise ValueError(f"Wrong statistics for {key}")
+    raw_fragments = int(fields[1])
+    mates = 2 if key in ("etam", "cam", "mixed") else 1
+    seconds, rss = map(float, (sample / "metrics").read_text().split())
+    return seconds / (raw_fragments * mates), rss
+
+
+metrics = [resources(k) for k, _, _ in libraries]
 max_time, max_mem = map(max, zip(*metrics))
 label(30, 47, f"LITMUS   /   v{version}", 28, teal, True)
 label(321, 47, "Target mapping by trimmed read length", 29, ink, True)
@@ -78,7 +88,7 @@ icons = [
         "M0 -10a10 10 0 1 0 .01 0 M0 -5a5 5 0 1 0 .01 0 M0 0l11 -11",
     ),
     ("Dedup", 1203, "#46699f", "M-10 -5h14v14h-14z M-5 -10h14v14"),
-    ("Time", 1335, "#bc632e", "M0 -9a10 10 0 1 0 .01 0 M0 -5v6l5 2 M-3 -13h6"),
+    ("s/read", 1335, "#bc632e", "M0 -9a10 10 0 1 0 .01 0 M0 -5v6l5 2 M-3 -13h6"),
     (
         "Peak RSS",
         1484,
@@ -137,7 +147,7 @@ for j, (key, name, profile) in enumerate(libraries):
         )
     sec, rss = metrics[j]
     rates = count("target") / total, count("retained") / total
-    values = [f"{r:.1%}" for r in rates] + [f"{sec:.1f} s", f"{rss / 1024:,.0f} MiB"]
+    values = [f"{r:.1%}" for r in rates] + [f"{sec:.6f}", f"{rss / 1024:,.0f} MiB"]
     for i, (_, x, color, _) in enumerate(icons):
         label(x, y + 23, values[i], 19, ink, True, "middle")
         w = 92 if i < 2 else 116
@@ -152,7 +162,7 @@ label(
 label(
     30,
     576,
-    "Dedup shows target reads retained after deduplication. Time and peak memory bars scale to the largest value in each column. One run per library.",
+    "Dedup = retained target reads / clean reads. Time = wall seconds / raw reads (two per pair). Time and RSS bars scale to each column maximum.",
     18,
     muted,
 )

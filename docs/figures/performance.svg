@@ -42,7 +42,7 @@
 <g transform="translate(1335 98)">
 <path d="M0 -9a10 10 0 1 0 .01 0 M0 -5v6l5 2 M-3 -13h6" fill="none" stroke="#bc632e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="1335" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">Time</text>
+<text x="1335" y="134" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="middle">s/read</text>
 <g transform="translate(1484 98)">
 <path d="M-9 -8h18v16h-18z M-4 -4h8v8h-8z M-5 -11v3 M0 -11v3 M5 -11v3 M-5 8v3 M0 8v3 M5 8v3" fill="none" stroke="#765a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
@@ -81,9 +81,9 @@
 <text x="1203" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">90.3%</text>
 <path d="M1157.0 196h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1157.0 196h83.08" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">78.4 s</text>
+<text x="1335" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000261</text>
 <path d="M1277.0 196h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 196h25.93" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1277.0 196h35.23" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1484" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">728 MiB</text>
 <path d="M1426.0 196h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1426.0 196h44.92" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -129,9 +129,9 @@
 <text x="1203" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">59.8%</text>
 <path d="M1157.0 268h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1157.0 268h55.00" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">191.9 s</text>
+<text x="1335" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000861</text>
 <path d="M1277.0 268h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 268h63.43" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1277.0 268h116.00" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1484" y="249" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">531 MiB</text>
 <path d="M1426.0 268h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1426.0 268h32.75" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -183,9 +183,9 @@
 <text x="1203" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">73.8%</text>
 <path d="M1157.0 340h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1157.0 340h67.89" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">214.0 s</text>
+<text x="1335" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000535</text>
 <path d="M1277.0 340h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 340h70.74" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1277.0 340h72.10" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1484" y="321" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,310 MiB</text>
 <path d="M1426.0 340h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1426.0 340h80.90" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -237,9 +237,9 @@
 <text x="1203" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">91.1%</text>
 <path d="M1157.0 412h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1157.0 412h83.84" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">350.9 s</text>
+<text x="1335" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000585</text>
 <path d="M1277.0 412h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 412h116.00" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1277.0 412h78.82" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1484" y="393" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,275 MiB</text>
 <path d="M1426.0 412h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1426.0 412h78.69" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -285,12 +285,12 @@
 <text x="1203" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">92.5%</text>
 <path d="M1157.0 484h92" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1157.0 484h85.12" fill="none" stroke="#46699f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1335" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">90.9 s</text>
+<text x="1335" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">0.000757</text>
 <path d="M1277.0 484h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1277.0 484h30.04" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1277.0 484h102.07" fill="none" stroke="#bc632e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1484" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#17354a" text-anchor="middle">1,879 MiB</text>
 <path d="M1426.0 484h116" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1426.0 484h116.00" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="545" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="start">Cells show target hits per clean read in 10 nt bins (20 = 20–29 nt). Paired libraries use R1. Bars below cells show relative abundance within each row.</text>
-<text x="30" y="576" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="start">Dedup shows target reads retained after deduplication. Time and peak memory bars scale to the largest value in each column. One run per library.</text>
+<text x="30" y="576" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#526f80" text-anchor="start">Dedup = retained target reads / clean reads. Time = wall seconds / raw reads (two per pair). Time and RSS bars scale to each column maximum.</text>
 </svg>
