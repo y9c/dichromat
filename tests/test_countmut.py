@@ -29,7 +29,7 @@ def test_overlap(tmp_path):
             read.set_tags([("NS", 0), ("Yf", 5), ("Zf", 1), ("Yc", 0), ("Zc", 7)])
             out.write(read)
     pysam.index(str(bam))
-    for engine in ("auto", "read-walk"):
+    for engine in ("pileup", "auto", "read-walk"):
         result = tmp_path / f"{engine}.tsv"
         subprocess.run(
             [

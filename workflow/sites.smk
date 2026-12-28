@@ -31,28 +31,11 @@ _PLUS = -1 if _REVERSE_LIB else 1
 
 
 rule run_countmut:
-    """countmut >= 0.2.2: native per-strand 2-group conversion view
-    (chrom pos strand motif u0 u1 m0 m1), written straight by countmut --
-    the pileup_reformat.py bridge is gone.
+    """Count reference (u) and converted (m) bases per strand with pileup.
 
-    u0/u1 = reference-base counts (default A; C when pileup_ct), m0/m1 =
-    mutation-base counts (default G; T when pileup_ct).  The single -e
-    expression is a group router re-expressing the legacy 0.0.8 read gate
-    (the pipeline's historical defaults: NS<=1, Yf>=1, Zf<=3, baseq>=20,
-    2bp/2bp read-end trim; mapq>=0 is a no-op):
-
-      group 1 = bases passing the high-conversion gate,
-      group 0 = all other kept bases (low quality / read-end positions),
-      NS > max_sub drops the read entirely (nil) -- exactly as 0.0.8
-      discarded failing reads.
-
-    Group 1 (u1/m1) is byte-for-byte the legacy gated count set, so the
-    downstream consumers (unfilter_genes_stat / motif_rate /
-    merge_samples) keep computing on u1/m1 only; u0/m0 are extra columns in
-    the TSV.  NOTE: the 0.0.8 conversion gate reads the Yf/Zf
-    (forward-channel) tags even for the C->T view -- kept here for parity.
-    The 31-mer motif (pad 15) must stay in sync with substr($4,15,3) in
-    motif_rate.
+    NS above max_sub excludes the read. Group 1 passes the Yf/Zf,
+    base-quality and end-trim filters. Group 0 retains other bases.
+    Both A→G and C→T use Yf/Zf. Keep the 31-mer centered for motif_rate.
     """
     input:
         # Site calling runs on the site reftype's BAM: the liftover target
@@ -106,7 +89,7 @@ rule run_countmut:
         # countmut writes to a file (not stdout); write to a temp file then bgzip.
         tmp=$(mktemp)
         trap 'rm -f "$tmp"' EXIT
-        {PATH.countmut} -i {input.bam} -r {input.ref} -o $tmp -t {threads} \
+        {PATH.countmut} --engine pileup -i {input.bam} -r {input.ref} -o $tmp -t {threads} \
             -e \"{params.router}\" --target-base {params.target} -p \"{params.site_filter}\" --motif-pad 15 \
             --fmt-header \"{params.fmt_header}\" --output-format \"{params.output_fmt}\"
         if [ {params.flip_strand} = 1 ]; then
