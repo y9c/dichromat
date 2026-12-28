@@ -79,7 +79,7 @@ rule run_countmut:
             COUNTMUT_TRIM,
             COUNTMUT_TRIM,
         ),
-        # countmut 0.3.4 exposes reference-oriented counts, including on minus rows.
+        # countmut exposes reference-oriented counts, including on minus rows.
         target=({"A": "T", "C": "G"}[TARGET_BASE] if _REVERSE_LIB else TARGET_BASE),
         orient=str(Path(workflow.basedir) / "src/orient_sites.py"),
         flip_strand=int(_REVERSE_LIB),

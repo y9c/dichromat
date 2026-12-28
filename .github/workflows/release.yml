@@ -80,7 +80,7 @@ jobs:
         run: |
           apptainer build --mksquashfs-args "-comp zstd -Xcompression-level 19 -b 256K" litmus.sif "$DOCKER_IMAGE_URI"
           apptainer exec --cleanenv litmus.sif prismalign --version | grep -Fx "prismalign 0.6.13"
-          apptainer exec --cleanenv litmus.sif python -c 'from importlib.metadata import version; assert version("cutseq") == "0.0.76" and version("coralsnake") == "0.3.4"'
+          apptainer exec --cleanenv litmus.sif python -c 'from importlib.metadata import version; assert version("countmut") == "0.3.5" and version("cutseq") == "0.0.76" and version("coralsnake") == "0.3.4"'
           apptainer exec --cleanenv litmus.sif samtools --version
           echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
