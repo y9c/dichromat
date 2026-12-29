@@ -1,2 +1,2 @@
 version	inputs	reported	correct	calls	tp	deep	hits	seconds	max_rss_kib
-0.6.0	178693	174653	173864	209	153	173	138	148.46	284500
+0.6.0	263626	257561	255819	287	214	234	187	193.37	289416

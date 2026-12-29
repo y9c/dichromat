@@ -20,7 +20,7 @@ Open `report.html` offline to inspect quality by cycle, fragment retention, job 
 
 ![Mapping yield, time and memory, plus mapping and site detection precision and recall](docs/figures/performance.svg)
 
-The chr22 simulation follows measured paired read lengths (median 55 nt). The curves vary the read length cap. Mapping totals and m⁶A heatmaps use the original lengths.
+The simulation replays 263,626 pairs from 100 chr22 genes enriched for higher coverage (median read length 55 nt). The curves vary the read length cap. Mapping totals and m⁶A heatmaps use the original lengths.
 
 [Explore data-v1 reports](https://yech.xyz/litmus/) · [Accuracy by read length](docs/data/replay-lengths.tsv) · [Site counts](docs/data/replay-sites.tsv) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
 
