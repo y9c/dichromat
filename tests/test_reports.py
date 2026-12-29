@@ -20,6 +20,17 @@ def test_reports():
         env[script.upper()] = shlex.join([sys.executable, str(src / (script + ".py"))])
     with tempfile.TemporaryDirectory(prefix="site test '") as folder:
         root = Path(folder)
+        (root / "sites.tsv").write_text("Depth_a\tUncon_a\tStrand\n10\t5\t+\n2\t0\t-\n0\t0\t+\n")
+        subprocess.run(
+            [sys.executable, src / "mqc_sites.py", "heat", "summary", "ratio", "depth",
+             "--sites-file", "sites.tsv"], cwd=root, check=True,
+        )
+        assert (root / "summary").read_text().splitlines()[-1].split("\t") == [
+            "a", "2", "6.0", "0.25", "0.5", "1", "1", "1"
+        ]
+        for name in ("ratio", "depth"):
+            bins = (root / name).read_text().splitlines()[1:]
+            assert sum(int(row.split("\t")[1]) for row in bins) == 2
         attrs = 'gene_id "g"; transcript_id "t";'
         (root / "ref.gtf").write_text(
             "".join(

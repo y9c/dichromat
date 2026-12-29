@@ -137,7 +137,7 @@ def main():
             for col in depth_cols:
                 aggs.extend(f"""COUNT(*) FILTER (WHERE "{col}" > 0 AND Strand = '{strand}')""" for strand in ("+", "-"))
                 aggs.append(f'COUNT(*) FILTER (WHERE "{col}" >= 10)')
-        one = con.sql(f"SELECT {', '.join(aggs)} FROM ({sites_sql})").fetchone()
+        one = con.execute(f"SELECT {', '.join(aggs)} FROM ({sites_sql})").fetchone()
 
         summary_rows = []
         for i, lib in enumerate(libraries):
@@ -175,7 +175,7 @@ def main():
         depth_hist = [[round((a + b) / 2, 4) for a, b in zip(depth_bins[:-1], depth_bins[1:])]]
         for lib in libraries:
             dcol, ucol = f"Depth_{lib}", f"Uncon_{lib}"
-            pairs = con.sql(
+            pairs = con.execute(
                 f'SELECT "{dcol}", "{ucol}" FROM ({sites_sql}) WHERE "{dcol}" > 0'
             ).fetchnumpy()
             d_vals, u_vals = pairs[dcol], pairs[ucol]

@@ -20,7 +20,10 @@ for sample in "${samples[@]}"; do
     if [[ $sample == mixed ]]; then
         cp "$root/mixed/truth" .
     fi
-    /usr/bin/time -f '%e %M' -o metrics apptainer run "${opts[@]}" "$sif" -c config.yaml -j "${THREADS:-4}"
+    /usr/bin/time -f '%e %M' -o metrics apptainer run "${opts[@]}" "$sif" -c config.yaml -j "${THREADS:-4}" || {
+        tail -n 100 litmus_LOG_*.txt >&2 || true
+        exit 1
+    }
     apptainer exec "${opts[@]}" "$sif" python /checks/by_length.py
     apptainer exec "${opts[@]}" "$sif" python /checks/score.py "$sample" | tee stats.tsv >> "$out/results.tsv"
     if [[ $sample == mixed ]]; then test "$(wc -l < lengths.tsv)" -eq 11; fi
