@@ -110,7 +110,7 @@ def calculate_background_fitting(df_sites, libraries):
     for library in libraries:
         logging.info(f"  Calculating background and fitting for {library}")
         df = (
-            df_sites.filter(
+            df_sites.lazy().filter(
                 ~(pl.col("Motif3").str.contains("N"))
                 & (pl.col(f"Depth_{library}") >= 1)
                 & (pl.col(f"Depth_{library}") < 100_000)
@@ -131,6 +131,7 @@ def calculate_background_fitting(df_sites, libraries):
             .agg(pl.col("GC").sum(), pl.col("Ratio").sum(), Count=pl.len())
             .with_columns(pl.col("GC", "Ratio") / (pl.col("Count").cast(pl.Int64) * 100))
             .sort("Motif3", "GC")
+            .collect()
         )
 
         for (m,), df2 in df.group_by("Motif3", maintain_order=True):
@@ -326,14 +327,21 @@ if __name__ == "__main__":
     ).pivot(index=["Motif3", "GC"], on="library", values="bg")
 
     logging.info("Combining background statistics and validating sites in chunks")
+    deep = [pl.col(f"Depth_{lib}") > MIN_DEPTH for lib in libraries]
+    supported = [
+        ok & (pl.col(f"Uncon_{lib}") / pl.col(f"Depth_{lib}") >= MIN_RATIO)
+        for ok, lib in zip(deep, libraries)
+    ]
+    candidates = pl.any_horizontal(supported)
+    audit["depth"] = df_sites.select(pl.any_horizontal(deep).sum()).item()
+    df_sites = df_sites.filter(candidates)
+    audit["fraction"] = len(df_sites)
+
+    # Keep the header even when no site passes. Score every library at retained loci.
     chunk_size = 500_000
-    first_chunk = True
-    total_sites = len(df_sites)
-    
-    for offset in range(0, total_sites, chunk_size):
-        logging.info(f"  Processing chunk {offset // chunk_size + 1} / {(total_sites - 1) // chunk_size + 1}")
+    for offset in range(0, max(1, len(df_sites)), chunk_size):
+        first_chunk = offset == 0
         chunk = df_sites.slice(offset, chunk_size)
-        
         chunk = chunk.select(pl.all().exclude("^Background_.*$")).join(
             df_ft, on=["Motif3", "GC"], how="left"
         )
@@ -357,16 +365,6 @@ if __name__ == "__main__":
             
         chunk_filtered = chunk.filter(pl.any_horizontal(pl.col("^p_.*$") < 1))
         
-        # Count each locus once, requiring both predicates in the same library.
-        deep = [pl.col(f"Depth_{lib}") > MIN_DEPTH for lib in libraries]
-        supported = [ok & (pl.col(f"Ratio_{lib}") >= MIN_RATIO)
-                     for ok, lib in zip(deep, libraries)]
-        n_depth, n_fraction = chunk.select(
-            pl.any_horizontal(deep).sum().alias("depth"),
-            pl.any_horizontal(supported).sum().alias("fraction"),
-        ).row(0)
-        audit["depth"] += n_depth
-        audit["fraction"] += n_fraction
         audit["kept"] += len(chunk_filtered)
 
         with open(output_file, "ab" if not first_chunk else "wb") as f:
@@ -377,12 +375,5 @@ if __name__ == "__main__":
                 float_scientific=True,
                 include_header=first_chunk,
             )
-        first_chunk = False
-        
-        import gc
-        del chunk
-        del chunk_filtered
-        gc.collect()
-
     write_audit()
     logging.info("Filtering complete")

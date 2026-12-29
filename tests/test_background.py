@@ -35,3 +35,31 @@ def test_sparse_site_probabilities():
         expected[i] = chi2.sf((u[i]-a)**2/a + (d[i]-u[i]-c)**2/c, 1)
     np.testing.assert_allclose(validate_site_vectorized(u, d, b), expected, rtol=1e-13)
     np.testing.assert_array_equal(validate_site_vectorized(u[:2], d[:2], b[:2]), [1., 1.])
+
+
+def test_multilibrary_gate():
+    import json
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "src/filter_sites.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "sites.tsv"
+        out = Path(tmp) / "filtered.tsv"
+        for include in (False, True):
+            rows = [(0, 20, 9, 10), (0, 0, 0, 0)]
+            if include:
+                rows.append((10, 100, 0, 0))
+            with path.open("w") as f:
+                print("Chrom\tPos\tStrand\tMotif\tUncon_a\tDepth_a\tUncon_b\tDepth_b", file=f)
+                for i, row in enumerate(rows):
+                    print("chr1", i + 1, "+", "A" * 31, *row, sep="\t", file=f)
+            subprocess.run([sys.executable, script, "-i", path, "-o", out], check=True)
+            audit = json.loads(out.with_suffix(".tsv.audit.json").read_text())
+            assert audit["depth"] == 1 + include
+            assert audit["fraction"] == int(include)
+            assert "p_b" in out.read_text().splitlines()[0]
+            if not include:
+                assert len(out.read_text().splitlines()) == 1
