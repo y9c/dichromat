@@ -284,3 +284,25 @@ if __name__ == "__main__":
     test_reports()
     test_assay_target()
     test_dependencies()
+
+
+def test_motif_layers():
+    with tempfile.TemporaryDirectory(prefix="transcript run '") as folder:
+        root = Path(folder)
+        sites = root / "sites.tsv"
+        sites.write_text("Depth_Depth_a.1\tUncon_Depth_a.1\n20\t2\n")
+        motifs = []
+        for sample, layer, count in [
+            ("transcript.1", "genome", 2), ("b", "genome", 4), ("b", "genes", 8)
+        ]:
+            path = root / f"{sample}.{layer}.tsv"
+            path.write_text(f"Motif\tUnconverted\tDepth\nGAC\t{count}\t10\n")
+            motifs.append(path)
+        subprocess.run(
+            [sys.executable, ROOT / "src/mqc_sites.py", "heat", "summary", "ratio", "depth",
+             "--reftype-table", "genes=g", "genome=h", "--sites-file", sites,
+             "--motif-files", *motifs], cwd=root, check=True,
+        )
+        assert (root / "summary").read_text().splitlines()[1].startswith("Depth_a.1\t")
+        assert (root / "g").read_text().splitlines() == ["GAC", "0.8"]
+        assert (root / "h").read_text().splitlines() == ["GAC", "0.3"]

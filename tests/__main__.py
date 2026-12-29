@@ -12,7 +12,7 @@ from .test_ends import test_reverse_library_cycles
 from .test_liftover import test_liftover, test_map_to_genome, test_negative_pair
 from .test_merge import test_merge, test_merge_batches, test_pileup_inputs, test_reference_pileups
 from .test_mapping import test_mapping
-from .test_reports import test_assay_target, test_dependencies, test_reports, test_spike_counts
+from .test_reports import test_motif_layers, test_assay_target, test_dependencies, test_reports, test_spike_counts
 
 if __name__ == "__main__":
     test_background()
@@ -36,5 +36,6 @@ if __name__ == "__main__":
     test_map_to_genome()
     test_spike_counts()
     test_reports()
+    test_motif_layers()
     test_assay_target()
     test_dependencies()

@@ -34,6 +34,10 @@ def _fmt(v):
     return str(v)
 
 
+def sql_literal(value):
+    return "'" + value.replace("'", "''") + "'"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("heatmap_output")
@@ -80,14 +84,14 @@ def main():
         parts = []
         for f in args.sites_file:
             if f.endswith(".parquet"):
-                parts.append(f"(SELECT * FROM read_parquet('{f}'))")
+                parts.append(f"(SELECT * FROM read_parquet({sql_literal(f)}))")
             else:
-                parts.append(f"(SELECT * FROM read_csv_auto('{f}', delim='\\t', header=true))")
+                parts.append(f"(SELECT * FROM read_csv_auto({sql_literal(f)}, delim='\\t', header=true))")
         sites_sql = "\nUNION ALL BY NAME\n".join(parts)
 
         fields = con.sql(f"SELECT * FROM ({sites_sql}) LIMIT 0").columns
         depth_cols = sorted(c for c in fields if c.startswith("Depth_"))
-        libraries = [c.replace("Depth_", "") for c in depth_cols]
+        libraries = [c.removeprefix("Depth_") for c in depth_cols]
         if not libraries:
             logging.warning("No depth columns found in sites file.")
             return
@@ -97,11 +101,17 @@ def main():
             logging.info("Processing motif conversion files...")
             motif_parts = []
             for f in args.motif_files:
-                sample_name = os.path.basename(f).split(".")[0]
-                reftype = "transcript" if "transcript" in f else "genome"
+                name = os.path.basename(f)
+                if reftype_tables:
+                    matches = [rt for rt in reftype_tables if name.endswith(f".{rt}.tsv")]
+                    if len(matches) != 1:
+                        raise ValueError(f"Expected one reference layer for {name}: {matches}")
+                    reftype = matches[0]
+                else:
+                    _, reftype, _ = name.rsplit(".", 2)
                 motif_parts.append(
-                    f"(SELECT *, '{sample_name}' AS sample, '{reftype}' AS reftype"
-                    f" FROM read_csv_auto('{f}', delim='\\t', header=true))")
+                    f"(SELECT *, {sql_literal(reftype)} AS reftype"
+                    f" FROM read_csv_auto({sql_literal(f)}, delim='\\t', header=true))")
             if motif_parts:
                 agg_sql = (
                     "SELECT Motif, reftype,"
