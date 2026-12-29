@@ -136,7 +136,7 @@ jobs:
           name: LITMUS ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
           body: |
-            The CAM benchmark now captures all ten R2 UMI bases with ECLIP10. The six-library baseline uses the updated data-v1 package. For these CAM libraries, select ECLIP10 and rerun from FASTQ.
+            PrismAlign 0.6.18 respects Slurm CPU allocations during BWA3 indexing.
 
             [Download benchmark data · data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz)
 
