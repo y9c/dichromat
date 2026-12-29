@@ -20,6 +20,7 @@ Usage:
 """
 
 import argparse
+import re
 import os
 import subprocess
 import sys
@@ -35,11 +36,23 @@ MOTIF_ENRICH = os.environ.get("MOTIF_ENRICH", "motif_enrich")
 
 
 def run(tool, *args):
-    subprocess.run([*shlex.split(tool), *args], check=True)
+    cmd = shlex.split(tool)
+    if (tool == REPORT_HTML and len(cmd) == 2
+            and Path(cmd[0]).resolve() == Path(sys.executable).resolve()
+            and Path(cmd[1]).resolve() == Path(__file__).with_name("report_html.py").resolve()):
+        if __package__:
+            from . import report_html
+        else:
+            import report_html
+        if report_html.main(list(map(str, args))):
+            raise RuntimeError(f"Failed to render {args[0]}")
+        return
+    subprocess.run([*cmd, *args], check=True)
 
 
 def site_context(sites):
     """Sum depth once per motif before handing weights to CoralSnake."""
+    valid = re.compile("[ACGTUN]+").fullmatch
     weights = Counter()
     present = False
     with gzip.open(sites, "rt") as fh:
@@ -52,7 +65,7 @@ def site_context(sites):
             present = True
             row = line.rstrip("\r\n").split("\t")
             motif = row[motif_col].upper()
-            if not motif or set(motif) - set("ACGTUN"):
+            if not valid(motif):
                 continue
             total = sum(
                 float(row[i]) for i in depth if row[i] not in ("", ".", "NA", "null")

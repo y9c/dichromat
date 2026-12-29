@@ -947,8 +947,9 @@ def cmd_assemble(out, sections, context=None):
     print(f"[report_html] assembled {out} from {len(sections)} sections")
 
 
-def main():
-    args = sys.argv[1:]
+def main(args=None):
+    if args is None:
+        args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         return 0
