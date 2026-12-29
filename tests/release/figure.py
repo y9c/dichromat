@@ -72,7 +72,7 @@ libraries = [
     ("ubs", "m5C-UBS-seq", "BS"),
     ("etam", "m6A-eTAM-seq", "CAM"),
     ("cam", "m6A-CAM-seq", "CAM"),
-    ("mixed", "chr22 sim." if readme else "Simulation", "CAM"),
+    ("mixed", "m6A-Sim" if readme else "Simulation", "CAM"),
 ]
 
 
@@ -162,20 +162,17 @@ for j, (key, name, profile) in enumerate(libraries):
         f'<rect x="178" y="{y + 5}" width="32" height="22" rx="5" fill="#e8eff4"/>'
     )
     label(194, y + 21, "PE" if paired(key) else "SE", 14, ink, True, "middle")
-    if key == "mixed":
-        label(30, y + 49, f"{profile}  ·  {total:,} clean R1", 16, muted)
+    dna = key in ("hp", "dna")
+    color = "#765a9d" if dna else teal
+    svg.append(f'<g transform="translate(31 {y + 43})">')
+    path("M0 -6C9 -6 13 6 22 6", color, 2.2)
+    if dna:
+        path("M0 6C9 6 13 -6 22 -6 M3 -5V5 M7 -3V3 M15 -3V3 M19 -5V5", color, 1.7)
     else:
-        dna = key in ("hp", "dna")
-        color = "#765a9d" if dna else teal
-        svg.append(f'<g transform="translate(31 {y + 43})">')
-        path("M0 -6C9 -6 13 6 22 6", color, 2.2)
-        if dna:
-            path("M0 6C9 6 13 -6 22 -6 M3 -5V5 M7 -3V3 M15 -3V3 M19 -5V5", color, 1.7)
-        else:
-            path("M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6", color, 1.7)
-        svg.append("</g>")
-        label(60, y + 49, "DNA" if dna else "RNA", 16, color, True)
-        label(101, y + 49, f"{profile} · {total:,}", 16, muted)
+        path("M3 -5v6 M8 -3v6 M14 2v-6 M19 5v-6", color, 1.7)
+    svg.append("</g>")
+    label(60, y + 49, "DNA" if dna else "RNA", 16, color, True)
+    label(101, y + 49, f"{profile} · {total:,}", 16, muted)
     peak = max(count("clean", b) for b in range(2, 15))
     if sum(count("clean", b) for b in range(2, 15)) != total:
         raise ValueError("Extend plot bins for lengths outside 20–149 nt")
