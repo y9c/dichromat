@@ -467,11 +467,12 @@ def render(root, base, runs, bodies, styles, script, stamp):
                     (f"Depth >{a['min_depth']}", a["depth"]),
                     (f"Fraction ≥{a['min_ratio']:.0%}", a["fraction"]),
                     ("Retained", a["kept"]),
+                    *([("BH q ≤ 0.05", a["significant"])] if "significant" in a else []),
                 ],
                 a["eligible"],
                 "blue",
             )
-            + "<small>Sequential gates in at least one library. Retained loci exceed model background with p &lt; 1. This is not a significance test cutoff.</small></div>"
+            + "<small>Counts are unions across libraries. BH correction is per library over depth-eligible loci. Model-based estimates depend on the fitted background.</small></div>"
         )
     diagnostics.append(supplemental.get("sites", ""))
     for row in rows(root / "internal_files/stats/mqc/sites/site_summary_mqc.tsv"):

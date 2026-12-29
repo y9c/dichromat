@@ -21,3 +21,7 @@ Open `report.html` offline to inspect quality by cycle, fragment retention, job 
 ![Mapping by length, simulation precision and recall, seconds per million reads and peak memory](docs/figures/performance.svg)
 
 [Explore six reports](https://yech.xyz/litmus/) · [Accuracy by length](https://yech.xyz/litmus/mixed.html#length) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
+
+### Site confidence
+
+`report_sites/filtered.tsv` gives the observed fraction, motif and GC background, fit status, one-sided binomial P and BH-adjusted q per library. `filtered.q05.tsv` retains sites passing q ≤ 0.05 in at least one library. Correction covers all positions with depth >10 per library. Screened-out sites count as P = 1 and fallback fits have no q. These model-based estimates depend on background calibration.

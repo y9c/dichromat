@@ -22,17 +22,17 @@ def test_background():
 
 def test_sparse_site_probabilities():
     import numpy as np
-    from scipy.stats import chi2
-    from src.filter_sites import validate_site_vectorized
+    from scipy.stats import binomtest, false_discovery_control
+    from src.filter_sites import adjust_bh, validate_site_vectorized
 
     d = np.array([0, 10, 11, 50, 100, 20, 20])
     u = np.array([0, 10, 10, 0, 50, 1, 19])
     b = np.array([0., .1, .1, .3, .5, .5, 0.])
     expected = np.ones(len(d))
     for i in (2, 6):
-        a = d[i] * max(.0001, b[i])
-        c = d[i] * (1 - max(.0001, b[i]))
-        expected[i] = chi2.sf((u[i]-a)**2/a + (d[i]-u[i]-c)**2/c, 1)
+        expected[i] = binomtest(u[i], d[i], max(.0001, b[i]), alternative="greater").pvalue
+    p = np.array([.02, .01, .01, .9, 1.])
+    np.testing.assert_allclose(adjust_bh(p, 20), false_discovery_control(np.r_[p, np.ones(15)])[:5])
     np.testing.assert_allclose(validate_site_vectorized(u, d, b), expected, rtol=1e-13)
     np.testing.assert_array_equal(validate_site_vectorized(u[:2], d[:2], b[:2]), [1., 1.])
 
@@ -59,7 +59,13 @@ def test_multilibrary_gate():
             subprocess.run([sys.executable, script, "-i", path, "-o", out], check=True)
             audit = json.loads(out.with_suffix(".tsv.audit.json").read_text())
             assert audit["depth"] == 1 + include
+            assert len(out.with_suffix(".q05.tsv").read_text().splitlines()) == 1
             assert audit["fraction"] == int(include)
             assert "p_b" in out.read_text().splitlines()[0]
+            assert audit["tested"] == {"a": 1 + include, "b": 0}
+            if include:
+                row = pl.read_csv(out, separator="\t").row(0, named=True)
+                assert row["q_b"] is None
+                assert row["q_a"] is None and not row["Fitted_a"]
             if not include:
                 assert len(out.read_text().splitlines()) == 1

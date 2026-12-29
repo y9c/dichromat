@@ -15,7 +15,7 @@ from collections import defaultdict
 import numpy as np
 import polars as pl
 from scipy.optimize import curve_fit
-from scipy.special import chdtrc
+from scipy.special import betainc
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -103,7 +103,7 @@ def fit_motif(x_data, y_data):
     return params_combined
 
 
-def calculate_background_fitting(df_sites, libraries):
+def calculate_background_fitting(df_sites, libraries, fallback=None):
     library2background = defaultdict(dict)
     library2gcfit = defaultdict(dict)
 
@@ -161,6 +161,8 @@ def calculate_background_fitting(df_sites, libraries):
             
             if skip_reason:
                 logging.info(f"    Skipping fit for motif {m}: {skip_reason}")
+                if fallback is not None:
+                    fallback[library].append(m)
                 library2gcfit[library][m] = [0.0001, 8, 0.03, 10, 0.4]
                 continue
             
@@ -170,6 +172,8 @@ def calculate_background_fitting(df_sites, libraries):
                 )
             except Exception as e:
                 logging.warning(f"    Failed to fit motif {m} for {library}: {e}")
+                if fallback is not None:
+                    fallback[library].append(m)
                 library2gcfit[library][m] = [0.0001, 8, 0.03, 10, 0.4]  # Fallback
 
     return library2background, library2gcfit
@@ -183,25 +187,29 @@ def validate_site_vectorized(u, d, b):
         return p_vals
     ratio = u[indices] / d[indices]
     background = np.maximum(0.0001, b[indices])
-    keep = ~((ratio < MIN_RATIO) | (ratio <= background) | (ratio == 0))
+    keep = (ratio >= MIN_RATIO) & (ratio > background)
     indices = indices[keep]
     if not indices.size:
         return p_vals
     u, d, b = u[indices], d[indices], background[keep]
 
-    # Calculate Chi-Square statistic
-    expected_u = d * b
-    expected_c = d * (1 - b)
-    c = d - u
-    
-    # Avoid division by zero in expected calculations
-    expected_u = np.where(expected_u <= 0, 1e-10, expected_u)
-    expected_c = np.where(expected_c <= 0, 1e-10, expected_c)
-    
-    chi2_stat = ((u - expected_u)**2 / expected_u) + ((c - expected_c)**2 / expected_c)
-    
-    p_vals[indices] = chdtrc(1, chi2_stat)
+    # Exact one-sided binomial tail, including the observed count.
+    p_vals[indices] = betainc(u, d - u + 1, b)
     return p_vals
+
+
+def adjust_bh(p, family_size):
+    """Screened-out depth-eligible sites contribute implicit p=1."""
+    q = np.ones_like(p, dtype=float)
+    selected = np.flatnonzero(p < 1)
+    if not selected.size:
+        return q
+    if selected.size > family_size:
+        raise ValueError("Too few depth-eligible sites for BH correction")
+    order = selected[np.argsort(p[selected])]
+    scaled = p[order] * family_size / np.arange(1, len(order) + 1)
+    q[order] = np.minimum(1, np.minimum.accumulate(scaled[::-1])[::-1])
+    return q
 
 
 if __name__ == "__main__":
@@ -288,22 +296,24 @@ if __name__ == "__main__":
         with open(output_file + ".audit.json", "w") as f:
             json.dump(audit, f)
 
-    if not libraries:
-        logging.warning("No Depth_* columns found in input file. Cannot process sites.")
-        # Write empty output with header
-        pl.DataFrame().write_csv(output_file, separator="\t")
-        write_audit()
-        exit(0)
-    
-    if len(df_sites) == 0:
-        logging.warning("Input file has no data rows. Writing empty output.")
-        pl.DataFrame().write_csv(output_file, separator="\t")
+    q_output = output_file.removesuffix(".tsv") + ".q05.tsv"
+    if not libraries or df_sites.is_empty():
+        audit.update(tested=dict.fromkeys(libraries, 0), significant=0,
+                     bh_by_library=dict.fromkeys(libraries, 0), fallback_motifs={})
+        empty = df_sites.head(0).with_columns([
+            pl.lit(None, dtype=pl.Boolean if key == "Fitted" else pl.Float64).alias(f"{key}_{lib}")
+            for lib in libraries for key in ("Background", "Ratio", "p", "Fitted", "q")
+        ])
+        for dest in (output_file, q_output):
+            empty.write_csv(dest, separator="\t")
         write_audit()
         exit(0)
 
     logging.info(f"Processing {len(df_sites)} sites for libraries: {libraries}")
     logging.info("Calculating background and fitting")
-    library2background, library2gcfit = calculate_background_fitting(df_sites, libraries)
+    fallback = {lib: [] for lib in libraries}
+    library2background, library2gcfit = calculate_background_fitting(df_sites, libraries, fallback)
+    audit["fallback_motifs"] = fallback
     
     pickle.dump(
         library2background, open(args.output.removesuffix(".tsv") + ".background.pkl", "wb")
@@ -312,7 +322,7 @@ if __name__ == "__main__":
     
     df_ft = pl.DataFrame(
         [
-            (f"Background_{k}", m, round(i, 2), expected_unconverted_rate(i, *v2[:2]))
+            (f"Background_{k}", m, round(i, 2), np.clip(expected_unconverted_rate(i, *v2[:2]), 0.0001, 1.0))
             for i in np.arange(0, 1.01, 0.01) # More fine-grained GC
             for k, v in library2gcfit.items()
             for m, v2 in v.items()
@@ -326,7 +336,7 @@ if __name__ == "__main__":
         },
     ).pivot(index=["Motif3", "GC"], on="library", values="bg")
 
-    logging.info("Combining background statistics and validating sites in chunks")
+    logging.info("Combining background statistics and validating sites")
     deep = [pl.col(f"Depth_{lib}") > MIN_DEPTH for lib in libraries]
     supported = [
         ok & (pl.col(f"Uncon_{lib}") / pl.col(f"Depth_{lib}") >= MIN_RATIO)
@@ -334,46 +344,40 @@ if __name__ == "__main__":
     ]
     candidates = pl.any_horizontal(supported)
     audit["depth"] = df_sites.select(pl.any_horizontal(deep).sum()).item()
-    df_sites = df_sites.filter(candidates)
+    family = {lib: df_sites.select(ok.sum()).item() for lib, ok in zip(libraries, deep)}
+    audit.update(tested=family, significant=0, bh_by_library={})
+    df_sites = df_sites.filter(candidates).join(
+        df_ft, on=["Motif3", "GC"], how="left", maintain_order="left"
+    )
     audit["fraction"] = len(df_sites)
-
-    # Keep the header even when no site passes. Score every library at retained loci.
-    chunk_size = 500_000
-    for offset in range(0, max(1, len(df_sites)), chunk_size):
-        first_chunk = offset == 0
-        chunk = df_sites.slice(offset, chunk_size)
-        chunk = chunk.select(pl.all().exclude("^Background_.*$")).join(
-            df_ft, on=["Motif3", "GC"], how="left"
+    for lib in libraries:
+        bg = f"Background_{lib}"
+        if bg not in df_sites.columns:
+            df_sites = df_sites.with_columns(pl.lit(None, dtype=pl.Float64).alias(bg))
+        u = df_sites[f"Uncon_{lib}"].to_numpy()
+        d = df_sites[f"Depth_{lib}"].to_numpy()
+        b = df_sites[bg].to_numpy()
+        valid = (d > MIN_DEPTH) & np.isfinite(b) & np.isfinite(u)
+        if np.any(valid & ((u < 0) | (u > d))):
+            raise ValueError(f"Invalid unconverted count for {lib}")
+        p = validate_site_vectorized(u, d, b)
+        fitted = ~df_sites["Motif3"].is_in(fallback[lib]).to_numpy() & np.isfinite(b)
+        q = adjust_bh(np.where(fitted, p, 1.), family[lib])
+        q[~fitted] = np.nan
+        audit["bh_by_library"][lib] = int((q <= 0.05).sum())
+        p[~valid] = np.nan
+        q[~valid] = np.nan
+        df_sites = df_sites.with_columns(
+            (pl.col(f"Uncon_{lib}") / pl.col(f"Depth_{lib}").replace(0, None)).alias(f"Ratio_{lib}"),
+            pl.Series(f"p_{lib}", p, nan_to_null=True),
+            pl.Series(f"Fitted_{lib}", fitted),
+            pl.Series(f"q_{lib}", q, nan_to_null=True),
         )
-        
-        for library in libraries:
-            chunk = chunk.with_columns(
-                (pl.col(f"Uncon_{library}") / pl.col(f"Depth_{library}")).alias(
-                    f"Ratio_{library}"
-                ),
-                pl.struct(f"Uncon_{library}", f"Depth_{library}", f"Background_{library}")
-                .map_batches(
-                    lambda s, library=library: pl.Series(validate_site_vectorized(
-                        s.struct.field(f"Uncon_{library}").to_numpy(),
-                        s.struct.field(f"Depth_{library}").to_numpy(),
-                        s.struct.field(f"Background_{library}").to_numpy(),
-                    )),
-                    return_dtype=pl.Float64,
-                )
-                .alias(f"p_{library}"),
-            )
-            
-        chunk_filtered = chunk.filter(pl.any_horizontal(pl.col("^p_.*$") < 1))
-        
-        audit["kept"] += len(chunk_filtered)
-
-        with open(output_file, "ab" if not first_chunk else "wb") as f:
-            chunk_filtered.write_csv(
-                f,
-                separator="\t",
-                float_precision=8,
-                float_scientific=True,
-                include_header=first_chunk,
-            )
+    retained = df_sites.filter(pl.any_horizontal([pl.col(f"p_{lib}") < 1 for lib in libraries]))
+    audit["kept"] = len(retained)
+    hits = retained.filter(pl.any_horizontal([pl.col(f"q_{lib}") <= 0.05 for lib in libraries]))
+    audit["significant"] = len(hits)
+    hits.write_csv(q_output, separator="\t")
+    retained.write_csv(output_file, separator="\t")
     write_audit()
     logging.info("Filtering complete")

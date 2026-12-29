@@ -180,16 +180,15 @@ rule merge_sites:
 rule filter_sites:
     """Filter the raw sites table with a GC-background statistical model.
 
-    Runs for every pipeline (not just eTAM): fits the per-motif m6A level vs
-    GC background, computes a chi-square p-value per site, and keeps sites
-    above background (p < 1, a candidate screen only).  This is a general m6A site filter
-    (the historical eTAM filter, made the default).
+    Fit motif and GC background. Report one-sided binomial probabilities
+    and BH-adjusted values per library alongside the candidate screen.
     """
     input:
         "report_sites/sites.tsv.gz",
     output:
         fl="report_sites/filtered.tsv",
         audit="report_sites/filtered.tsv.audit.json",
+        hits="report_sites/filtered.q05.tsv",
     threads: 4
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"
