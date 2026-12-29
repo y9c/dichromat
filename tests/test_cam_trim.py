@@ -1,16 +1,21 @@
 """Exercise the 2BRL3 trimming scheme with a short read-through pair."""
 import subprocess
+from pathlib import Path
+
+import yaml
 
 
 def test_cam_insert(tmp_path):
-    scheme = "ACACGACGCTCTTCCGATCTXX-XXXXNNNNNNAGATCGGAAGAGCACACGTC"
+    config = Path(__file__).parent / "release" / "cam.yaml"
+    scheme = yaml.safe_load(config.read_text())["samples"]["cam"]["adapter"]
+    assert scheme == "ECLIP10"
     insert = "GCTCAGATTAGCAGTGTTTCAGAGACTTCAAGCCA"
-    umi = "TCGCTT"
+    umi = "TCGCTTTCCG"
 
     def rc(seq):
         return seq.translate(str.maketrans("ACGT", "TGCA"))[::-1]
 
-    molecule = "AG" + insert + rc(umi + "TCCG")
+    molecule = "AG" + insert + rc(umi + "A")
     for i, seq in enumerate((molecule + "AGATCGGAAGAGCACACGTC",
                              rc(molecule) + "AGATCGGAAGAGCGTCGTGT"), 1):
         (tmp_path / f"{i}.fq").write_text(f"@pair\n{seq}\n+\n{'I' * len(seq)}\n")

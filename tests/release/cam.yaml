@@ -1,0 +1,80 @@
+batch: cam
+mapping:
+  library: R
+  threads: 8
+  layers:
+  - key: contamination
+    role: pre
+    engine: hisat3n
+    scheme: PLAIN
+    mutation_classes: &id001
+    - name: A_to_G
+      source: A
+      target: G
+    - name: C_to_T
+      source: C
+      target: T
+    engine_kwargs:
+      no_splice: true
+      extra_args: --np 0 --rdg 5,3 --rfg 5,3 --sp 9,3 --mp 3,1 --score-min L,-2,-0.8
+    filter:
+      pre_gate: {}
+  - key: genes
+    role: main
+    engine: bwamem3
+    engine_kind: backend
+    scheme: CAM
+    ref_strand: fwd
+    filter:
+      min_mapping_ratio: 0.8
+      max_conversion_rates:
+      - 1.0
+      - 0.33
+    em: true
+  - key: transcript
+    role: main
+    site: true
+    engine: bwamem3
+    engine_kind: backend
+    scheme: CAM
+    ref_strand: fwd
+    filter:
+      min_mapping_ratio: 0.8
+      max_conversion_rates:
+      - 1.0
+      - 0.33
+  - key: genome
+    role: post
+    site: true
+    engine: hisat3n
+    scheme: PLAIN
+    splice: true
+    mutation_classes: *id001
+    engine_kwargs:
+      extra_args: --avoid-pseudogene --np 0 --rdg 5,3 --rfg 5,3 --sp 9,3 --mp 3,1
+        --score-min L,-3,-0.5
+    filter:
+      max_nm_ratio: 0.08
+    em: true
+reference:
+- key: contamination
+  fa:
+  - /benchmark/refs/contamination.fa
+  mutation: false
+- key: genes
+  mutation: false
+  fa:
+  - /benchmark/refs/Homo_sapiens.rRNA_tRNA_sncRNA.fa
+- key: transcript
+  gtf: /benchmark/refs/chr22.gtf
+  liftover: genome
+- key: genome
+  fa: /benchmark/refs/chr22.fa
+  gtf: /benchmark/refs/chr22.gtf
+samples:
+  cam:
+    data:
+    - R1: /benchmark/cam/R1.fq
+      R2: /benchmark/cam/R2.fq
+    adapter: ECLIP10
+pileup_ct: false

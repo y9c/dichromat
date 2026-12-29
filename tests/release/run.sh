@@ -15,7 +15,11 @@ fi
 for sample in "${samples[@]}"; do
     mkdir "$out/$sample"
     cd "$out/$sample"
-    cp "$root/$sample/config.yaml" .
+    if [[ $sample == cam ]]; then
+        cp "$scripts/cam.yaml" config.yaml
+    else
+        cp "$root/$sample/config.yaml" .
+    fi
     opts=(--cleanenv -B "$root:/benchmark:ro" -B "$scripts:/checks:ro" -B "$PWD:/run-data" --pwd /run-data)
     if [[ $sample == mixed ]]; then
         cp "$root/mixed/truth" .

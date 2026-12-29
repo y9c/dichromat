@@ -73,8 +73,8 @@ of `spring-1.1.1-h4ac6f70_3.tar.bz2`. Keep reads and results outside Git.
 For paired A-to-G/C-to-T libraries, inspect residual substitutions per aligned
 cycle with `python tests/check_ends.py genome/sample.bam genome.fa R` (use
 `F` for sense R1). Negative indices count from the read end. Compare UMI
-capture separately from insert trimming. ECLIP10 captures ten bases and
-masks one additional base. The README template captures six and masks four.
+capture separately from insert trimming. The CAM benchmark uses `tests/release/cam.yaml` for 2BRL3. ECLIP10 captures
+ten R2 bases and masks the next base. The mixed simulation uses ECLIP6.
 Keep the raw input denominator when comparing templates.
 
 ## Regression checks
@@ -98,7 +98,7 @@ Tags matching vX.Y.0 run the benchmark on the newly built SIF before the GitHub 
 
 The six-library overview includes two UBS-seq libraries. The single-end RNA sample uses chr22. The paired-end DNA pilot (A7 BS, A7c) uses Lambda, pUC19 and synthetic controls. We sampled 100,000 pairs per library with seed 20261228. The PE78 library A7c covers more length bins than PE61 D3 and D4, with a higher clean R1 target rate and broader pUC19 coverage than PE78 A7d. Most A7c reads are 70–79 nt after trimming. This is a workflow example, not an independent accuracy test. The DNA sample is in `dna/` and the RNA sample is in `ubs/`.
 
-The data-v1 archive root contains `refs/` and six directories named `hp`, `dna`, `ubs`, `etam`, `cam`, and `mixed`. Each contains a single-sample config.yaml with input paths under `/benchmark`. Include reference indexes such as refs/k.fa.fai for read-only access. The mixed config uses /benchmark/mixed/R1.fq and /benchmark/mixed/R2.fq, ECLIP6 and forward CAM. Package its reads and truth together, generated with tests/release/simulate.py from refs/k.fa and decompressed before archiving. Run locally with a fresh output path.
+The data-v1 archive root contains `refs/` and six directories named `hp`, `dna`, `ubs`, `etam`, `cam`, and `mixed`. Each contains a single-sample config.yaml with input paths under `/benchmark`. For CAM, the runner uses the versioned [ECLIP10 configuration](../tests/release/cam.yaml) instead of the archived template. Include reference indexes such as refs/k.fa.fai for read-only access. The mixed config uses /benchmark/mixed/R1.fq and /benchmark/mixed/R2.fq, ECLIP6 and forward CAM. Package its reads and truth together, generated with tests/release/simulate.py from refs/k.fa and decompressed before archiving. Run locally with a fresh output path.
 
 ```bash
 bash tests/release/run.sh litmus.sif data results
