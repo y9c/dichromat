@@ -55,7 +55,7 @@ def beta_tail(x, n, mu, rho):
 
 def fit_counts(u, d, group, size):
     """Robust empirical null, with partial pooling across motifs and GC bins."""
-    if len(d) < 100 or d.sum() < 1000:
+    if len(d) < 100 or np.minimum(d, 200).sum() < 1000:
         return None
 
     def total(x):
@@ -107,7 +107,14 @@ def calculate_background_fitting(df_sites, libraries, fallback=None):
     estimates = {}
     if fallback is None:
         fallback = {}
-    labels, ix = np.unique(df_sites["Motif3"].to_numpy(), return_inverse=True)
+    labels = sorted(df_sites["Motif3"].unique().to_list())
+    ix = (
+        df_sites["Motif3"]
+        .cast(pl.Enum(labels))
+        .to_physical()
+        .to_numpy()
+        .astype(np.int64)
+    )
     gc = np.rint(df_sites["GC"].to_numpy() * 20).astype(int)
     for lib in libraries:
         u = df_sites[f"Uncon_{lib}"].fill_null(0).to_numpy().astype(float)
@@ -124,15 +131,15 @@ def calculate_background_fitting(df_sites, libraries, fallback=None):
             u[valid], d[valid], (ix * GC_BINS + gc)[valid], len(labels) * GC_BINS
         )
         if fit is None:
-            fallback[lib] = labels.tolist()
+            fallback[lib] = labels.copy()
             estimates[lib] = {}
             continue
         field, support, pooled, rho = fit
         estimates[lib] = dict(
             pooled=pooled,
             rho=rho,
-            background=dict(zip(labels.tolist(), field.tolist())),
-            support=dict(zip(labels.tolist(), support.tolist())),
+            background=dict(zip(labels, field.tolist())),
+            support=dict(zip(labels, support.tolist())),
         )
     return estimates
 
@@ -167,6 +174,32 @@ def adjust_bh(p, family_size):
     return q
 
 
+def combine_partitions(frame):
+    """Combine partition counts in input order using exact sample names."""
+    groups = {}
+    for column in frame.columns:
+        if column.startswith("Depth_"):
+            sample = column[6:]
+            if "Uncon_" + sample not in frame.columns:
+                raise ValueError(f"Missing unconverted count for {sample}")
+            if "-p-" in sample:
+                groups.setdefault(sample.split("-p-", 1)[0], []).append(sample)
+        elif column.startswith("Uncon_") and "Depth_" + column[6:] not in frame.columns:
+            raise ValueError(f"Missing depth for {column[6:]}")
+    if not groups:
+        return frame
+    sums, parts = [], []
+    for sample, ids in groups.items():
+        for prefix in ("Depth_", "Uncon_"):
+            dest = prefix + sample + "-FTO"
+            if dest in frame.columns:
+                raise ValueError(f"Duplicate aggregate {dest}")
+            cols = [prefix + x for x in ids]
+            sums.append(pl.sum_horizontal(cols).alias(dest))
+            parts.extend(cols)
+    return frame.with_columns(sums).drop(parts)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("-i", "--input", required=True, help="Input file")
@@ -178,21 +211,17 @@ if __name__ == "__main__":
 
     logging.info("Reading input file")
 
-    # First, peek at the file to get column names for schema overrides
-    df_test = pl.read_csv(input_file, separator="\t", has_header=True, n_rows=5)
+    columns = (
+        pl.scan_csv(input_file, separator="\t", infer_schema_length=0)
+        .collect_schema()
+        .names()
+    )
 
     # Build schema overrides - ensure Depth_* and Uncon_* columns are numeric
     schema_overrides = {"Chrom": pl.Utf8, "GenePos": pl.Utf8, "GeneName": pl.Utf8}
-    for col in df_test.columns:
+    for col in columns:
         if col.startswith("Depth_") or col.startswith("Uncon_"):
             schema_overrides[col] = pl.Int64
-
-    # Get list of numeric columns to cast
-    numeric_cols = [
-        col
-        for col in df_test.columns
-        if col.startswith("Depth_") or col.startswith("Uncon_")
-    ]
 
     df_sites = (
         pl.scan_csv(
@@ -221,40 +250,10 @@ if __name__ == "__main__":
         .collect()
     )
 
-    # Explicitly cast numeric columns to ensure correct types (handles empty files)
-    if numeric_cols:
-        df_sites = df_sites.with_columns(
-            [
-                pl.col(col).cast(pl.Int64)
-                for col in numeric_cols
-                if col in df_sites.columns
-            ]
-        )
-
-    _samples_with_fto = list(
-        set(
-            [
-                c.removeprefix("Depth_").split("-p-")[0]
-                for c in df_sites.columns
-                if "-p-" in c and c.startswith("Depth_")
-            ]
-        )
-    )
-    if _samples_with_fto:
-        df_sites = df_sites.with_columns(
-            [
-                pl.sum_horizontal(pl.col(f"^Depth_{s}-p-.*$")).alias(f"Depth_{s}-FTO")
-                for s in _samples_with_fto
-            ]
-            + [
-                pl.sum_horizontal(pl.col(f"^Uncon_{s}-p-.*$")).alias(f"Uncon_{s}-FTO")
-                for s in _samples_with_fto
-            ]
-        ).drop(
-            pl.selectors.contains("-p-") & pl.selectors.starts_with("Depth_", "Uncon_")
-        )
-
-    libraries = [c.removeprefix("Depth_") for c in df_sites.columns if "Depth_" in c]
+    df_sites = combine_partitions(df_sites)
+    libraries = [
+        c.removeprefix("Depth_") for c in df_sites.columns if c.startswith("Depth_")
+    ]
 
     audit = {
         "eligible": len(df_sites),
@@ -329,7 +328,9 @@ if __name__ == "__main__":
     ]
     candidates = pl.any_horizontal(supported)
     audit["depth"] = df_sites.select(pl.any_horizontal(deep).sum()).item()
-    family = {lib: df_sites.select(ok.sum()).item() for lib, ok in zip(libraries, deep)}
+    family = df_sites.select(
+        ok.sum().alias(lib) for lib, ok in zip(libraries, deep)
+    ).row(0, named=True)
     audit.update(tested=family, significant=0, bh_by_library={})
     df_sites = df_sites.filter(candidates).join(
         df_ft, on=["Motif3", "GC"], how="left", maintain_order="left"

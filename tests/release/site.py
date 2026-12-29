@@ -280,13 +280,13 @@ for key, label in libraries.items():
     )
     html = gallery(html, length_panel(key))
     (site / f"{key}.html").write_text(html)
-    sample_id, raw, clean, mapped, pct, target, candidates = (
+    sample_id, raw, clean, mapped, pct, target, candidates, q05 = (
         (sample / "stats.tsv").read_text().split()
     )
     if sample_id != key:
         raise ValueError(key)
     links.append(
-        f'<a href="{key}.html"><strong>{label} ↗</strong><span>{int(raw):,} input · {float(pct):.2f}% mapped · {int(candidates):,} candidates</span></a>'
+        f'<a href="{key}.html"><strong>{label} ↗</strong><span>{int(raw):,} input · {float(pct):.2f}% mapped · {int(candidates):,} candidates · {int(q05):,} at q ≤ 0.05</span></a>'
     )
 (site / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

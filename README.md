@@ -1,5 +1,9 @@
 # LITMUS
 
+<p align="center">
+  <img src="docs/figures/litmus.svg" width="680" alt="A litmus strip turns blue in a base. A DNA duplex opens into a single strand and a quantitative trace.">
+</p>
+
 Run DNA and RNA sequencing workflows from FASTQ to an indexed genome BAM and an interactive QC report. For conversion assays, LITMUS also quantifies strand-specific signals at individual sites.
 
 ![One workflow for conventional RNA-seq and conversion assays](docs/figures/litmus-workflow.svg)
@@ -20,10 +24,10 @@ Open `report.html` offline to inspect quality by cycle, fragment retention, job 
 
 ![Mapping yield, time and memory, plus mapping and site detection precision and recall](docs/figures/performance.svg)
 
-The simulation replays 263,626 pairs from 100 chr22 genes enriched for higher coverage (median read length 55 nt). The curves vary the read length cap. Mapping totals and m⁶A heatmaps use the original lengths.
+The LITMUS 0.6.0 benchmark replays 263,626 pairs from 100 chr22 genes enriched for higher coverage (median read length 55 nt). The curves vary the read length cap. Mapping totals and m⁶A heatmaps use the original lengths.
 
 [Explore data-v1 reports](https://yech.xyz/litmus/) · [Accuracy by read length](docs/data/replay-lengths.tsv) · [Site counts](docs/data/replay-sites.tsv) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
 
 ### Site confidence
 
-`report_sites/filtered.tsv` gives the observed fraction, motif and GC background, fit status, one-sided binomial P and BH-adjusted q per library. `filtered.q05.tsv` retains sites passing q ≤ 0.05 in at least one library. Correction covers all positions with depth >10 per library. Screened-out sites count as P = 1 and fallback fits have no q. These model-based estimates depend on background calibration.
+`report_sites/filtered.tsv` gives the observed fraction, motif and GC background, fit status, one-sided [beta-binomial P](docs/site-model.md) and BH-adjusted q per library. `filtered.q05.tsv` retains sites passing q ≤ 0.05 in at least one library. Correction covers all positions with depth >10 per library. Screened-out sites count as P = 1 and fallback fits have no q. These model-based estimates depend on background calibration.

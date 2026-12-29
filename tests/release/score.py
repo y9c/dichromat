@@ -1,6 +1,7 @@
 """Score one single-sample run. Never use retained alignments as recall truth."""
 
 import csv
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -84,8 +85,20 @@ def score():
         bam.check_index()
         if Path("truth").exists() and lengths(bam) != c["Raw"]:
             raise ValueError("Input and truth counts differ")
-    with open("report_sites/filtered.tsv") as f:
+    report = Path("report_sites")
+    audit = json.loads((report / "filtered.tsv.audit.json").read_text())
+    with (report / "filtered.tsv").open() as f:
         sites = sum(1 for _ in f) - 1
+    with (report / "filtered.q05.tsv").open() as f:
+        calls = sum(1 for _ in f) - 1
+    if not 0 <= calls <= sites or (sites, calls) != (
+        audit["kept"],
+        audit["significant"],
+    ):
+        raise ValueError(
+            "Candidate and significant site counts disagree with the audit"
+        )
+
     print(
         sys.argv[1],
         c["Raw"],
@@ -94,6 +107,7 @@ def score():
         round(100 * (total - missing) / total, 3),
         c.get("Transcript_Passed", 0) + c["Genome_Passed"],
         sites,
+        calls,
         sep="\t",
     )
 

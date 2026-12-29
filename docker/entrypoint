@@ -3,7 +3,7 @@
 # Entrypoint for LITMUS
 #
 
-printf '%s\n' 'LITMUS | RNA modification analysis from conversion sequencing'
+printf '%s\n' 'LITMUS | DNA and RNA sequencing analysis'
 
 # Set default values
 snake="/pipeline/Snakefile"

@@ -3,7 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .test_background import test_background, test_sparse_site_probabilities, test_multilibrary_gate
+from .test_background import test_partition_names, test_background, test_sparse_site_probabilities, test_multilibrary_gate
 from .test_resolve import test_exact_pair
 from .test_countmut import test_overlap
 from .test_overview import test_overview
@@ -16,6 +16,7 @@ from .test_reports import test_assay_target, test_dependencies, test_reports, te
 
 if __name__ == "__main__":
     test_background()
+    test_partition_names()
     test_sparse_site_probabilities()
     test_multilibrary_gate()
     with TemporaryDirectory() as tmp:

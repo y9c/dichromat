@@ -127,7 +127,7 @@ jobs:
             diff -u <(awk -F '\t' -v s="$sample" '$1 == s' docs/data/by-length.tsv | cut -f2-) <(tail -n +2 "results/$sample/yield.tsv")
           done
 
-      - name: Check mapped fragments and candidate counts
+      - name: Check mapping, candidate and BH-significant counts
         run: diff -u tests/release/expected.tsv results/results.tsv
 
       - name: Create Release
@@ -136,7 +136,6 @@ jobs:
           name: LITMUS ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
           body: |
-            PrismAlign 0.6.18 respects Slurm CPU allocations during BWA3 indexing.
 
             [Download benchmark data · data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz)
 

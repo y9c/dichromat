@@ -100,3 +100,39 @@ def test_multilibrary_gate():
                 assert row["q_a"] is None and not row["Fitted_a"]
             if not include:
                 assert len(out.read_text().splitlines()) == 1
+
+
+def test_partition_names():
+    from src.filter_sites import combine_partitions, fit_counts
+
+    a = pl.DataFrame(
+        {
+            "Depth_A.1-p-1": [11],
+            "Uncon_A.1-p-1": [2],
+            "Depth_Ax1-p-1": [20],
+            "Uncon_Ax1-p-1": [5],
+            "Depth_A.1-p-2": [12],
+            "Uncon_A.1-p-2": [3],
+        }
+    )
+    assert combine_partitions(a).row(0, named=True) == {
+        "Depth_A.1-FTO": 23,
+        "Uncon_A.1-FTO": 5,
+        "Depth_Ax1-FTO": 20,
+        "Uncon_Ax1-FTO": 5,
+    }
+    for bad in [
+        a.drop("Depth_A.1-p-2"),
+        a.drop("Uncon_A.1-p-2"),
+        a.with_columns(
+            pl.lit(1).alias("Depth_A.1-FTO"), pl.lit(1).alias("Uncon_A.1-FTO")
+        ),
+    ]:
+        with np.testing.assert_raises(ValueError):
+            combine_partitions(bad)
+    assert (
+        fit_counts(
+            np.zeros(101), np.r_[np.ones(100), 10000], np.zeros(101, dtype=int), 21
+        )
+        is None
+    )

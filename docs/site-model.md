@@ -10,7 +10,7 @@ estimate the library mean, trinucleotide means and local GC means using a
 Gaussian kernel with a five-percentage-point bandwidth. Each local estimate
 borrows prior depth equivalent to 25 expected retained observations from
 its parent. A factorial moment estimate accounts for residual correlation
-within each position. Sparse libraries with fewer than 100 retained positions
+within each position. Sparse libraries with fewer than 100 covered positions
 or 1,000 effective observations do not receive adjusted calls.
 
 Use a one-sided beta-binomial tail, with the binomial limit under negligible

@@ -138,7 +138,7 @@ FROM python:3.13-slim-trixie AS final
 
 ENV DEBIAN_FRONTEND=noninteractive
 LABEL org.opencontainers.image.title="LITMUS"
-LABEL org.opencontainers.image.description="Library-aware RNA modification analysis from conversion sequencing"
+LABEL org.opencontainers.image.description="Library-aware DNA and RNA sequencing analysis"
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PIPELINE_HOME=/pipeline
 ENV APP_VENV_PATH=/opt/app_venv

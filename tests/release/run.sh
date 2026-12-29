@@ -6,7 +6,7 @@ scripts=$(realpath "$(dirname "$0")")
 out=$(realpath -m "$3")
 mkdir -p "$out"
 (cd "$root" && sha256sum -c SHA256SUMS)
-printf 'sample\traw\tclean\tmapped\tmapped_pct\ttarget\tcandidates\n' > "$out/results.tsv"
+printf 'sample\traw\tclean\tmapped\tmapped_pct\ttarget\tcandidates\tq05\n' > "$out/results.tsv"
 samples=(hp dna ubs etam cam mixed)
 if [[ -n "${LIBRARY:-}" ]]; then
     [[ "$LIBRARY" =~ ^(hp|dna|ubs|etam|cam|mixed)$ ]]
