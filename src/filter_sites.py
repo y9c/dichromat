@@ -9,193 +9,148 @@
 import argparse
 import json
 import logging
-import pickle
-from collections import defaultdict
 
 import numpy as np
 import polars as pl
-from scipy.optimize import curve_fit
-from scipy.special import betainc
-
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
+from scipy.special import betainc, betaln, gammaln
 
 MIN_DEPTH = 10
-MIN_RATIO = 0.1
+MIN_SUPPORT = 2
+GC_BINS = 21
 
 
-def expected_unconverted_rate(x, a, b):
-    return a * np.exp(b * x)
+def beta_tail(x, n, mu, rho):
+    """Sum P(X >= x) directly. Bound remaining mass by a geometric series."""
+    k = 1 / rho - 1
+    a = mu * k
+    b = (1 - mu) * k
+    log_comb = gammaln(n + 1) - gammaln(x + 1) - gammaln(n - x + 1)
+    term = np.exp(log_comb + betaln(x + a, n - x + b) - betaln(a, b))
+    result = term.copy()
+    active = np.flatnonzero(x < n)
+    for j in range(512):
+        if not active.size:
+            break
+        y = x[active] + j
+        left = n[active] - y
+        first = (y + a[active]) / (y + 1)
+        second = left / (left + b[active] - 1)
+        # For b>=1, second decreases and first never exceeds max(first,1).
+        bound = np.maximum(first, 1) * second
+        keep = (term[active] * bound > 1e-12 * result[active] * (1 - bound)) | (
+            bound >= 1
+        )
+        active = active[keep]
+        term[active] *= (first * second)[keep]
+        result[active] += term[active]
+        active = active[left[keep] > 1]
+    if active.size:
+        from scipy.stats import betabinom
+
+        result[active] = betabinom.cdf(
+            n[active] - x[active], n[active], b[active], a[active]
+        )
+    return np.minimum(result, 1.0)
 
 
-def expected_m6A_level(x, c, d, e):
-    return c * np.exp(-d * (x - e) ** 2)
+def fit_counts(u, d, group, size):
+    """Robust empirical null, with partial pooling across motifs and GC bins."""
+    if len(d) < 100 or d.sum() < 1000:
+        return None
 
+    def total(x):
+        return np.bincount(group, weights=x, minlength=size).reshape(-1, GC_BINS)
 
-def combined_function(x, a, b, c, d, e):
-    m = expected_m6A_level(x, c, d, e)
-    return m + (1 - m) * expected_unconverted_rate(x, a, b)
-
-
-def fit_motif(x_data, y_data):
-    # Convert to plain float64 numpy arrays once.  The model functions call
-    # np.exp on x/y, and operating on polars Series triggers a slow
-    # __array_ufunc__ conversion on every call (~20x slower).  numpy float64
-    # arrays give numerically identical results (same exp on same values) while
-    # being far faster.
-    x_data = np.asarray(x_data, dtype=float)
-    y_data = np.asarray(y_data, dtype=float)
-
-    # Check minimum data requirements
-    if len(x_data) < 5:
-        raise ValueError(f"Insufficient data points: {len(x_data)} (minimum 5)")
-    
-    # Initial guesses for a, b in expected_m6A_level
-    initial_guesses_m6A = [0.03, 10, 0.4]
-    # Bounds for a, b to improve fitting
-    bounds_m6A = ([0, 1, 0.25], [0.3, 100, 0.8])
-
-    # Updated initial guesses for a, b in expected_unconverted_rate
-    initial_guesses_unconverted = [0.0001, 8]
-    # Updated bounds for a, b to better constrain the fit
-    bounds_unconverted = ([0, 2], [0.0005, 25])
-
-    # Fit the m6A level using all data points
-    params_m6A, _ = curve_fit(
-        expected_m6A_level,
-        x_data[x_data < 0.5],
-        y_data[x_data < 0.5],
-        p0=initial_guesses_m6A,
-        bounds=bounds_m6A,
-        maxfev=1_000,
-    )
-
-    # Calculate residuals for unconverted rate fitting
-    m6A_level = expected_m6A_level(x_data, *params_m6A)
-    y_residual = y_data - m6A_level
-
-    # Fit the unconverted rate using the residuals
-    params_unconverted, _ = curve_fit(
-        expected_unconverted_rate,
-        x_data,
-        y_residual,
-        p0=initial_guesses_unconverted,
-        bounds=bounds_unconverted,
-        maxfev=1_000,
-    )
-
-    # Use initial fits as prior to fit the combined function again
-    combined_initial_guess = [*params_unconverted, *params_m6A]
-    bounds_combined = (
-        bounds_unconverted[0] + bounds_m6A[0],
-        bounds_unconverted[1] + bounds_m6A[1],
-    )
-    params_combined, _ = curve_fit(
-        combined_function,
-        x_data,
-        y_data,
-        p0=combined_initial_guess,
-        bounds=bounds_combined,
-        maxfev=2_000,
-    )
-
-    return params_combined
+    # Limit individual leverage without discarding evidence at deep positions.
+    w = np.minimum(1.0, 200 / d)
+    prior = (np.dot(w, u) + 0.5) / (np.dot(w, d) + 1)
+    background = np.full(size, prior)
+    rho = 0.0
+    for _ in range(8):
+        last_rho = rho
+        p = background[group]
+        # Exclude upper-tail contamination, retaining ordinary sampling noise.
+        retain = (u == 0) | (betainc(np.maximum(u, 1), d - u + 1, p) >= 1e-4)
+        if rho > 1e-8:
+            tail = ~retain
+            retain[tail] = beta_tail(u[tail], d[tail], p[tail], rho) >= 1e-4
+        a = total(w * u * retain)
+        n = total(w * d * retain)
+        pooled = (a.sum() + 0.5) / (n.sum() + 1)
+        # Prior mass equivalent to 25 expected null observations.
+        strength = 25 / pooled
+        motif = (a.sum(1, keepdims=True) + strength * pooled) / (
+            n.sum(1, keepdims=True) + strength
+        )
+        # Symmetric local smoothing does not impose a direction on GC.
+        dist = np.subtract.outer(np.arange(GC_BINS), np.arange(GC_BINS))
+        kernel = np.exp(-0.5 * dist**2)
+        support = n @ kernel
+        field = (a @ kernel + strength * motif) / (support + strength)
+        delta = np.max(np.abs(background - field.ravel()))
+        background = field.ravel()
+        # Excess factorial variance after accounting for binomial sampling.
+        p = background[group]
+        mask = retain & (d > 1)
+        num = (u - d * p) ** 2 - u * (1 - p) ** 2 - (d - u) * p**2
+        den = d * (d - 1) * p * (1 - p)
+        weight = w * w * mask
+        rho = np.clip(np.dot(weight, num) / max(1.0, np.dot(weight, den)), 0.0, 0.99)
+        if delta < 1e-9 and abs(last_rho - rho) < 1e-9:
+            break
+    if n.sum() < 1000 or retain.sum() < 100:
+        return None
+    return field, support, pooled, float(rho)
 
 
 def calculate_background_fitting(df_sites, libraries, fallback=None):
-    library2background = defaultdict(dict)
-    library2gcfit = defaultdict(dict)
-
-    for library in libraries:
-        logging.info(f"  Calculating background and fitting for {library}")
-        df = (
-            df_sites.lazy().filter(
-                ~(pl.col("Motif3").str.contains("N"))
-                & (pl.col(f"Depth_{library}") >= 1)
-                & (pl.col(f"Depth_{library}") < 100_000)
-            )
-            # Sum integer hundredths so parallel reductions and library
-            # versions cannot perturb the inputs to nonlinear fitting.
-            .select(
-                "Motif3",
-                GC=(pl.col("GC") * 100).round().cast(pl.Int64),
-                Ratio=((pl.col(f"Uncon_{library}") / pl.col(f"Depth_{library}"))
-                       * 100).round(mode="half_to_even").cast(pl.Int64),
-            )
-            .group_by(
-                "Motif3",
-                GC_bin=pl.when(pl.col("GC") > 80).then(100)
-                .when(pl.col("GC") < 20).then(0).otherwise(pl.col("GC")),
-            )
-            .agg(pl.col("GC").sum(), pl.col("Ratio").sum(), Count=pl.len())
-            .with_columns(pl.col("GC", "Ratio") / (pl.col("Count").cast(pl.Int64) * 100))
-            .sort("Motif3", "GC")
-            .collect()
+    estimates = {}
+    if fallback is None:
+        fallback = {}
+    labels, ix = np.unique(df_sites["Motif3"].to_numpy(), return_inverse=True)
+    gc = np.rint(df_sites["GC"].to_numpy() * 20).astype(int)
+    for lib in libraries:
+        u = df_sites[f"Uncon_{lib}"].fill_null(0).to_numpy().astype(float)
+        d = df_sites[f"Depth_{lib}"].fill_null(0).to_numpy().astype(float)
+        if (
+            np.any((u < 0) | (u > d) | (d < 0))
+            or df_sites.select(
+                ((pl.col(f"Depth_{lib}") > 0) & pl.col(f"Uncon_{lib}").is_null()).any()
+            ).item()
+        ):
+            raise ValueError(f"Invalid counts for {lib}")
+        valid = d > 0
+        fit = fit_counts(
+            u[valid], d[valid], (ix * GC_BINS + gc)[valid], len(labels) * GC_BINS
         )
-
-        for (m,), df2 in df.group_by("Motif3", maintain_order=True):
-            df2 = df2.sort("GC").select("GC", "Ratio", "Count")
-            x, y, z = df2["GC"], df2["Ratio"], df2["Count"]
-            library2background[library][m] = (x, y, z)
-            
-            # Data quality checks before fitting
-            x_list = x.to_list()
-            y_list = y.to_list()
-            skip_reason = None
-            
-            if len(x_list) < 5:
-                skip_reason = f"insufficient data ({len(x_list)} < 5)"
-            else:
-                y_array = np.array(y_list)
-                y_min, y_max = np.min(y_array), np.max(y_array)
-                y_range = y_max - y_min
-                y_mean = np.mean(y_array)
-                
-                if y_range < 1e-10:
-                    skip_reason = "no variance in data"
-                elif y_mean > 0 and y_range / y_mean < 0.05:
-                    skip_reason = "insufficient variation"
-                elif len(set(x_list)) < 3:
-                    skip_reason = "insufficient unique GC values"
-            
-            if skip_reason:
-                logging.info(f"    Skipping fit for motif {m}: {skip_reason}")
-                if fallback is not None:
-                    fallback[library].append(m)
-                library2gcfit[library][m] = [0.0001, 8, 0.03, 10, 0.4]
-                continue
-            
-            try:
-                library2gcfit[library][m] = fit_motif(
-                    pl.Series(x_list), pl.Series(y_list)
-                )
-            except Exception as e:
-                logging.warning(f"    Failed to fit motif {m} for {library}: {e}")
-                if fallback is not None:
-                    fallback[library].append(m)
-                library2gcfit[library][m] = [0.0001, 8, 0.03, 10, 0.4]  # Fallback
-
-    return library2background, library2gcfit
+        if fit is None:
+            fallback[lib] = labels.tolist()
+            estimates[lib] = {}
+            continue
+        field, support, pooled, rho = fit
+        estimates[lib] = dict(
+            pooled=pooled,
+            rho=rho,
+            background=dict(zip(labels.tolist(), field.tolist())),
+            support=dict(zip(labels.tolist(), support.tolist())),
+        )
+    return estimates
 
 
-def validate_site_vectorized(u, d, b):
-    # Most loci fail the depth or fraction gate. Fit only eligible rows.
-    p_vals = np.ones_like(d, dtype=float)
-    indices = np.flatnonzero(d > MIN_DEPTH)
-    if not indices.size:
-        return p_vals
-    ratio = u[indices] / d[indices]
-    background = np.maximum(0.0001, b[indices])
-    keep = (ratio >= MIN_RATIO) & (ratio > background)
-    indices = indices[keep]
-    if not indices.size:
-        return p_vals
-    u, d, b = u[indices], d[indices], background[keep]
-
-    # Exact one-sided binomial tail, including the observed count.
-    p_vals[indices] = betainc(u, d - u + 1, b)
-    return p_vals
+def validate_site_vectorized(u, d, b, rho=0.0):
+    p = np.ones(len(d))
+    eligible = (d > MIN_DEPTH) & (u >= MIN_SUPPORT) & (u > d * b) & np.isfinite(b)
+    i = np.flatnonzero(eligible)
+    if not i.size:
+        return p
+    x, n, mu = u[i], d[i], b[i]
+    if rho < 1e-8:
+        p[i] = betainc(x, n - x + 1, np.maximum(mu, 1e-12))
+    else:
+        p[i] = beta_tail(x, n, mu, rho)
+    if not np.isfinite(p).all():
+        raise ValueError("Non-finite tail probability")
+    return np.clip(p, 0.0, 1.0)
 
 
 def adjust_bh(p, family_size):
@@ -222,20 +177,23 @@ if __name__ == "__main__":
     output_file = args.output
 
     logging.info("Reading input file")
-    
+
     # First, peek at the file to get column names for schema overrides
     df_test = pl.read_csv(input_file, separator="\t", has_header=True, n_rows=5)
-    
+
     # Build schema overrides - ensure Depth_* and Uncon_* columns are numeric
     schema_overrides = {"Chrom": pl.Utf8, "GenePos": pl.Utf8, "GeneName": pl.Utf8}
     for col in df_test.columns:
         if col.startswith("Depth_") or col.startswith("Uncon_"):
             schema_overrides[col] = pl.Int64
-    
+
     # Get list of numeric columns to cast
-    numeric_cols = [col for col in df_test.columns 
-                   if col.startswith("Depth_") or col.startswith("Uncon_")]
-    
+    numeric_cols = [
+        col
+        for col in df_test.columns
+        if col.startswith("Depth_") or col.startswith("Uncon_")
+    ]
+
     df_sites = (
         pl.scan_csv(
             input_file,
@@ -253,18 +211,25 @@ if __name__ == "__main__":
                 pl.concat_str(
                     pl.col("Motif").str.slice(4, 10),
                     pl.col("Motif").str.slice(17, 10),
-                ).str.count_matches("[GCgc]") / 20
+                ).str.count_matches("[GCgc]")
+                / 20
             ).round(2),
         )
-        .filter((pl.col("Strand") != ".") & ~(pl.col("Motif3").str.contains("N")))
+        .filter(
+            (pl.col("Strand") != ".") & pl.col("Motif3").str.contains("^[ACGU]{3}$")
+        )
         .collect()
     )
-    
+
     # Explicitly cast numeric columns to ensure correct types (handles empty files)
     if numeric_cols:
-        df_sites = df_sites.with_columns([
-            pl.col(col).cast(pl.Int64) for col in numeric_cols if col in df_sites.columns
-        ])
+        df_sites = df_sites.with_columns(
+            [
+                pl.col(col).cast(pl.Int64)
+                for col in numeric_cols
+                if col in df_sites.columns
+            ]
+        )
 
     _samples_with_fto = list(
         set(
@@ -285,25 +250,46 @@ if __name__ == "__main__":
                 pl.sum_horizontal(pl.col(f"^Uncon_{s}-p-.*$")).alias(f"Uncon_{s}-FTO")
                 for s in _samples_with_fto
             ]
-        ).drop(pl.selectors.contains("-p-") & pl.selectors.starts_with("Depth_", "Uncon_"))
+        ).drop(
+            pl.selectors.contains("-p-") & pl.selectors.starts_with("Depth_", "Uncon_")
+        )
 
     libraries = [c.removeprefix("Depth_") for c in df_sites.columns if "Depth_" in c]
-    
-    audit = {"eligible": len(df_sites), "depth": 0, "fraction": 0, "kept": 0,
-             "min_depth": MIN_DEPTH, "min_ratio": MIN_RATIO}
+
+    audit = {
+        "eligible": len(df_sites),
+        "depth": 0,
+        "fraction": 0,
+        "kept": 0,
+        "min_depth": MIN_DEPTH,
+        "min_support": MIN_SUPPORT,
+    }
 
     def write_audit():
         with open(output_file + ".audit.json", "w") as f:
             json.dump(audit, f)
 
     q_output = output_file.removesuffix(".tsv") + ".q05.tsv"
+    model_path = output_file.removesuffix(".tsv") + ".background.json"
     if not libraries or df_sites.is_empty():
-        audit.update(tested=dict.fromkeys(libraries, 0), significant=0,
-                     bh_by_library=dict.fromkeys(libraries, 0), fallback_motifs={})
-        empty = df_sites.head(0).with_columns([
-            pl.lit(None, dtype=pl.Boolean if key == "Fitted" else pl.Float64).alias(f"{key}_{lib}")
-            for lib in libraries for key in ("Background", "Ratio", "p", "Fitted", "q")
-        ])
+        with open(model_path, "w") as f:
+            json.dump({}, f)
+
+        audit.update(
+            tested=dict.fromkeys(libraries, 0),
+            significant=0,
+            bh_by_library=dict.fromkeys(libraries, 0),
+            fallback_motifs={},
+        )
+        empty = df_sites.head(0).with_columns(
+            [
+                pl.lit(None, dtype=pl.Boolean if key == "Fitted" else pl.Float64).alias(
+                    f"{key}_{lib}"
+                )
+                for lib in libraries
+                for key in ("Background", "Ratio", "p", "Fitted", "q")
+            ]
+        )
         for dest in (output_file, q_output):
             empty.write_csv(dest, separator="\t")
         write_audit()
@@ -312,35 +298,34 @@ if __name__ == "__main__":
     logging.info(f"Processing {len(df_sites)} sites for libraries: {libraries}")
     logging.info("Calculating background and fitting")
     fallback = {lib: [] for lib in libraries}
-    library2background, library2gcfit = calculate_background_fitting(df_sites, libraries, fallback)
+    models = calculate_background_fitting(df_sites, libraries, fallback)
     audit["fallback_motifs"] = fallback
-    
-    pickle.dump(
-        library2background, open(args.output.removesuffix(".tsv") + ".background.pkl", "wb")
-    )
-    pickle.dump(library2gcfit, open(args.output.removesuffix(".tsv") + ".params.pkl", "wb"))
-    
-    df_ft = pl.DataFrame(
-        [
-            (f"Background_{k}", m, round(i, 2), np.clip(expected_unconverted_rate(i, *v2[:2]), 0.0001, 1.0))
-            for i in np.arange(0, 1.01, 0.01) # More fine-grained GC
-            for k, v in library2gcfit.items()
-            for m, v2 in v.items()
-        ],
-        orient="row",
-        schema={
-            "library": pl.String,
-            "Motif3": pl.String,
-            "GC": pl.Float64,
-            "bg": pl.Float64,
-        },
-    ).pivot(index=["Motif3", "GC"], on="library", values="bg")
 
+    audit["model"] = {
+        k: {name: m[name] for name in ("pooled", "rho") if name in m}
+        for k, m in models.items()
+    }
+    with open(model_path, "w") as f:
+        json.dump(models, f, allow_nan=False)
+    df_ft = pl.DataFrame(
+        {"Motif3": sorted(df_sites["Motif3"].unique().to_list())}
+    ).join(pl.DataFrame({"GC": [i / 20 for i in range(21)]}), how="cross")
+    for lib, model in models.items():
+        lookup = model.get("background", {})
+        df_ft = df_ft.with_columns(
+            pl.Series(
+                f"Background_{lib}",
+                [
+                    lookup[m][round(gc * 20)] if m in lookup else None
+                    for m, gc in df_ft.select("Motif3", "GC").iter_rows()
+                ],
+                dtype=pl.Float64,
+            )
+        )
     logging.info("Combining background statistics and validating sites")
     deep = [pl.col(f"Depth_{lib}") > MIN_DEPTH for lib in libraries]
     supported = [
-        ok & (pl.col(f"Uncon_{lib}") / pl.col(f"Depth_{lib}") >= MIN_RATIO)
-        for ok, lib in zip(deep, libraries)
+        ok & (pl.col(f"Uncon_{lib}") >= MIN_SUPPORT) for ok, lib in zip(deep, libraries)
     ]
     candidates = pl.any_horizontal(supported)
     audit["depth"] = df_sites.select(pl.any_horizontal(deep).sum()).item()
@@ -360,22 +345,35 @@ if __name__ == "__main__":
         valid = (d > MIN_DEPTH) & np.isfinite(b) & np.isfinite(u)
         if np.any(valid & ((u < 0) | (u > d))):
             raise ValueError(f"Invalid unconverted count for {lib}")
-        p = validate_site_vectorized(u, d, b)
+        p = validate_site_vectorized(u, d, b, models[lib].get("rho", 0.0))
         fitted = ~df_sites["Motif3"].is_in(fallback[lib]).to_numpy() & np.isfinite(b)
-        q = adjust_bh(np.where(fitted, p, 1.), family[lib])
+        q = adjust_bh(np.where(fitted, p, 1.0), family[lib])
         q[~fitted] = np.nan
         audit["bh_by_library"][lib] = int((q <= 0.05).sum())
         p[~valid] = np.nan
         q[~valid] = np.nan
         df_sites = df_sites.with_columns(
-            (pl.col(f"Uncon_{lib}") / pl.col(f"Depth_{lib}").replace(0, None)).alias(f"Ratio_{lib}"),
+            (pl.col(f"Uncon_{lib}") / pl.col(f"Depth_{lib}").replace(0, None)).alias(
+                f"Ratio_{lib}"
+            ),
             pl.Series(f"p_{lib}", p, nan_to_null=True),
             pl.Series(f"Fitted_{lib}", fitted),
             pl.Series(f"q_{lib}", q, nan_to_null=True),
         )
-    retained = df_sites.filter(pl.any_horizontal([pl.col(f"p_{lib}") < 1 for lib in libraries]))
+    # Candidate reporting is separate from the full BH family.
+    retained = df_sites.filter(
+        pl.any_horizontal(
+            [
+                (pl.col(f"Depth_{lib}") > MIN_DEPTH)
+                & ((pl.col(f"p_{lib}") <= 0.05) | (pl.col(f"Ratio_{lib}") >= 0.1))
+                for lib in libraries
+            ]
+        )
+    )
     audit["kept"] = len(retained)
-    hits = retained.filter(pl.any_horizontal([pl.col(f"q_{lib}") <= 0.05 for lib in libraries]))
+    hits = retained.filter(
+        pl.any_horizontal([pl.col(f"q_{lib}") <= 0.05 for lib in libraries])
+    )
     audit["significant"] = len(hits)
     hits.write_csv(q_output, separator="\t")
     retained.write_csv(output_file, separator="\t")
