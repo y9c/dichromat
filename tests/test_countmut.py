@@ -6,10 +6,15 @@ import pysam
 
 
 def test_overlap(tmp_path):
+    for yc, zc in ((0, 7), (7, 0)):
+        _check_tags(tmp_path, yc, zc)
+
+
+def _check_tags(tmp_path, yc, zc):
     ref = tmp_path / "ref.fa"
     ref.write_text(">chr1\n" + "C" * 200 + "\n")
     pysam.faidx(str(ref))
-    bam = tmp_path / "pair.bam"
+    bam = tmp_path / f"pair-{yc}.bam"
     with pysam.AlignmentFile(
         bam, "wb", header={"SQ": [{"SN": "chr1", "LN": 200}]}
     ) as out:
@@ -26,11 +31,11 @@ def test_overlap(tmp_path):
             read.cigarstring = cigar
             read.query_sequence = "C" * 30
             read.query_qualities = [35] * 30
-            read.set_tags([("NS", 0), ("Yf", 5), ("Zf", 1), ("Yc", 0), ("Zc", 7)])
+            read.set_tags([("NS", 0), ("Yf", 5), ("Zf", 1), ("Yc", yc), ("Zc", zc)])
             out.write(read)
     pysam.index(str(bam))
     for engine in ("pileup", "auto", "read-walk"):
-        result = tmp_path / f"{engine}.tsv"
+        result = tmp_path / f"{engine}-{yc}.tsv"
         subprocess.run(
             [
                 "countmut",
