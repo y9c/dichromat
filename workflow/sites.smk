@@ -130,11 +130,8 @@ rule motif_rate:
 rule join_pileup:
     input:
         # The {reftype} wildcard comes from the output; expand over samples.
-        expand(
-            INTERNALDIR / f"pileup/per_sample/{{sample}}.{{reftype}}.tsv.gz",
-            sample=SAMPLE2DATA.keys(),
-            reftype=SITE_REFTYPES,
-        ),
+        [INTERNALDIR / f"pileup/per_sample/{sample}.{{reftype}}.tsv.gz"
+         for sample in SAMPLE2DATA],
     output:
         INTERNALDIR / f"pileup/{{reftype}}.parquet",
     params:

@@ -71,3 +71,56 @@ def test_merge_batches():
         assert len(rows) == 20001
         assert rows[8193]["GeneName"] == "tx"
         assert rows[8193]["Depth_s"] == "3"
+
+
+def test_pileup_inputs():
+    from src.merge_samples import merge_to_parquet
+
+    for files, names, flags in [
+        (["a", "b"], ["s"], [1]),
+        (["a", "b"], ["s", "t"], [1]),
+        (["a", "b"], ["s", "s"], [1, 1]),
+    ]:
+        try:
+            merge_to_parquet(files, names, flags, "unused.parquet")
+        except ValueError:
+            continue
+        raise AssertionError("Invalid sample binding was accepted")
+
+
+def test_reference_pileups():
+    from shutil import which
+
+    if not which("snakemake"):
+        import unittest
+        raise unittest.SkipTest("Snakemake is required for the workflow test")
+    root = Path(__file__).resolve().parents[1]
+    source = (root / "workflow/sites.smk").read_text()
+    rule = source[source.index("rule join_pileup:"):source.index("rule merge_sites:")]
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        inputs = work / "pileup/per_sample"
+        inputs.mkdir(parents=True)
+        for ref, depth in [("genes", 20), ("genome", 40)]:
+            for sample, extra in [("a", 1), ("b", 2)]:
+                with gzip.open(inputs / f"{sample}.{ref}.tsv.gz", "wt") as f:
+                    print("chrom\tpos\tstrand\tmotif\tu0\tu1\tm0\tm1", file=f)
+                    print(ref, 1, "+", "AAA", 0, extra, 0, depth, sep="\t", file=f)
+        (work / "Snakefile").write_text(f"""
+from pathlib import Path
+from types import SimpleNamespace
+PATH = SimpleNamespace(merge_samples="{sys.executable} {root}/src/merge_samples.py")
+INTERNALDIR = Path(".")
+BENCHDIR = Path("bench")
+SAMPLE2DATA = dict(a=None, b=None)
+SITE_REFTYPES = ["genes", "genome"]
+SKIP_SAMPLES = []
+{rule}
+""")
+        subprocess.run(["snakemake", "--cores", "1", "pileup/genes.parquet",
+                        "pileup/genome.parquet"], cwd=work, check=True)
+        for ref, depth in [("genes", 20), ("genome", 40)]:
+            table = duckdb.read_parquet(str(work / f"pileup/{ref}.parquet"))
+            assert table.project("Chrom, Depth_a, Depth_b").fetchall() == [
+                (ref, depth + 1, depth + 2)
+            ]

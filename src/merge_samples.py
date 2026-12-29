@@ -70,6 +70,10 @@ def file_relation(con, path, n):
 
 
 def merge_to_parquet(files, names, requires, output_file, min_depth=3):
+    if not files or len(files) != len(names) or len(files) != len(requires):
+        raise ValueError("Expected one pileup and one required flag per sample")
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate sample names in pileup merge")
     con = duckdb.connect(config={"threads": int(os.environ.get("OMP_NUM_THREADS", 4))})
     # required samples first (matches the polars join order)
     ordered = sorted(zip(files, names, requires), key=lambda x: -x[2])
