@@ -1,91 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 848 310" width="848" height="310" role="img" aria-labelledby="title desc">
-<title id="title">LITMUS</title>
-<desc id="desc">A broad strip turns blue in a beaker marked base. A short duplex opens into a single strand and continues as a quantitative trace on paper.</desc>
-<defs>
-<linearGradient id="water" x2="1" y2=".3"><stop stop-color="#a3e2de"/><stop offset=".56" stop-color="#d2f4ee"/><stop offset="1" stop-color="#9cdada"/></linearGradient>
-<linearGradient id="sheet" x2=".6" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#f0f7fa"/></linearGradient>
-<clipPath id="strip"><rect x="-38" y="-151" width="76" height="207" rx="8"/></clipPath></defs>
-<rect width="848" height="310" rx="20" fill="white"/>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
-<rect x="618" y="82" width="194" height="188" rx="12" fill="#e0edf1"/>
-<path d="M619 66H747L799 118V244Q799 255 788 255H619Q608 255 608 244V77Q608 66 619 66Z" stroke="#153653" stroke-width="4" fill="url(#sheet)"/>
-<path d="M747 66V107Q747 118 758 118H799" stroke="#153653" stroke-width="4" fill="#c1e2ec"/>
-<path d="M634 92H689M634 106H666" stroke="#a9c9d2" stroke-width="4" fill="none"/>
-<path d="M636 216v9" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M646 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M656 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M666 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M676 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M686 216v9" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M696 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M706 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M716 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M726 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M736 216v9" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M746 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M756 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M766 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M776 216v4" stroke="#829faf" stroke-width="2" fill="none"/>
-<path d="M634 216H776" stroke="#aec9d3" stroke-width="2" fill="none"/>
-<path d="M269 146V202" stroke="#8066bc" stroke-width="9" fill="none"/>
-<path d="M284 153V195" stroke="#ce5270" stroke-width="9" fill="none"/>
-<path d="M299 167V181" stroke="#007f81" stroke-width="9" fill="none"/>
-<path d="M314 183V165" stroke="#3467c8" stroke-width="9" fill="none"/>
-<path d="M329 196V152" stroke="#ce5270" stroke-width="9" fill="none"/>
-<path d="M344 202V146" stroke="#3467c8" stroke-width="9" fill="none"/>
-<path d="M359 196V152" stroke="#007f81" stroke-width="9" fill="none"/>
-<path d="M374 183V165" stroke="#3467c8" stroke-width="9" fill="none"/>
-<path d="M389 166V182" stroke="#007f81" stroke-width="9" fill="none"/>
-<path d="M404 153V195" stroke="#3467c8" stroke-width="9" fill="none"/>
-<path d="M419 146V202" stroke="#007f81" stroke-width="9" fill="none"/>
-<path d="M220 209C241 209 244 202 269 202C300 202 313 146 344 146S389 202 419 202C450 202 454 240 498 240" stroke="#8fc5ce" stroke-width="9" fill="none"/>
-<path d="M223 171C242 171 241 146 269 146C300 146 313 202 344 202S389 146 419 146C462 146 477 111 505 113S550 190 594 190H625" stroke="#007f81" stroke-width="9" fill="none"/>
-<path d="M331 151Q344 141 357 151" stroke="#8fc5ce" stroke-width="9" fill="none"/>
-<path d="M443 142l6 16" stroke="#3467c8" stroke-width="7" fill="none"/>
-<path d="M464 131l9 15" stroke="#8066bc" stroke-width="7" fill="none"/>
-<path d="M484 119l6 16" stroke="#3467c8" stroke-width="7" fill="none"/>
-<path d="M505 113l0 18" stroke="#007f81" stroke-width="7" fill="none"/>
-<path d="M524 122l-11 13" stroke="#3467c8" stroke-width="7" fill="none"/>
-<path d="M540 142l-14 9" stroke="#8066bc" stroke-width="7" fill="none"/>
-<path d="M556 163l-11 13" stroke="#3467c8" stroke-width="7" fill="none"/>
-<path d="M573 182l-7 15" stroke="#007f81" stroke-width="7" fill="none"/>
-<path d="M445 209l8 -13" stroke="#84b8c3" stroke-width="6" fill="none"/>
-<path d="M463 224l8 -13" stroke="#84b8c3" stroke-width="6" fill="none"/>
-<path d="M483 236l8 -13" stroke="#84b8c3" stroke-width="6" fill="none"/>
-<path d="M598 190H628C645 190 644 156 653 156S659 190 674 190S685 124 697 124S705 190 720 190S733 149 742 149S748 190 765 190H779" stroke="#007f81" stroke-width="5" fill="none"/>
-<circle cx="653" cy="156" r="5" fill="#3467c8"/>
-<circle cx="697" cy="124" r="5" fill="#3467c8"/>
-<circle cx="742" cy="149" r="5" fill="#3467c8"/>
-<path d="M65 284H221" stroke="#e0edf1" stroke-width="9" fill="none"/>
-<path d="M42 106H230L215 252Q212 279 185 279H93Q68 279 65 254Z" stroke="#153653" stroke-width="5" fill="#f6fafc"/>
-<path d="M55 167Q92 154 137 166T219 165L210 252Q208 274 185 274H93Q72 274 70 251Z" stroke="none" stroke-width="0" fill="url(#water)"/>
-<g transform="translate(151 164) rotate(22)" clip-path="url(#strip)">
-<rect x="-38" y="-151" width="76" height="49" rx="0" fill="#ce5270"/>
-<rect x="-38" y="-101" width="76" height="49" rx="0" fill="#ae5da1"/>
-<rect x="-38" y="-51" width="76" height="49" rx="0" fill="#8066bc"/>
-<rect x="-38" y="-1" width="76" height="53" rx="0" fill="#3467c8"/>
-<path d="M-38 -139h18" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -124h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -109h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -94h18" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -79h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -64h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -49h18" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -34h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -19h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 -4h18" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 11h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 26h8" stroke="white" stroke-width="2.4" fill="none"/>
-<path d="M-38 41h18" stroke="white" stroke-width="2.4" fill="none"/>
-</g>
-<text x="141" y="256" text-anchor="middle" fill="#153653" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="33" letter-spacing="1">base</text>
-<path d="M31 99L47 110H232Q241 110 241 99H219M134 99H31" stroke="#153653" stroke-width="5" fill="none"/>
-<path d="M55 130h13" stroke="#153653" stroke-width="3" fill="none"/>
-<path d="M58 146h7" stroke="#153653" stroke-width="3" fill="none"/>
-<path d="M61 162h13" stroke="#153653" stroke-width="3" fill="none"/>
-<path d="M64 178h7" stroke="#153653" stroke-width="3" fill="none"/>
-<path d="M67 194h13" stroke="#153653" stroke-width="3" fill="none"/>
-<circle cx="91" cy="187" r="5" fill="white"/>
-<circle cx="101" cy="202" r="3" fill="white"/>
-<circle cx="188" cy="192" r="4" fill="white"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 222" width="660" height="222" role="img" aria-labelledby="title desc">
+  <title id="title">LITMUS</title>
+  <desc id="desc">A litmus strip turns blue in a beaker marked base. A short duplex opens into a single strand that traces three peaks on paper.</desc>
+  <defs>
+    <linearGradient id="solution" x2="0" y2="1">
+      <stop stop-color="#b9efe5"/><stop offset="1" stop-color="#7ed6cc"/>
+    </linearGradient>
+    <linearGradient id="strand">
+      <stop stop-color="#119d99"/><stop offset=".66" stop-color="#128c9e"/><stop offset="1" stop-color="#187f99"/>
+    </linearGradient>
+    <clipPath id="paper"><rect width="60" height="159" rx="7"/></clipPath>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M471 57Q471 46 482 46H600L643 89V178Q643 189 632 189H482Q471 189 471 178Z" fill="#f4fafb" stroke="#6492a6" stroke-width="3.5"/>
+    <path d="M600 46V80Q600 89 609 89H643" fill="#c6e7ec" stroke="#6492a6" stroke-width="3.5"/>
+    <path d="M494 69H546M494 80H522" stroke="#afcfd8" stroke-width="4"/>
+    <path d="M494 164H621M500 164v5M537 164v5M574 164v5M611 164v5" stroke="#83acbf" stroke-width="2.3"/>
+    <g stroke-width="7">
+      <path d="M203 104V145M270 99V149M338 100V148M403 87l6 20" stroke="#5676c8"/>
+      <path d="M216 111V138M283 101V147M351 98V146M419 86v20" stroke="#9970b6"/>
+      <path d="M257 105V143M324 108V141M365 101V147M435 92l-8 16" stroke="#dc697a"/>
+      <path d="M190 102V147M296 112V135M379 98l7 16M450 106l-13 12" stroke="#39b7ae"/>
+    </g>
+    <path d="M162 149C197 149 203 154 236 123S281 86 311 123S348 144 372 155Q389 165 407 164" stroke="#80c1cc" stroke-width="8"/>
+    <path d="M162 102C202 102 207 95 236 123S279 165 311 123S352 108 382 96S425 73 448 105Q468 144 490 144" stroke="url(#strand)" stroke-width="9"/>
+    <path d="M489 144H496C511 144 506 117 516 117S523 144 535 144C550 144 546 91 558 91S566 144 581 144C593 144 591 111 600 111S607 144 620 144Z" fill="#c8efea"/>
+    <path d="M489 144H496C511 144 506 117 516 117S523 144 535 144C550 144 546 91 558 91S566 144 581 144C593 144 591 111 600 111S607 144 620 144" stroke="#187f99" stroke-width="5.5"/>
+    <circle cx="558" cy="91" r="5" fill="#466ac6"/>
+    <path d="M14 67H176L168 79L156 181Q153 206 130 206H62Q39 206 36 181L24 79Z" fill="#eef9fb" stroke="#537e95" stroke-width="4.5"/>
+    <path d="M34 122Q57 114 93 123T158 122L151 180Q149 201 130 201H62Q43 201 41 180Z" fill="url(#solution)"/>
+    <g transform="translate(123 5) rotate(21)">
+      <g clip-path="url(#paper)">
+        <path fill="#df6679" d="M0 0H60V40H0Z"/>
+        <path fill="#b75e97" d="M0 39H60V80H0Z"/>
+        <path fill="#8264bc" d="M0 79H60V120H0Z"/>
+        <path fill="#426bca" d="M0 119H60V159H0Z"/>
+        <path stroke="#fff" stroke-width="2.5" d="M0 14h12M0 25h6M0 54h12M0 65h6M0 94h12M0 105h6M0 134h12M0 145h6"/>
+      </g>
+    </g>
+    <path d="M24 79H168M38 92h13M40 102h7M41 112h10" stroke="#537e95" stroke-width="4"/>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle">
+      <text x="96" y="188" font-size="28" fill="#174761">base</text>
+      <text x="230" y="46" font-size="19" letter-spacing="2" fill="#168c94">LITMUS</text>
+    </g>
+  </g>
+</svg>

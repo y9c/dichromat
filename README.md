@@ -1,7 +1,7 @@
 # LITMUS
 
 <p align="center">
-  <img src="docs/figures/litmus.svg" width="680" alt="A litmus strip turns blue in a base. A DNA duplex opens into a single strand and a quantitative trace.">
+  <img src="docs/figures/litmus.svg" width="400" alt="A litmus strip turns blue in a base. A DNA duplex opens into a single strand and a quantitative trace.">
 </p>
 
 Run DNA and RNA sequencing workflows from FASTQ to an indexed genome BAM and an interactive QC report. For conversion assays, LITMUS also quantifies strand-specific signals at individual sites.
