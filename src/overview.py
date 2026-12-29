@@ -465,7 +465,7 @@ def render(root, base, runs, bodies, styles, script, stamp):
                 [
                     ("Eligible", a["eligible"]),
                     (f"Depth >{a['min_depth']}", a["depth"]),
-                    (f"Fraction ≥{a['min_ratio']:.0%}", a["fraction"]),
+                    (f"Unconverted ≥{a['min_support']}" if "min_support" in a else f"Fraction ≥{a['min_ratio']:.0%}", a["fraction"]),
                     ("Retained", a["kept"]),
                     *([("BH q ≤ 0.05", a["significant"])] if "significant" in a else []),
                 ],

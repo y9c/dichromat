@@ -180,7 +180,7 @@ rule merge_sites:
 rule filter_sites:
     """Filter the raw sites table with a GC-background statistical model.
 
-    Fit motif and GC background. Report one-sided binomial probabilities
+    Fit motif and GC background. Report one-sided beta-binomial probabilities
     and BH-adjusted values per library alongside the candidate screen.
     """
     input:
@@ -188,6 +188,7 @@ rule filter_sites:
     output:
         fl="report_sites/filtered.tsv",
         audit="report_sites/filtered.tsv.audit.json",
+        model="report_sites/filtered.background.json",
         hits="report_sites/filtered.q05.tsv",
     threads: 4
     benchmark:
