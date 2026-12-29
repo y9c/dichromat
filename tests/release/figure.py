@@ -1,33 +1,48 @@
 """Render the release benchmark without any plotting dependencies."""
 
+from html import escape
 import csv
 import os
 import sys
 from pathlib import Path
 
-root = Path(sys.argv[1])
-cores = int(sys.argv[2])
+docs = Path(__file__).resolve().parents[2] / "docs"
+readme = sys.argv[1:] == ["--readme"]
+root = docs / "figures" if readme else Path(sys.argv[1])
+cores = 4 if readme else int(sys.argv[2])
+
+
+def table(path):
+    with path.open() as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
 version = Path(__file__).resolve().parents[2].joinpath("VERSION").read_text().strip()
 version = os.getenv("SIF_TAG", version).removeprefix("v")
 ink, muted, teal = "#17354a", "#526f80", "#007e78"
 extra = 72
-replay_file = Path(__file__).resolve().parents[2] / "docs/data/replay.tsv"
-with replay_file.open() as f:
-    replay = next(
-        (r for r in csv.DictReader(f, delimiter="\t") if r["version"] == version), None
-    )
-height = 765 + extra + (137 if replay else 0)
+if readme:
+    (replay,) = table(docs / "data/replay.tsv")
+    sweep = table(docs / "data/replay-lengths.tsv")
+    archive = {r["sample"]: r for r in table(docs / "data/benchmark.tsv")}
+    lengths = table(docs / "data/by-length.tsv")
+    if any(
+        r["version"] != version or r["inputs"] != replay["inputs"]
+        for r in [replay, *sweep]
+    ) or [int(r["nt"]) for r in sweep] != list(range(30, 121, 10)):
+        raise ValueError("Incomplete or mismatched chr22 replay")
+height = 958 if readme else 765 + extra
 svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="{height}" viewBox="0 0 1390 {height}">',
     "<title>LITMUS mapping yield, resources and paired-end simulation accuracy</title>",
-    "<desc>Heatmap of target mapping by clean read length. Simulation precision and recall below use the original length and both mates.</desc>",
+    "<desc>Heatmap of target mapping by clean read length. Paired mapping by read length and site detection by depth and fraction.</desc>",
     f'<rect width="1390" height="{height}" fill="white" rx="16"/>',
 ]
 
 
 def label(x, y, s, size=18, color=ink, bold=False, anchor="start"):
     svg.append(
-        f'<text x="{x}" y="{y}" font-family="Arial, sans-serif" font-size="{size}" font-weight="{700 if bold else 400}" fill="{color}" text-anchor="{anchor}">{s}</text>'
+        f'<text x="{x}" y="{y}" font-family="Arial, sans-serif" font-size="{size}" font-weight="{700 if bold else 400}" fill="{color}" text-anchor="{anchor}">{escape(str(s))}</text>'
     )
 
 
@@ -57,7 +72,7 @@ libraries = [
     ("ubs", "m5C-UBS-seq", "BS"),
     ("etam", "m6A-eTAM-seq", "CAM"),
     ("cam", "m6A-CAM-seq", "CAM"),
-    ("mixed", "Simulation", "CAM"),
+    ("mixed", "chr22 sim." if readme else "Simulation", "CAM"),
 ]
 
 
@@ -66,6 +81,11 @@ def paired(key):
 
 
 def resources(key):
+    if readme:
+        row = replay if key == "mixed" else archive[key]
+        return 1_000_000 * float(row["seconds"]) / (
+            int(row["inputs" if key == "mixed" else "raw"]) * (2 if paired(key) else 1)
+        ), int(row["max_rss_kib"])
     sample = root / key
     fields = (sample / "stats.tsv").read_text().strip().split("\t")
     if fields[0] != key:
@@ -93,7 +113,15 @@ for i, v in enumerate(i / 7 for i in range(8)):
 label(778, 102, "0", 16, muted, False, "end")
 label(970, 102, "100", 16, muted)
 for i in range(13):
-    label(250 + 61 * i, 135, f"{20 + 10 * i}–{29 + 10 * i}", 14, muted, True, "middle")
+    label(
+        250 + 61 * i,
+        135,
+        ("<30" if i == 0 else "≥140" if i == 12 else f"{20 + 10 * i}–{29 + 10 * i}"),
+        14,
+        muted,
+        True,
+        "middle",
+    )
 icons = [
     ("s / 1M reads", 1100, "#bc632e", "M0 -9a10 10 0 1 0 .01 0 M0 -5v6l5 2 M-3 -13h6"),
     (
@@ -111,14 +139,20 @@ for title, x, color, d in icons:
 for j, (key, name, profile) in enumerate(libraries):
     data = root / key
     y = 154 + j * 72
-    with (data / "yield.tsv").open() as f:
-        rows = list(csv.DictReader(f, delimiter="\t"))
+    if readme and key == "mixed":
+        rows = table(docs / "data/replay-yield.tsv")
+        if sum(int(r["clean"]) for r in rows) != int(replay["inputs"]):
+            raise ValueError("Missing fragments")
+    elif readme:
+        rows = [dict(r, target=r["target_R1"]) for r in lengths if r["sample"] == key]
+    else:
+        rows = table(data / "yield.tsv")
 
     def count(field, bin_id=None, rows=rows):
         return sum(
             int(r[field])
             for r in rows
-            if bin_id is None or int(r["nt"]) // 10 == bin_id
+            if bin_id is None or min(14, max(2, int(r["nt"]) // 10)) == bin_id
         )
 
     path(f"M30 {y + 61}H1360", "#edf1f4", 1)
@@ -180,99 +214,83 @@ for j, (key, name, profile) in enumerate(libraries):
         label(x, y + 23, values[i], 19, ink, True, "middle")
         bar(x - 65, y + 42, 130, (sec / max_time, rss / max_mem)[i], color)
 
-svg.append(f'<g transform="translate(0 {extra})">')
-with (root / "mixed/lengths.tsv").open() as f:
-    truth = list(csv.DictReader(f, delimiter="\t"))
-label(30, 531, "Known origin", 22, ink, True)
-label(222, 531, "Original length per mate (nt)", 17, muted, True)
-label(1000, 531, "Both mates correct (%)", 17, muted, True, "end")
-label(1070, 531, "All lengths", 18, ink, True)
-path("M1030 518V698", "#dae6ea", 1)
-minimum = min(100 * int(r["correct"]) / int(r["total"]) for r in truth)
-low = max(0, min(92, int((minimum - 1) // 4) * 4))
-scale = 100 / (100 - low)
-for tick in range(low, 101, (100 - low) // 4):
-    y = 666 - (tick - low) * scale
-    path(f"M222 {y}H1008", "#dfe9ed", 1)
-    label(203, y + 5, tick, 15, muted, False, "end")
-for i, r in enumerate(truth):
-    label(
-        250 + 729 * i / max(1, len(truth) - 1), 699, r["nt"], 16, muted, True, "middle"
-    )
-correct = sum(int(r["correct"]) for r in truth)
-for j, (name, field, color, denom) in enumerate(
-    [
-        ("Precision", "called", "#007e78", "called"),
-        ("Recall", "total", "#765a9d", "input"),
-    ]
-):
-    y = 587 + 66 * j
-    path(f"M30 {y}h26", color, 3)
-    label(66, y + 6, name, 19, color, True)
-    n = sum(int(r[field]) for r in truth)
-    label(1070, y - 12, name, 18, color, True)
-    label(1355, y - 12, f"{correct / n:.2%}" if n else "–", 25, color, True, "end")
-    label(1070, y + 13, f"{correct:,} / {n:,} {denom} pairs", 17, muted)
-    prev = None
+if readme:
+    from replay_plot import draw
+
+    draw(sweep, replay, table(docs / "data/replay-sites.tsv"), svg, label, path)
+else:
+    svg.append(f'<g transform="translate(0 {extra})">')
+    with (root / "mixed/lengths.tsv").open() as f:
+        truth = list(csv.DictReader(f, delimiter="\t"))
+    label(30, 531, "Known origin", 22, ink, True)
+    label(222, 531, "Original length per mate (nt)", 17, muted, True)
+    label(1000, 531, "Both mates correct (%)", 17, muted, True, "end")
+    label(1070, 531, "All lengths", 18, ink, True)
+    path("M1030 518V698", "#dae6ea", 1)
+    minimum = min(100 * int(r["correct"]) / int(r["total"]) for r in truth)
+    low = max(0, min(92, int((minimum - 1) // 4) * 4))
+    scale = 100 / (100 - low)
+    for tick in range(low, 101, (100 - low) // 4):
+        y = 666 - (tick - low) * scale
+        path(f"M222 {y}H1008", "#dfe9ed", 1)
+        label(203, y + 5, tick, 15, muted, False, "end")
     for i, r in enumerate(truth):
-        d = int(r[field])
-        if not d:
-            prev = None
-            continue
-        v = int(r["correct"]) * 100 / d
-        x = 250 + 729 * i / max(1, len(truth) - 1)
-        b = 666 - (v - low) * scale
-        if prev:
-            path(f"M{prev}L{x} {b}", color, 3)
-        prev = f"{x} {b}"
-        svg.append(
-            f'<circle cx="{x}" cy="{b}" r="5" fill="{color}" stroke="white" stroke-width="1.5"/>'
+        label(
+            250 + 729 * i / max(1, len(truth) - 1),
+            699,
+            r["nt"],
+            16,
+            muted,
+            True,
+            "middle",
         )
-        # Keep labels on opposite sides even when precision equals recall.
-        label(x, b + (20 if j else -11), f"{v:.1f}", 16, color, True, "middle")
-path("M30 712H1360", "#dae6ea", 1)
-label(
-    30,
-    734,
-    "Cells show target mapping (%) above clean R1 counts by trimmed length. Bars scale to each row’s peak count.",
-    16,
-    muted,
-)
-svg.append('<circle cx="1060" cy="729" r="4" fill="#ed9244"/>')
-label(1074, 734, "Fewer than 500 reads", 16, muted)
-label(
-    30,
-    755,
-    "Simulation requires both mates on the correct reference and strand, with endpoints within 2 nt. Time uses raw reads (two per pair), including indexing.",
-    16,
-    muted,
-)
-if replay:
-    path("M30 778H1360", "#dae6ea", 1)
-    label(30, 810, "chr22 replay", 21, ink, True)
-    label(30, 841, f"{int(replay['inputs']):,} pairs", 17, muted)
-    label(30, 866, "1% background", 17, muted)
-    for i, (title, a, b) in enumerate(
+    correct = sum(int(r["correct"]) for r in truth)
+    for j, (name, field, color, denom) in enumerate(
         [
-            ("Mapping precision", "correct", "reported"),
-            ("Mapping recall", "correct", "inputs"),
-            ("Site precision", "tp", "calls"),
-            ("Site recall", "hits", "deep"),
+            ("Precision", "called", "#007e78", "called"),
+            ("Recall", "total", "#765a9d", "input"),
         ]
     ):
-        x = 252 + 285 * i
-        color = teal if i < 2 else "#765a9d"
-        h, n = int(replay[a]), int(replay[b])
-        label(x, 809, title, 18, ink, True)
-        label(x, 842, f"{h / n:.2%}" if n else "N/A", 23, color, True)
-        label(x + 253, 841, f"{h:,}/{n:,}", 15, muted, False, "end")
-        if n:
-            bar(x, 863, 253, h / n, color)
+        y = 587 + 66 * j
+        path(f"M30 {y}h26", color, 3)
+        label(66, y + 6, name, 19, color, True)
+        n = sum(int(r[field]) for r in truth)
+        label(1070, y - 12, name, 18, color, True)
+        label(1355, y - 12, f"{correct / n:.2%}" if n else "–", 25, color, True, "end")
+        label(1070, y + 13, f"{correct:,} / {n:,} {denom} pairs", 17, muted)
+        prev = None
+        for i, r in enumerate(truth):
+            d = int(r[field])
+            if not d:
+                prev = None
+                continue
+            v = int(r["correct"]) * 100 / d
+            x = 250 + 729 * i / max(1, len(truth) - 1)
+            b = 666 - (v - low) * scale
+            if prev:
+                path(f"M{prev}L{x} {b}", color, 3)
+            prev = f"{x} {b}"
+            svg.append(
+                f'<circle cx="{x}" cy="{b}" r="5" fill="{color}" stroke="white" stroke-width="1.5"/>'
+            )
+            # Keep labels on opposite sides even when precision equals recall.
+            label(x, b + (20 if j else -11), f"{v:.1f}", 16, color, True, "middle")
+    path("M30 712H1360", "#dae6ea", 1)
     label(
         30,
-        893,
-        "Independent insert simulation · Both mates and splice junctions required · Site calls at q ≤ 0.05 · Recall at ≥20 molecules per site",
+        734,
+        "Cells show target mapping (%) above clean R1 counts by trimmed length. Bars scale to each row’s peak count.",
         16,
         muted,
     )
-(root / "performance.svg").write_text("\n".join(svg + ["</g></svg>"]))
+    svg.append('<circle cx="1060" cy="729" r="4" fill="#ed9244"/>')
+    label(1074, 734, "Fewer than 500 reads", 16, muted)
+    label(
+        30,
+        755,
+        "Simulation requires both mates on the correct reference and strand, with endpoints within 2 nt. Time uses raw reads (two per pair), including indexing.",
+        16,
+        muted,
+    )
+    svg.append("</g>")
+(root / "performance.svg").write_text("\n".join(svg + ["</svg>"]))
