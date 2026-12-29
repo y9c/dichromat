@@ -127,13 +127,16 @@ jobs:
             diff -u <(awk -F '\t' -v s="$sample" '$1 == s' docs/data/by-length.tsv | cut -f2-) <(tail -n +2 "results/$sample/yield.tsv")
           done
 
+      - name: Check mapped fragments and candidate counts
+        run: diff -u tests/release/expected.tsv results/results.tsv
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           name: LITMUS ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
           body: |
-            Paired alignments now use reciprocal mate coordinates. PrismAlign overlaps mapping with BAM output, CoralSnake projects contiguous hits directly, and LITMUS evaluates site probabilities in smaller batches.
+            Stabilizes alignment across batch sizes, updates CountMut and reduces memory overlap during site reporting.
 
             [Download benchmark data · data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz)
 

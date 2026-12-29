@@ -41,6 +41,12 @@ def test_reports():
             for pos in (100, 110):
                 fh.write(f"chr1\t{pos}\t+\tg\t{pos}\t{motif}\t2\t3\n")
         assert site_context(sites) == (True, {motif: 10})
+        single = root / "single.tsv.gz"
+        with gzip.open(single, "wt") as fh:
+            fh.write("Motif\tDepth_A\n")
+            for value in ("", ".", "NA", "null", "0", "2", "3.5"):
+                fh.write(f"acgt\t{value}\n")
+        assert site_context(single) == (True, {"ACGT": 5.5})
         (root / "filtered.tsv").write_text(f"Motif\tp_A\tp_B\n{motif}\t0.1\t0.2\n")
         (root / "qc.tsv").write_text("Sample\tCount\nA\t1\nB\t1\n")
         files = ["A.genome.tsv", "B.genome.tsv"]

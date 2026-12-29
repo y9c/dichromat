@@ -59,17 +59,23 @@ def site_context(sites):
         header = next(fh, "").rstrip("\r\n").split("\t")
         depth = [i for i, h in enumerate(header) if h.startswith("Depth_")]
         motif_col = header.index("Motif") if "Motif" in header else 5
+        single = depth[0] if len(depth) == 1 else None
+        missing = {"", ".", "NA", "null"}
         for line in fh:
-            if not line.strip():
+            if line.isspace():
                 continue
             present = True
             row = line.rstrip("\r\n").split("\t")
             motif = row[motif_col].upper()
             if not valid(motif):
                 continue
-            total = sum(
-                float(row[i]) for i in depth if row[i] not in ("", ".", "NA", "null")
-            )
+            if single is not None:
+                value = row[single]
+                if value in missing:
+                    continue
+                total = float(value)
+            else:
+                total = sum(float(row[i]) for i in depth if row[i] not in missing)
             if total > 0:
                 weights[motif] += total
     return present, weights
@@ -108,6 +114,15 @@ def main():
         run(REPORT_HTML, "tables", table, *args.mqc, *args.motif_ratio)
         sections.append(table)
 
+        if weights:
+            motifs = root / "weights.tsv"
+            with motifs.open("w") as fh:
+                for motif, weight in weights.items():
+                    print(motif, weight, sep="\t", file=fh)
+        else:
+            motifs = None
+        del weights
+
         if has_sites:
             profile = root / "profile.tsv"
             run(
@@ -129,11 +144,7 @@ def main():
             run(REPORT_HTML, "metagene", meta, profile)
             sections.append(meta)
 
-        if weights:
-            motifs = root / "weights.tsv"
-            with motifs.open("w") as fh:
-                for motif, weight in weights.items():
-                    print(motif, weight, sep="\t", file=fh)
+        if motifs is not None:
             matrix = root / "logo.tsv"
             run(CORALSNAKE, "logo", "-i", motifs, "--matrix", matrix)
             logo = root / "logo.html"
