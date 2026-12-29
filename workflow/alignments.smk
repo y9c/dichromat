@@ -136,10 +136,12 @@ rule liftover_bam:
         lifted=[INTERNALDIR / f"bam/{{sample}}.{k}.bam" for k, _ in _lifted_refs()],
         infos=[INTERNALDIR / f"ref/{k}.tsv" for k, _ in _lifted_refs()],
         script=str(Path(workflow.basedir) / "src/project_bam.py"),
+        resolver=str(Path(workflow.basedir) / "src/resolve.py"),
     output:
         bam="genome/{sample}.bam",
         bai="genome/{sample}.bam.bai",
     params:
+        resolve="--resolve" if config.get("resolve_exact_pairs") is True else "",
         paired=lambda w: "--paired" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "",
         extra=lambda wildcards, threads: max(1, threads - 1),
     threads: 4
@@ -149,7 +151,7 @@ rule liftover_bam:
         """
         set -eo pipefail
         {PATH.python} {input.script:q} --genome {input.target:q} --samtools {PATH.samtools:q} \
-            --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} | \
+            --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} {params.resolve} | \
             {PATH.samtools} sort -@ {params.extra} -m 768M --write-index -O BAM \
             -o {output.bam:q}##idx##{output.bai:q} -
         """

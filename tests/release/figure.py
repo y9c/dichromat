@@ -11,11 +11,16 @@ version = Path(__file__).resolve().parents[2].joinpath("VERSION").read_text().st
 version = os.getenv("SIF_TAG", version).removeprefix("v")
 ink, muted, teal = "#17354a", "#526f80", "#007e78"
 extra = 72
-height = 765 + extra
+replay_file = Path(__file__).resolve().parents[2] / "docs/data/replay.tsv"
+with replay_file.open() as f:
+    replay = next(
+        (r for r in csv.DictReader(f, delimiter="\t") if r["version"] == version), None
+    )
+height = 765 + extra + (137 if replay else 0)
 svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="{height}" viewBox="0 0 1390 {height}">',
-    '<title>LITMUS mapping yield, resources and paired-end simulation accuracy</title>',
-    '<desc>Heatmap of target mapping by clean read length. Simulation precision and recall below use the original length and both mates.</desc>',
+    "<title>LITMUS mapping yield, resources and paired-end simulation accuracy</title>",
+    "<desc>Heatmap of target mapping by clean read length. Simulation precision and recall below use the original length and both mates.</desc>",
     f'<rect width="1390" height="{height}" fill="white" rx="16"/>',
 ]
 
@@ -242,4 +247,32 @@ label(
     16,
     muted,
 )
+if replay:
+    path("M30 778H1360", "#dae6ea", 1)
+    label(30, 810, "chr22 replay", 21, ink, True)
+    label(30, 841, f"{int(replay['inputs']):,} pairs", 17, muted)
+    label(30, 866, "1% background", 17, muted)
+    for i, (title, a, b) in enumerate(
+        [
+            ("Mapping precision", "correct", "reported"),
+            ("Mapping recall", "correct", "inputs"),
+            ("Site precision", "tp", "calls"),
+            ("Site recall", "hits", "deep"),
+        ]
+    ):
+        x = 252 + 285 * i
+        color = teal if i < 2 else "#765a9d"
+        h, n = int(replay[a]), int(replay[b])
+        label(x, 809, title, 18, ink, True)
+        label(x, 842, f"{h / n:.2%}" if n else "N/A", 23, color, True)
+        label(x + 253, 841, f"{h:,}/{n:,}", 15, muted, False, "end")
+        if n:
+            bar(x, 863, 253, h / n, color)
+    label(
+        30,
+        893,
+        "Independent insert simulation · Both mates and splice junctions required · Site calls at q ≤ 0.05 · Recall at ≥20 molecules per site",
+        16,
+        muted,
+    )
 (root / "performance.svg").write_text("\n".join(svg + ["</g></svg>"]))

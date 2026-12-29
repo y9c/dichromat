@@ -9,6 +9,7 @@ import tempfile
 import pysam
 from coralsnake.tbam2gbam import project_group, transcript_lookup
 from coralsnake.utils import load_annotation
+from resolve import replacements, resolve
 
 
 @contextmanager
@@ -33,6 +34,7 @@ def main():
     parser.add_argument("--annotations", nargs="*", default=[])
     parser.add_argument("--paired", action="store_true")
     parser.add_argument("--samtools", default="samtools")
+    parser.add_argument("--resolve", action="store_true")
     args = parser.parse_args()
     if len(args.bams) != len(args.annotations):
         parser.error("each transcript BAM requires its own annotation")
@@ -42,9 +44,18 @@ def main():
         with pysam.AlignmentFile("-", "wb0", header=header) as out:
             for path, info in zip(args.bams, args.annotations, strict=True):
                 annotation = transcript_lookup(load_annotation(info))
+                moves = (
+                    replacements(path, info[:-4] + ".fa")
+                    if args.resolve and args.paired
+                    else {}
+                )
                 with source_bam(path, args.paired, args.samtools) as src:
                     for _, group in groupby(src, key=lambda r: r.query_name):
-                        for read in project_group(group, annotation, out.header):
+                        for read in project_group(
+                            resolve(group, moves) if moves else group,
+                            annotation,
+                            out.header,
+                        ):
                             out.write(read)
             for read in genome:
                 out.write(read)

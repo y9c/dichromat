@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .test_background import test_background, test_sparse_site_probabilities, test_multilibrary_gate
+from .test_resolve import test_exact_pair
 from .test_countmut import test_overlap
 from .test_overview import test_overview
 from .test_cam_trim import test_cam_insert, test_unstranded_readthrough_is_not_a_five_prime_primer
@@ -18,6 +19,7 @@ if __name__ == "__main__":
     test_sparse_site_probabilities()
     test_multilibrary_gate()
     with TemporaryDirectory() as tmp:
+        test_exact_pair(Path(tmp))
         test_overlap(Path(tmp))
         test_cam_insert(Path(tmp))
         test_unstranded_readthrough_is_not_a_five_prime_primer(Path(tmp))

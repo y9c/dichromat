@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="837" viewBox="0 0 1390 837">
+<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="974" viewBox="0 0 1390 974">
 <title>LITMUS mapping yield, resources and paired-end simulation accuracy</title>
 <desc>Heatmap of target mapping by clean read length. Simulation precision and recall below use the original length and both mates.</desc>
-<rect width="1390" height="837" fill="white" rx="16"/>
+<rect width="1390" height="974" fill="white" rx="16"/>
 <text x="30" y="47" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#007e78" text-anchor="start">LITMUS   /   v0.6.0</text>
 <text x="321" y="47" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#17354a" text-anchor="start">Mapping yield and simulation accuracy</text>
 <text x="1360" y="45" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#526f80" text-anchor="end">FASTQ → HTML    /    4 cores</text>
@@ -492,4 +492,29 @@
 <circle cx="1060" cy="729" r="4" fill="#ed9244"/>
 <text x="1074" y="734" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Fewer than 500 reads</text>
 <text x="30" y="755" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Simulation requires both mates on the correct reference and strand, with endpoints within 2 nt. Time uses raw reads (two per pair), including indexing.</text>
+<path d="M30 778H1360" fill="none" stroke="#dae6ea" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="30" y="810" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17354a" text-anchor="start">chr22 replay</text>
+<text x="30" y="841" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="start">178,693 pairs</text>
+<text x="30" y="866" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#526f80" text-anchor="start">1% background</text>
+<text x="252" y="809" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">Mapping precision</text>
+<text x="252" y="842" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#007e78" text-anchor="start">99.55%</text>
+<text x="505" y="841" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526f80" text-anchor="end">173,864/174,653</text>
+<path d="M252 863h253" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M252 863h251.86" fill="none" stroke="#007e78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="537" y="809" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">Mapping recall</text>
+<text x="537" y="842" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#007e78" text-anchor="start">97.30%</text>
+<text x="790" y="841" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526f80" text-anchor="end">173,864/178,693</text>
+<path d="M537 863h253" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 863h246.16" fill="none" stroke="#007e78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="822" y="809" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">Site precision</text>
+<text x="822" y="842" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#765a9d" text-anchor="start">73.21%</text>
+<text x="1075" y="841" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526f80" text-anchor="end">153/209</text>
+<path d="M822 863h253" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M822 863h185.21" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1107" y="809" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17354a" text-anchor="start">Site recall</text>
+<text x="1107" y="842" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#765a9d" text-anchor="start">79.77%</text>
+<text x="1360" y="841" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#526f80" text-anchor="end">138/173</text>
+<path d="M1107 863h253" fill="none" stroke="#e6edf1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1107 863h201.82" fill="none" stroke="#765a9d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="30" y="893" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Independent insert simulation · Both mates and splice junctions required · Site calls at q ≤ 0.05 · Recall at ≥20 molecules per site</text>
 </g></svg>

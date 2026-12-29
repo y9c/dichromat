@@ -113,3 +113,9 @@ Simulation scoring counts a pair as called if either mate has a primary mapped r
 Assay background includes [APOBEC3A](https://www.sciencedirect.com/org/science/article/pii/S2041652023009641), [UBS-seq](https://www.nature.com/articles/s41587-023-02034-w), [eTAM-seq](https://pmc.ncbi.nlm.nih.gov/articles/PMC10625715/) and [CAM-seq](https://polsky.uchicago.edu/technologies/24-t-220/).
 
 Seconds per million reads equals elapsed workflow seconds × 1,000,000 divided by raw FASTQ records. Each pair contributes two records for DNA UBS-seq, CAM-seq, eTAM-seq and simulation. The DNA 4mC and RNA UBS-seq inputs are single-end. The measured wall time includes startup, indexing and report generation. It is an amortized cost for the given dataset size.
+
+## Exact paired placements
+
+To evaluate transcript ambiguity, set top-level `resolve_exact_pairs: true` in a source build. This optional projection step operates on paired transcript BAMs before genome sorting. It requires matching transcript FASTA and annotation stems. Direct genome alignments bypass it. It does not change MAPQ or count multiply reported fragments as unique.
+
+A proper pair with MAPQ zero on both ends may move only if its entire reference fragment (25–1000 nt) matches a single position among supported transcripts. The source must have fewer than 10 primary R1 anchors at MAPQ 10–254. The alternative needs at least 10 anchors and at least 100 times the source support. Repetitive seeds are skipped. This is an expression prior, not proof of origin. It can favor an abundant paralog over a rare true transcript. Keep disabled for allele-specific studies. Benchmark on independent libraries before changing the default.

@@ -18,7 +18,9 @@ Open `report.html` offline to inspect quality by cycle, fragment retention, job 
 
 ## Performance
 
-![Mapping by length, simulation precision and recall, seconds per million reads and peak memory](docs/figures/performance.svg)
+![Mapping yield, time and memory, plus mapping and site detection precision and recall](docs/figures/performance.svg)
+
+The chr22 replay uses simulated inserts with known fragment origins and molecule-level m⁶A truth. Real libraries report mapping yield.
 
 [Explore six reports](https://yech.xyz/litmus/) · [Accuracy by length](https://yech.xyz/litmus/mixed.html#length) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
 
