@@ -3,7 +3,7 @@ markdup==0.0.29
 cutseq==0.0.76
 countmut==0.3.11
 bwa3==0.3.4
-prismalign==0.6.16
+prismalign==0.6.17
 coralsnake==0.4.1
 duckdb==2.0.1
 polars==2.2.0

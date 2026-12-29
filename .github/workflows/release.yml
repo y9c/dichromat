@@ -136,7 +136,7 @@ jobs:
           name: LITMUS ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
           body: |
-            Stabilizes alignment across batch sizes, updates CountMut and reduces memory overlap during site reporting.
+            PrismAlign 0.6.17 corrects the contamination length filter and overlaps paired screening with downstream alignment. Rerun from FASTQ to apply the corrected filter.
 
             [Download benchmark data · data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz)
 
