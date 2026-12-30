@@ -1,46 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 222" width="660" height="222" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="210" viewBox="0 0 640 210" role="img" aria-labelledby="title desc">
   <title id="title">LITMUS</title>
-  <desc id="desc">A litmus strip turns blue in a beaker marked base. A short duplex opens into a single strand that traces three peaks on paper.</desc>
+  <desc id="desc">A litmus strip turns from magenta to blue in a beaker marked base. A duplex opens into a single strand that becomes a quantitative trace.</desc>
   <defs>
-    <linearGradient id="solution" x2="0" y2="1">
-      <stop stop-color="#b9efe5"/><stop offset="1" stop-color="#7ed6cc"/>
+    <linearGradient id="indicator" x2="0" y2="1">
+      <stop stop-color="#cc557f"/>
+      <stop offset=".33" stop-color="#ac568f"/>
+      <stop offset=".64" stop-color="#795dae"/>
+      <stop offset="1" stop-color="#3967bd"/>
     </linearGradient>
-    <linearGradient id="strand">
-      <stop stop-color="#119d99"/><stop offset=".66" stop-color="#128c9e"/><stop offset="1" stop-color="#187f99"/>
-    </linearGradient>
-    <clipPath id="paper"><rect width="60" height="159" rx="7"/></clipPath>
+    <path id="vessel" d="M15 65H169L159 77L147 175Q144 196 124 196H60Q40 196 37 175L25 77Z"/>
+    <path id="signal" d="M484 138C497 138 494 111 504 111S511 138 524 138C537 138 534 85 544 85S551 138 564 138C577 138 574 104 584 104S591 138 604 138"/>
+    <style>
+      .edge { stroke: #52777d }
+      .glass { fill: #c8dcde; fill-opacity: .32 }
+      .liquid { fill: #99d2ca }
+      .front { stroke: #117673 }
+      .back { stroke: #78aaa9 }
+      .rungs { stroke: #659897 }
+      .name { fill: #25575c }
+      @media (prefers-color-scheme: dark) {
+        .edge { stroke: #91b1b4 }
+        .glass { fill: #75999e; fill-opacity: .17 }
+        .liquid { fill: #83bdb7 }
+        .front { stroke: #63c5b9 }
+        .back { stroke: #56858c }
+        .rungs { stroke: #83aaa9 }
+        .name { fill: #c2dddc }
+      }
+    </style>
   </defs>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M471 57Q471 46 482 46H600L643 89V178Q643 189 632 189H482Q471 189 471 178Z" fill="#f4fafb" stroke="#6492a6" stroke-width="3.5"/>
-    <path d="M600 46V80Q600 89 609 89H643" fill="#c6e7ec" stroke="#6492a6" stroke-width="3.5"/>
-    <path d="M494 69H546M494 80H522" stroke="#afcfd8" stroke-width="4"/>
-    <path d="M494 164H621M500 164v5M537 164v5M574 164v5M611 164v5" stroke="#83acbf" stroke-width="2.3"/>
-    <g stroke-width="7">
-      <path d="M203 104V145M270 99V149M338 100V148M403 87l6 20" stroke="#5676c8"/>
-      <path d="M216 111V138M283 101V147M351 98V146M419 86v20" stroke="#9970b6"/>
-      <path d="M257 105V143M324 108V141M365 101V147M435 92l-8 16" stroke="#dc697a"/>
-      <path d="M190 102V147M296 112V135M379 98l7 16M450 106l-13 12" stroke="#39b7ae"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <g class="edge">
+      <path class="glass" d="M464 126V50Q464 40 474 40H584L624 80V182Q624 192 614 192H474Q464 192 464 182V148"/>
+      <path d="M584 40V70Q584 80 594 80H624" fill="#7fa4a8" fill-opacity=".3"/>
+      <path d="M484 62H538M484 74H511" opacity=".55"/>
+      <path d="M484 159H604M484 159v6M504 159v3M524 159v6M544 159v3M564 159v6M584 159v3M604 159v6" stroke-width="3"/>
     </g>
-    <path d="M162 149C197 149 203 154 236 123S281 86 311 123S348 144 372 155Q389 165 407 164" stroke="#80c1cc" stroke-width="8"/>
-    <path d="M162 102C202 102 207 95 236 123S279 165 311 123S352 108 382 96S425 73 448 105Q468 144 490 144" stroke="url(#strand)" stroke-width="9"/>
-    <path d="M489 144H496C511 144 506 117 516 117S523 144 535 144C550 144 546 91 558 91S566 144 581 144C593 144 591 111 600 111S607 144 620 144Z" fill="#c8efea"/>
-    <path d="M489 144H496C511 144 506 117 516 117S523 144 535 144C550 144 546 91 558 91S566 144 581 144C593 144 591 111 600 111S607 144 620 144" stroke="#187f99" stroke-width="5.5"/>
-    <circle cx="558" cy="91" r="5" fill="#466ac6"/>
-    <path d="M14 67H176L168 79L156 181Q153 206 130 206H62Q39 206 36 181L24 79Z" fill="#eef9fb" stroke="#537e95" stroke-width="4.5"/>
-    <path d="M34 122Q57 114 93 123T158 122L151 180Q149 201 130 201H62Q43 201 41 180Z" fill="url(#solution)"/>
-    <g transform="translate(123 5) rotate(21)">
-      <g clip-path="url(#paper)">
-        <path fill="#df6679" d="M0 0H60V40H0Z"/>
-        <path fill="#b75e97" d="M0 39H60V80H0Z"/>
-        <path fill="#8264bc" d="M0 79H60V120H0Z"/>
-        <path fill="#426bca" d="M0 119H60V159H0Z"/>
-        <path stroke="#fff" stroke-width="2.5" d="M0 14h12M0 25h6M0 54h12M0 65h6M0 94h12M0 105h6M0 134h12M0 145h6"/>
-      </g>
+    <use href="#signal" fill="#58aba5" fill-opacity=".23"/>
+    <g stroke-width="6" class="rungs">
+      <path d="M172 103V153M186 106V150M200 113V143M230 113V143M244 105V151M258 104V152M272 111V145M304 113V143M318 105V151M332 104V152M346 102V157"/>
+      <path d="M364 99l4 15M380 92l5 15M397 90l1 15M414 94l-5 13M428 105l-10 10M363 162l6-11M380 172l5-11"/>
     </g>
-    <path d="M24 79H168M38 92h13M40 102h7M41 112h10" stroke="#537e95" stroke-width="4"/>
-    <g font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle">
-      <text x="96" y="188" font-size="28" fill="#174761">base</text>
-      <text x="230" y="46" font-size="19" letter-spacing="2" fill="#168c94">LITMUS</text>
+    <path class="back" stroke-width="8" d="M153 153H175C213 153 216 103 252 103S289 153 325 153C355 153 363 173 392 173"/>
+    <g class="front" stroke-width="8">
+      <path d="M157 103H175C213 103 216 153 252 153S289 103 325 103C360 103 372 90 397 90C434 90 431 138 470 138H484"/>
+      <use href="#signal"/>
+    </g>
+    <use class="glass" href="#vessel"/>
+    <path class="liquid" d="M30 119Q55 112 92 119T154 119L147 175Q144 196 124 196H60Q40 196 37 175Z"/>
+    <use class="edge" href="#vessel"/>
+    <g transform="translate(109 5) rotate(18)">
+      <rect width="55" height="141" rx="7" fill="url(#indicator)"/>
+      <path stroke="#fff" stroke-opacity=".44" stroke-width="2" d="M1 35H54M1 70H54M1 105H54"/>
+      <path stroke="#fff" stroke-width="3" d="M2 12h12M2 23h6M2 47h12M2 58h6M2 82h12M2 93h6M2 117h12M2 128h6"/>
+    </g>
+    <path class="edge" d="M25 77H159M38 90h13M40 101h7"/>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700">
+      <text x="92" y="181" text-anchor="middle" font-size="26" fill="#20494d">base</text>
+      <text class="name" x="186" y="70" font-size="34" letter-spacing="3">LITMUS</text>
     </g>
   </g>
 </svg>
