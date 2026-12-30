@@ -72,14 +72,16 @@ def draw(rows, full, cells, svg, label, path):
             raise ValueError(name)
         label(
             x0 + 112,
-            626,
+            614,
             f"Site {name.lower()}   {a / b:.2%}",
             20,
             color,
             True,
             "middle",
         )
-        label(x0 + 112, 650, caption, 16, muted, False, "middle")
+        population = "true sites ≥20×" if k else "reported sites"
+        label(x0 + 112, 635, f"{a}/{b} {population}", 15, ink, False, "middle")
+        label(x0 + 112, 655, caption, 14, muted, False, "middle")
         depths = [20 if k else 1, 50, 100, 200]
         levels = [0, 10, 20, 50]
         for i, t in enumerate(["20–49" if k else "1–49", "50–99", "100–199", "≥200"]):
@@ -123,7 +125,7 @@ def draw(rows, full, cells, svg, label, path):
     label(
         30,
         936,
-        "chr22 · Same pairs at each cap. Site calls use original lengths and q ≤ 0.05. Site recall requires ≥20 molecules. Cells show hits / total.",
+        "Sites · Original lengths, q ≤ 0.05. Precision uses all calls. Recall uses true sites at ≥20×. A cell with n=0 has no denominator.",
         16,
         muted,
     )

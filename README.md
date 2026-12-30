@@ -24,7 +24,7 @@ Open `report.html` offline to inspect quality by cycle, fragment retention, job 
 
 ![Mapping yield, time and memory, plus mapping and site detection precision and recall](docs/figures/performance.svg)
 
-The LITMUS 0.6.0 benchmark replays 263,626 pairs from 100 chr22 genes enriched for higher coverage (median read length 55 nt). The curves vary the read length cap. Mapping totals and m⁶A heatmaps use the original lengths.
+The LITMUS 0.6.0 benchmark replays 263,626 pairs from 100 chr22 genes enriched for higher coverage (median read length 55 nt). The curves vary the read length cap. Mapping totals and m⁶A heatmaps use the original lengths. Precision includes all site calls. Recall covers true sites with at least 20 simulated molecules.
 
 [Explore data-v1 reports](https://yech.xyz/litmus/) · [Accuracy by read length](docs/data/replay-lengths.tsv) · [Site counts](docs/data/replay-sites.tsv) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
 

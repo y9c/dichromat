@@ -459,8 +459,9 @@
 <text x="636" y="683.6554524947487" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#007e78" text-anchor="middle">99.32</text>
 <circle cx="688" cy="694.6554524947487" r="4.5" fill="#007e78"/>
 <text x="688" y="683.6554524947487" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#007e78" text-anchor="middle">99.32</text>
-<text x="934" y="626" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#007e78" text-anchor="middle">Site precision   74.56%</text>
-<text x="934" y="650" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="middle">Reported depth × A fraction</text>
+<text x="934" y="614" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#007e78" text-anchor="middle">Site precision   74.56%</text>
+<text x="934" y="635" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17354a" text-anchor="middle">214/287 reported sites</text>
+<text x="934" y="655" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="middle">Reported depth × A fraction</text>
 <text x="815" y="818" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="end">1–49</text>
 <text x="815" y="775" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="end">50–99</text>
 <text x="815" y="732" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="end">100–199</text>
@@ -538,8 +539,9 @@
 <text x="636" y="789.7766912216548" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#765a9d" text-anchor="middle">97.04</text>
 <rect x="684" y="763.7766912216548" width="8" height="8" fill="#765a9d"/>
 <text x="688" y="789.7766912216548" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#765a9d" text-anchor="middle">97.04</text>
-<text x="1240" y="626" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#765a9d" text-anchor="middle">Site recall   79.91%</text>
-<text x="1240" y="650" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="middle">True depth × m⁶A fraction</text>
+<text x="1240" y="614" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#765a9d" text-anchor="middle">Site recall   79.91%</text>
+<text x="1240" y="635" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#17354a" text-anchor="middle">187/234 true sites ≥20×</text>
+<text x="1240" y="655" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="middle">True depth × m⁶A fraction</text>
 <text x="1121" y="818" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="end">20–49</text>
 <text x="1121" y="775" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="end">50–99</text>
 <text x="1121" y="732" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#526f80" text-anchor="end">100–199</text>
@@ -598,5 +600,5 @@
 <text x="1322.5" y="698" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="white" text-anchor="middle">8/8</text>
 <path d="M30 884H1360" fill="none" stroke="#dae6ea" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="30" y="910" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Top · Target mapping and R1 counts by clean length. Time includes indexing. Orange dots flag bins with fewer than 500 reads.</text>
-<text x="30" y="936" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">chr22 · Same pairs at each cap. Site calls use original lengths and q ≤ 0.05. Site recall requires ≥20 molecules. Cells show hits / total.</text>
+<text x="30" y="936" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#526f80" text-anchor="start">Sites · Original lengths, q ≤ 0.05. Precision uses all calls. Recall uses true sites at ≥20×. A cell with n=0 has no denominator.</text>
 </svg>
