@@ -71,7 +71,7 @@ jobs:
           DOCKER_IMAGE_URI: docker://ghcr.io/${{ github.repository_owner }}/litmus@${{ steps.build_and_push_docker.outputs.digest }}
         run: |
           echo "Building SIF file: $SIF_FILENAME"
-          apptainer build --mksquashfs-args "-comp zstd -Xcompression-level 19 -b 256K" "$SIF_FILENAME" "$DOCKER_IMAGE_URI"
+          make package-sif SIF_FILE=litmus.sif
           stat --format="SIF bytes: %s" "$SIF_FILENAME" >> "$GITHUB_STEP_SUMMARY"
           echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
@@ -98,7 +98,6 @@ jobs:
             [ -x /pipeline/entrypoint ] && echo "  entrypoint present"
             python /pipeline/src/report_html.py --help >/dev/null && echo "  report-ok"
           '
-          apptainer exec --cleanenv -B "$PWD/tests/release:/checks:ro" litmus.sif python /checks/verify_sif.py < docker/requirements.txt
           echo "--- real falco -> report_html round-trip (inside SIF) ---"
           apptainer exec -B "$PWD":/workspace -W /workspace litmus.sif bash -c '
             set -e

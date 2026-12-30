@@ -35,6 +35,21 @@ docker-push: ## Push the Docker image to GitHub Container Registry (GHCR)
 def: $(DOCKER_FILE) ## Convert Dockerfile to Apptainer definition file (.def)
 	uvx spython recipe $(DOCKER_FILE) > $(DEF_FILE)
 
+# Use the same compression and source checks for tagged and nightly builds.
+.PHONY: package-sif verify-sif
+package-sif:
+	@case "$$DOCKER_IMAGE_URI" in docker://*@sha256:*) ;; *) echo "Expected a digest-pinned Docker URI" >&2; exit 1;; esac
+	mkdir -p "$(dir $(SIF_FILE))"
+	$(APPTAINER) build --mksquashfs-args '$(SIF_COMPRESSION)' "$(SIF_FILE)" "$$DOCKER_IMAGE_URI"
+	$(MAKE) verify-sif
+
+verify-sif:
+	$(APPTAINER) exec --cleanenv -B "$(CURDIR)/tests/release:/checks:ro" "$(SIF_FILE)" python /checks/verify_sif.py < docker/requirements.txt
+	@set -e; manifest=$$(mktemp); trap 'rm -f "$$manifest"' EXIT; \
+	sha256sum Snakefile VERSION default.yaml src/*.py workflow/*.smk > "$$manifest"; \
+	(cd docker && sha256sum entrypoint) >> "$$manifest"; \
+	$(APPTAINER) exec --cleanenv --pwd /pipeline "$(SIF_FILE)" sha256sum -c - < "$$manifest"
+
 # Build Apptainer image (.sif) from the local Docker daemon
 sif: ## Build Apptainer image (.sif) from the local Docker image
 	mkdir -p $(dir $(SIF_FILE))
