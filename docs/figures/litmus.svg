@@ -2,15 +2,13 @@
   <title id="title">LITMUS</title>
   <desc id="desc">A litmus strip turns from magenta to blue in a beaker marked base. A duplex opens into a single strand that becomes a quantitative trace.</desc>
   <defs>
-    <linearGradient id="strand" gradientUnits="userSpaceOnUse" x1="157" y1="0" x2="604" y2="0">
-      <stop offset="0" stop-color="#5154ac"/>
-      <stop offset=".53" stop-color="#356ec3"/>
-      <stop offset="1" stop-color="#1989ad"/>
+    <linearGradient id="strand" gradientUnits="userSpaceOnUse" x1="171" y1="0" x2="325" y2="0">
+      <stop offset="0" stop-color="#c35180"/>
+      <stop offset="1" stop-color="#385db6"/>
     </linearGradient>
-    <linearGradient id="strand-dark" gradientUnits="userSpaceOnUse" x1="157" y1="0" x2="604" y2="0">
-      <stop offset="0" stop-color="#948fea"/>
-      <stop offset=".53" stop-color="#78a8f4"/>
-      <stop offset="1" stop-color="#5dc6dc"/>
+    <linearGradient id="strand-dark" gradientUnits="userSpaceOnUse" x1="171" y1="0" x2="325" y2="0">
+      <stop offset="0" stop-color="#d36889"/>
+      <stop offset="1" stop-color="#7c9fea"/>
     </linearGradient>
     <linearGradient id="indicator" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="145" gradientTransform="rotate(-18)">
       <stop stop-color="#d36889"/>
@@ -29,7 +27,7 @@
       .liquid { fill: #99d2ca }
       .front { stroke: url(#strand) }
       .peak { fill: url(#strand) }
-      .back { stroke: #b44f88 }
+      .back { stroke: #c35180 }
       .rungs { stroke: #90a3b6 }
       .name { fill: #25575c }
       @media (prefers-color-scheme: dark) {
@@ -38,7 +36,7 @@
         .liquid { fill: #83bdb7 }
         .front { stroke: url(#strand-dark) }
         .peak { fill: url(#strand-dark) }
-        .back { stroke: #d674a4 }
+        .back { stroke: #d36889 }
         .rungs { stroke: #70869b }
         .name { fill: #c2dddc }
       }
