@@ -173,6 +173,13 @@ rule merge_sites:
         """
 
 
+import json
+
+SITE_MODELS = config.get("site_models", {})
+if SITE_MODELS and PILEUP_CT:
+    raise ValueError("site_models are only available for A-based assays")
+
+
 rule filter_sites:
     """Filter the raw sites table with a GC-background statistical model.
 
@@ -186,12 +193,14 @@ rule filter_sites:
         audit="report_sites/filtered.tsv.audit.json",
         model="report_sites/filtered.background.json",
         hits="report_sites/filtered.q05.tsv",
+    params:
+        models=json.dumps(SITE_MODELS),
     threads: 4
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"
     shell:
         """
-        POLARS_MAX_THREADS={threads} {PATH.filter_sites} -i {input} -o {output.fl}
+        POLARS_MAX_THREADS={threads} {PATH.filter_sites} -i {input:q} -o {output.fl:q} --site-models {params.models:q}
         """
 
 

@@ -2,7 +2,8 @@ from src.overview import build
 from src.mqc_mapping import parse_dedup_log
 
 
-def test_overview(root):
+def test_overview(tmp_path):
+    root = tmp_path
     def write(path, text):
         f = root / path
         f.parent.mkdir(parents=True, exist_ok=True)

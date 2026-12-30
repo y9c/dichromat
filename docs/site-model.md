@@ -26,3 +26,44 @@ library mean and dispersion. The audit records the test family and counts.
 The parametric null can be misspecified under widespread retention or
 mapping artifacts. Validate against assay-matched controls before interpreting
 a retained fraction as absolute modification occupancy.
+
+## Library-specific analysis
+
+Set `site_models` for A-based assays using names from the merged count table.
+Unlisted targets retain the generic fit. An IVT library must occur in the
+same count table and cannot also be a target.
+
+```yaml
+site_models:
+  chemical: cam
+  nitrite: glori
+  enzymatic: {assay: etam, ivt: control}
+  enzymatic_unpaired: etam
+```
+
+These profiles are opt-in. CAM raises the background floor where neighboring
+loci in the same 250 kb block show excess retention. It caps each neighbor
+at 10% retention and 200 observations, excludes both strands at the focal
+coordinate and subtracts two estimated standard errors after shrinkage.
+GLORI uses the higher of the local and motif-only estimates. Unpaired eTAM
+uses the higher of the full fit and a fit excluding one of five groups of
+250 kb blocks. These safeguards cannot rescue weak sites by lowering the null.
+
+With a matched eTAM control, the test instead compares retained fractions
+at each coordinate. Both depths must exceed ten. At least 100 jointly
+covered sites are required. The one-sided Fisher test and a one-sided
+normal tail on differences of variance-stabilized angles must both pass.
+The angle is 2 asin sqrt((retained + 3/8) / (depth + 3/4)). Estimate the
+nonnegative shift by the median difference truncated at zero. Estimate
+spread from the centered 90th percentile divided by 1.28155, on both the
+absolute and sampling-error-standardized scales. Use the larger spread,
+with standardized spread at least one and at least the pooled estimate.
+Stratify by motif, flanking GC (0–8, 9–11, 12–20) and inverse sampling
+variance (breaks at 25, 100 and 400). Groups below 200 sites use pooled
+estimates. BH includes all depth-eligible target positions. Missing control
+support contributes no discovery. Controls are omitted from the call table.
+
+This empirical calibration assumes most loci are null. Validate on independent
+negative controls before using nominal q values as evidence of FDR control.
+The reported retained fraction remains an observed fraction. The generic
+background in the diagnostics does not replace the paired test.

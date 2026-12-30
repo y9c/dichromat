@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .test_site_models import test_controls, test_end_to_end
 from .test_background import test_partition_names, test_background, test_sparse_site_probabilities, test_multilibrary_gate
 from .test_retained import test_retained
 from .test_resolve import test_exact_pair
@@ -16,6 +17,9 @@ from .test_mapping import test_mapping
 from .test_reports import test_motif_layers, test_assay_target, test_dependencies, test_reports, test_spike_counts
 
 if __name__ == "__main__":
+    test_controls()
+    with TemporaryDirectory() as tmp:
+        test_end_to_end(Path(tmp))
     test_background()
     test_partition_names()
     test_sparse_site_probabilities()

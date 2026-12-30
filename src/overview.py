@@ -458,6 +458,18 @@ def render(root, base, runs, bodies, styles, script, stamp):
     audit = root / "report_sites/filtered.tsv.audit.json"
     if audit.exists():
         a = json.loads(audit.read_text())
+        labels = {"cam": "CAM-seq", "glori": "GLORI", "etam": "eTAM-seq"}
+        profiles = []
+        for name, spec in a.get("site_models", {}).items():
+            if spec["assay"] not in labels:
+                continue
+            control = " · IVT " + escape(spec["ivt"]) if "ivt" in spec else ""
+            profiles.append(
+                f"<b>{escape(name)}</b> · {labels[spec['assay']]}{control}"
+                f" · {a.get('bh_by_library', {}).get(name, 0):,} calls at q ≤ 0.05"
+            )
+        if profiles:
+            diagnostics.append("<div>" + "<br>".join(profiles) + "</div>")
         diagnostics.append(
             "<div>"
             + bars(

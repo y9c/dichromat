@@ -39,6 +39,8 @@ max_mismatches: null
 max_mismatch_ratio: null  # e.g. 0.03 for 3%
 markdup: true
 pileup_ct: false
+# Optional per-library site models, keyed by merged sample name (docs/site-model.md).
+site_models: {}
 
 # countmut read-gate parameters (the -e group router; defaults mirror the
 # legacy 0.0.8 gate).

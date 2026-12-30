@@ -200,11 +200,170 @@ def combine_partitions(frame):
     return frame.with_columns(sums).drop(parts)
 
 
+def profiles(spec, libraries):
+    """Resolve post-merge sample names. Controls cannot also be targets."""
+    if not isinstance(spec, dict) or not spec.keys() <= set(libraries):
+        raise ValueError("site_models must map existing library names to profiles")
+    controls = set()
+    result = {}
+    for name, entry in spec.items():
+        if isinstance(entry, str):
+            entry = {"assay": entry}
+        if not isinstance(entry, dict) or entry.keys() - {"assay", "ivt"}:
+            raise ValueError(f"Invalid site model for {name}")
+        assay = entry.get("assay")
+        if assay not in ("etam", "cam", "glori", "generic"):
+            raise ValueError(f"Unknown site assay for {name}")
+        if "ivt" in entry:
+            ctrl = entry["ivt"]
+            if (
+                not isinstance(ctrl, str)
+                or assay != "etam"
+                or ctrl not in libraries
+                or ctrl in spec
+            ):
+                raise ValueError(f"Invalid IVT control for {name}")
+            controls.add(ctrl)
+        result[name] = entry
+    return {
+        k: result.get(k, {"assay": "generic"}) for k in libraries if k not in controls
+    }, controls
+
+
+def paired_null(sites, name, ctrl):
+    """Calibrate excess retention against cross-library variation on the angular scale."""
+    from scipy.special import ndtr
+
+    u, d, a, n = [
+        sites[p + k].fill_null(0).to_numpy().astype(float)
+        for k in (name, ctrl)
+        for p in ("Uncon_", "Depth_")
+    ]
+    ok = (d > MIN_DEPTH) & (n > MIN_DEPTH)
+
+    def angle(x, y):
+        return 2 * np.arcsin(np.sqrt((x + 0.375) / (y + 0.75)))
+
+    delta = angle(u, d) - angle(a, n)
+    # Sampling error and empirical between-library spread both limit precision.
+    se = np.sqrt(1 / (d + 0.5) + 1 / (n + 0.5))
+    out = np.ones(len(d))
+    if ok.sum() < 100:
+        return out
+    motifs = sites["Motif3"].to_numpy()
+    gc = sites["GC"].to_numpy()
+    _, groups = np.unique(motifs, return_inverse=True)
+    groups = groups * 3 + np.digitize(gc, [0.45, 0.6])
+    groups = groups * 4 + np.digitize(1 / se**2, [25, 100, 400])
+
+    def estimate(mask):
+        med = np.median(delta[mask])
+        scale = np.quantile((delta[mask] - med) / se[mask], 0.90) / 1.28155
+        return (
+            max(0, med),
+            max(1, scale),
+            np.quantile(delta[mask] - med, 0.90) / 1.28155,
+        )
+
+    pooled = estimate(ok)
+    indices = np.flatnonzero(ok)
+    order = indices[np.argsort(groups[indices], kind="stable")]
+    for m in np.split(order, np.flatnonzero(np.diff(groups[order])) + 1):
+        shift, scale, absolute = estimate(m) if len(m) >= 200 else pooled
+        scale = max(scale, pooled[1])
+        out[m] = ndtr((shift - delta[m]) / (np.maximum(scale * se[m], absolute)))
+    return out
+
+
+def library_guard(sites, name, assay, model):
+    """Return per-row conservative floors, without consulting simulation labels."""
+    if not model or assay == "generic":
+        return None
+    u = sites["Uncon_" + name].fill_null(0).to_numpy().astype(float)
+    d = sites["Depth_" + name].fill_null(0).to_numpy().astype(float)
+    _, labels = np.unique(sites["Motif3"].to_numpy(), return_inverse=True)
+    groups = labels * GC_BINS + np.rint(sites["GC"].to_numpy() * 20).astype(int)
+    size = len(model["background"]) * GC_BINS
+    block = (
+        sites.select(
+            pl.struct(
+                pl.col("Chrom"), ((pl.col("Pos") - 1) // 250000).alias("bin")
+            ).rank("dense")
+        )
+        .to_series()
+        .to_numpy()
+        .astype(np.int64)
+        - 1
+    )
+    floor = np.zeros(len(d))
+    if assay == "etam":
+        # A site cannot inform its own out-of-block motif and GC estimate.
+        folds = block % 5
+        for j in np.unique(folds):
+            fit = (folds != j) & (d > 0)
+            held = folds == j
+            result = fit_counts(u[fit], d[fit], groups[fit], size)
+            if result is not None:
+                floor[held] = result[0].ravel()[groups[held]]
+    elif assay == "glori":
+        # Pool across neighbouring GC bins by fitting a second, motif-only null.
+        valid = d > 0
+        result = fit_counts(u[valid], d[valid], labels[valid] * GC_BINS + 10, size)
+        if result is not None:
+            floor = result[0][labels, 10]
+    elif assay == "cam":
+        # Estimate local excess retention excluding both strands of the focal locus.
+        locus = (
+            sites.select(pl.struct("Chrom", "Pos").rank("dense"))
+            .to_series()
+            .to_numpy()
+            .astype(np.int64)
+            - 1
+        )
+
+        def others(x):
+            return np.maximum(
+                0,
+                np.bincount(block, weights=x)[block]
+                - np.bincount(locus, weights=x)[locus],
+            )
+
+        w = np.minimum(d, 200.0)
+        n = others(w)
+        k = others(w * np.minimum(0.1, u / np.maximum(1, d)))
+        b = np.array(list(model["background"].values())).ravel()[groups]
+        prior = 25 / b
+        local = (k + 25) / (n + prior)
+        var = others(w * w * (1 + model["rho"] * (d - 1)) / np.maximum(d, 1))
+        floor = np.maximum(
+            0, local - 2 * np.sqrt(local * (1 - local) * var) / (n + prior)
+        )
+    return floor
+
+
+def matched_tail(u, d, a, n):
+    """One-sided Fisher test against a matched IVT. Sparse controls cannot pass."""
+    from scipy.stats import hypergeom
+
+    valid = (d > MIN_DEPTH) & (n > MIN_DEPTH) & (u >= MIN_SUPPORT) & (u * n > a * d)
+    p = np.ones(len(d))
+    if np.any(valid):
+        x, y, z, t = (v[valid].astype(np.int64) for v in (u, d, a, n))
+        p[valid] = hypergeom.sf(x - 1, y + t, x + z, y)
+    return p
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("-i", "--input", required=True, help="Input file")
     ap.add_argument("-o", "--output", required=True, help="Output file")
 
+    ap.add_argument(
+        "--site-models",
+        type=json.loads,
+        default={},
+        help="Per-library assay and optional matched IVT in JSON",
+    )
     args = ap.parse_args()
     input_file = args.input
     output_file = args.output
@@ -255,7 +414,18 @@ if __name__ == "__main__":
         c.removeprefix("Depth_") for c in df_sites.columns if c.startswith("Depth_")
     ]
 
+    spec, controls = profiles(args.site_models, libraries)
+    libraries = list(spec)
+    for ctrl in controls:
+        u = df_sites["Uncon_" + ctrl].fill_null(0)
+        n = df_sites["Depth_" + ctrl].fill_null(0)
+        if ((u < 0) | (u > n) | (df_sites["Uncon_" + ctrl].is_null() & (n > 0))).any():
+            raise ValueError(f"Invalid IVT counts for {ctrl}")
+    control_cols = [p + c for c in controls for p in ("Depth_", "Uncon_")]
     audit = {
+        "site_models": spec,
+        "controls": sorted(controls),
+        "guarded": {},
         "eligible": len(df_sites),
         "depth": 0,
         "fraction": 0,
@@ -280,14 +450,18 @@ if __name__ == "__main__":
             bh_by_library=dict.fromkeys(libraries, 0),
             fallback_motifs={},
         )
-        empty = df_sites.head(0).with_columns(
-            [
-                pl.lit(None, dtype=pl.Boolean if key == "Fitted" else pl.Float64).alias(
-                    f"{key}_{lib}"
-                )
-                for lib in libraries
-                for key in ("Background", "Ratio", "p", "Fitted", "q")
-            ]
+        empty = (
+            df_sites.drop(control_cols)
+            .head(0)
+            .with_columns(
+                [
+                    pl.lit(
+                        None, dtype=pl.Boolean if key == "Fitted" else pl.Float64
+                    ).alias(f"{key}_{lib}")
+                    for lib in libraries
+                    for key in ("Background", "Ratio", "p", "Fitted", "q")
+                ]
+            )
         )
         for dest in (output_file, q_output):
             empty.write_csv(dest, separator="\t")
@@ -332,6 +506,21 @@ if __name__ == "__main__":
         ok.sum().alias(lib) for lib, ok in zip(libraries, deep)
     ).row(0, named=True)
     audit.update(tested=family, significant=0, bh_by_library={})
+    paired = {}
+    floors = {}
+    for lib in libraries:
+        if "ivt" in spec[lib]:
+            paired[lib] = paired_null(df_sites, lib, spec[lib]["ivt"])[
+                df_sites.select(candidates).to_series().to_numpy()
+            ]
+            continue
+        floor = library_guard(df_sites, lib, spec[lib]["assay"], models[lib])
+        if floor is not None:
+            floors[lib] = (
+                pl.Series(floor)
+                .filter(df_sites.select(candidates).to_series())
+                .to_numpy()
+            )
     df_sites = df_sites.filter(candidates).join(
         df_ft, on=["Motif3", "GC"], how="left", maintain_order="left"
     )
@@ -343,10 +532,20 @@ if __name__ == "__main__":
         u = df_sites[f"Uncon_{lib}"].to_numpy()
         d = df_sites[f"Depth_{lib}"].to_numpy()
         b = df_sites[bg].to_numpy()
+        if lib in floors:
+            audit["guarded"][lib] = int(np.sum(floors[lib] > b))
+            b = np.maximum(b, floors[lib])
+            df_sites = df_sites.with_columns(pl.Series(bg, b, nan_to_null=True))
         valid = (d > MIN_DEPTH) & np.isfinite(b) & np.isfinite(u)
         if np.any(valid & ((u < 0) | (u > d))):
             raise ValueError(f"Invalid unconverted count for {lib}")
         p = validate_site_vectorized(u, d, b, models[lib].get("rho", 0.0))
+        if "ivt" in spec[lib]:
+            ctrl = spec[lib]["ivt"]
+            a = df_sites["Uncon_" + ctrl].fill_null(0).to_numpy()
+            n = df_sites["Depth_" + ctrl].fill_null(0).to_numpy()
+            p = np.maximum(paired[lib], matched_tail(u, d, a, n))
+            valid &= n > MIN_DEPTH
         fitted = ~df_sites["Motif3"].is_in(fallback[lib]).to_numpy() & np.isfinite(b)
         q = adjust_bh(np.where(fitted, p, 1.0), family[lib])
         q[~fitted] = np.nan
@@ -361,6 +560,7 @@ if __name__ == "__main__":
             pl.Series(f"Fitted_{lib}", fitted),
             pl.Series(f"q_{lib}", q, nan_to_null=True),
         )
+    df_sites = df_sites.drop(control_cols)
     # Candidate reporting is separate from the full BH family.
     retained = df_sites.filter(
         pl.any_horizontal(

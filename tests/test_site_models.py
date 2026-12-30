@@ -1,0 +1,110 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+from scipy.stats import fisher_exact
+
+from src.filter_sites import matched_tail, profiles
+
+
+def test_controls():
+    names = ["sample", "control", "second"]
+    target, ctrl = profiles({"sample": {"assay": "etam", "ivt": "control"}}, names)
+    assert list(target) == ["sample", "second"] and ctrl == {"control"}
+    for spec in [
+        {"bad": "cam"},
+        {"sample": "typo"},
+        {"sample": {"assay": "etam", "ivt": "sample"}},
+        {"sample": {"assay": "glori", "ivt": "control"}},
+        {"sample": {"assay": "etam", "ivt": "control"}, "control": "generic"},
+    ]:
+        with np.testing.assert_raises(ValueError):
+            profiles(spec, names)
+    p = matched_tail(
+        np.array([10, 10, 10]),
+        np.array([20] * 3),
+        np.array([1, 0, 15]),
+        np.array([20, 10, 20]),
+    )
+    np.testing.assert_allclose(
+        p[0], fisher_exact([[10, 10], [1, 19]], alternative="greater").pvalue
+    )
+    assert list(p[1:]) == [1, 1]
+
+
+def test_end_to_end(tmp_path):
+    path = tmp_path / "sites.tsv"
+    out = tmp_path / "filtered.tsv"
+    n = 500
+    with path.open("w") as f:
+        print(
+            "Chrom",
+            "Pos",
+            "Strand",
+            "Motif",
+            "Depth_s",
+            "Uncon_s",
+            "Depth_i",
+            "Uncon_i",
+            sep="\t",
+            file=f,
+        )
+        for j in range(n):
+            print(
+                "22",
+                j * 10000 + 1,
+                "+",
+                "A" * 31,
+                100,
+                80 if j < 3 else 1,
+                5 if j == 2 else 100,
+                80 if j in (1, 3) else 0,
+                sep="\t",
+                file=f,
+            )
+    for assay in ["cam", "glori", "etam", {"assay": "etam", "ivt": "i"}]:
+        subprocess.run(
+            [
+                sys.executable,
+                Path(__file__).resolve().parents[1] / "src/filter_sites.py",
+                "-i",
+                path,
+                "-o",
+                out,
+                "--site-models",
+                json.dumps({"s": assay}),
+            ],
+            check=True,
+        )
+        audit = json.loads((tmp_path / "filtered.tsv.audit.json").read_text())
+        hits = pl.read_csv(tmp_path / "filtered.q05.tsv", separator="\t")
+        assert audit["tested"]["s"] == n and 1 in hits["Pos"]
+        if isinstance(assay, dict):
+            assert audit["tested"] == {"s": n}
+            assert "q_i" not in hits and "Depth_i" not in hits
+            assert hits["Pos"].to_list() == [1]
+        else:
+            assert audit["tested"]["i"] == n - 1
+
+
+def test_paired_offset_and_minimum_support():
+    from src.filter_sites import paired_null
+
+    # Systematic differences in retention affect every position except one spike.
+    sites = pl.DataFrame(
+        {
+            "Motif3": ["CAG"] * 300,
+            "GC": [0.6] * 300,
+            "Uncon_t": [200] * 299 + [800],
+            "Depth_t": [1000] * 300,
+            "Uncon_c": [100] * 300,
+            "Depth_c": [1000] * 300,
+        }
+    )
+    p = paired_null(sites, "t", "c")
+    assert min(p[:-1]) > 0.45 and p[-1] < 1e-8
+    assert np.all(paired_null(sites.tail(99), "t", "c") == 1)
+    np.testing.assert_allclose(p, paired_null(sites.reverse(), "t", "c")[::-1])
