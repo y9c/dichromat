@@ -2,6 +2,16 @@
   <title id="title">LITMUS</title>
   <desc id="desc">A litmus strip turns from magenta to blue in a beaker marked base. A duplex opens into a single strand that becomes a quantitative trace.</desc>
   <defs>
+    <linearGradient id="strand" gradientUnits="userSpaceOnUse" x1="157" y1="0" x2="604" y2="0">
+      <stop offset="0" stop-color="#5154ac"/>
+      <stop offset=".53" stop-color="#356ec3"/>
+      <stop offset="1" stop-color="#1989ad"/>
+    </linearGradient>
+    <linearGradient id="strand-dark" gradientUnits="userSpaceOnUse" x1="157" y1="0" x2="604" y2="0">
+      <stop offset="0" stop-color="#948fea"/>
+      <stop offset=".53" stop-color="#78a8f4"/>
+      <stop offset="1" stop-color="#5dc6dc"/>
+    </linearGradient>
     <linearGradient id="indicator" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="145" gradientTransform="rotate(-18)">
       <stop stop-color="#d36889"/>
       <stop offset=".48" stop-color="#c35180"/>
@@ -17,17 +27,19 @@
       .edge { stroke: #52777d }
       .glass { fill: #c8dcde; fill-opacity: .32 }
       .liquid { fill: #99d2ca }
-      .front { stroke: #117673 }
-      .back { stroke: #78aaa9 }
-      .rungs { stroke: #659897 }
+      .front { stroke: url(#strand) }
+      .peak { fill: url(#strand) }
+      .back { stroke: #b44f88 }
+      .rungs { stroke: #90a3b6 }
       .name { fill: #25575c }
       @media (prefers-color-scheme: dark) {
         .edge { stroke: #91b1b4 }
         .glass { fill: #75999e; fill-opacity: .17 }
         .liquid { fill: #83bdb7 }
-        .front { stroke: #63c5b9 }
-        .back { stroke: #56858c }
-        .rungs { stroke: #83aaa9 }
+        .front { stroke: url(#strand-dark) }
+        .peak { fill: url(#strand-dark) }
+        .back { stroke: #d674a4 }
+        .rungs { stroke: #70869b }
         .name { fill: #c2dddc }
       }
     </style>
@@ -39,7 +51,7 @@
       <path d="M484 62H538M484 74H511" opacity=".55"/>
       <path d="M484 159H604M484 159v6M504 159v3M524 159v6M544 159v3M564 159v6M584 159v3M604 159v6" stroke-width="3"/>
     </g>
-    <use href="#signal" fill="#58aba5" fill-opacity=".23"/>
+    <use class="peak" href="#signal" fill-opacity=".18"/>
     <g stroke-width="6" class="rungs">
       <path d="M172 103V153M186 106V150M200 113V143M230 113V143M244 105V151M258 104V152M272 111V145M304 113V143M318 105V151M332 104V152M346 102V157"/>
       <path d="M364 99l4 15M380 92l5 15M397 90l1 15M414 94l-5 13M428 105l-10 10M363 162l6-11M380 172l5-11"/>
