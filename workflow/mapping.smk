@@ -65,7 +65,7 @@ rule finalize_map_bam:
     benchmark:
         BENCHDIR / "finalize_map_bam_{sample}_{rn}_{reftype}.benchmark.txt"
     shell:
-        "{PATH.samtools} sort -@ {threads} -m 512M -O BAM -o {output} {input}"
+        "{PATH.samtools} sort -@ {threads} -m {SORT_MEMORY} -O BAM -o {output:q} {input:q}"
 
 
 rule finalize_unmapped_fq:

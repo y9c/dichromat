@@ -153,7 +153,7 @@ rule liftover_bam:
         set -eo pipefail
         {PATH.python} {input.script:q} --genome {input.target:q} --samtools {PATH.samtools:q} \
             --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} {params.resolve} --workers {params.workers} | \
-            {PATH.samtools} sort -@ {params.extra} -m 512M --write-index -O BAM \
+            {PATH.samtools} sort -@ {params.extra} -m {SORT_MEMORY} --write-index -O BAM \
             -o {output.bam:q}##idx##{output.bai:q} -
         """
 

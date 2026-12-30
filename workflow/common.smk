@@ -25,6 +25,10 @@ for k, v in user_config.items():
 
 config = merged_config
 
+# samtools sort budgets memory per thread. Four workers share about 768 MiB
+# of record buffers, plus merge, compression and runtime overhead.
+SORT_MEMORY = "192M"
+
 # Batch / sample metadata
 
 BATCH = config.get("batch", "litmus_run")

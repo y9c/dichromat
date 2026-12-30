@@ -47,7 +47,8 @@ rules together and scales each request down to the available budget.
 | Task | Default threads per job |
 | --- | ---: |
 | PrismAlign mapping (`mapping.threads`) | 8 |
-| CutSeq, BAM sort, merge, projection and deduplication | 4 |
+| Genome projection with coordinate sorting | 8 |
+| CutSeq, per-layer BAM sort, merge and deduplication | 4 |
 | CountMut, sample join, site merge and filtering | 4 |
 | Reference preparation, BAM statistics and indexing, site annotation, site QC and site report | 2 |
 | Per-read QC, RNA QC and HTML assembly | 1 |
@@ -56,7 +57,14 @@ These are scheduling requests. Helper threads, subprocesses and library thread p
 can make observed thread counts differ. For paired reads on a memory-limited node,
 start with `-j 4`. To keep several libraries in flight with a larger budget, set
 `threads: 4` in the `mapping` block. Check overlapping jobs before raising
-the limit. Sorting uses 512 MiB per sorting thread and 768 MiB during projection.
+the limit.
+
+Each layer is coordinate-sorted before indexing and merging. Paired projection
+groups mates by name and produces new genomic coordinates, so the output
+must be sorted again before indexing. Both sorts use 192 MiB per sorting
+thread. Four sorting threads budget about 768 MiB for records. Compression,
+merge buffers and concurrent projection workers require additional memory.
+Allow temporary disk space for sorted runs.
 
 ## Private regression data
 
