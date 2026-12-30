@@ -94,6 +94,11 @@ def test_liftover():
 
 
 def test_negative_pair():
+    for workers in (1, 3):
+        check_negative_pair(workers)
+
+
+def check_negative_pair(workers):
     script = ROOT / "src/project_bam.py"
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -133,6 +138,7 @@ def test_negative_pair():
                     "--annotations",
                     "tx.tsv",
                     "--paired",
+                    "--workers", str(workers),
                 ],
                 cwd=root,
                 stdout=out,

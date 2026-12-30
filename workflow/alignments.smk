@@ -143,16 +143,17 @@ rule liftover_bam:
     params:
         resolve="--resolve" if config.get("resolve_exact_pairs") is True else "",
         paired=lambda w: "--paired" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "",
-        extra=lambda wildcards, threads: max(1, threads - 1),
-    threads: 4
+        workers=lambda wildcards, threads: max(1, min(6, threads - 1)),
+        extra=lambda wildcards, threads: max(0, min(3, threads // 2)),
+    threads: 8
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
     shell:
         """
         set -eo pipefail
         {PATH.python} {input.script:q} --genome {input.target:q} --samtools {PATH.samtools:q} \
-            --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} {params.resolve} | \
-            {PATH.samtools} sort -@ {params.extra} -m 768M --write-index -O BAM \
+            --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} {params.resolve} --workers {params.workers} | \
+            {PATH.samtools} sort -@ {params.extra} -m 512M --write-index -O BAM \
             -o {output.bam:q}##idx##{output.bai:q} -
         """
 

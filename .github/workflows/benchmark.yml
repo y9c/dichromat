@@ -28,7 +28,7 @@ jobs:
       data_sha: ${{ steps.pin.outputs.data_sha }}
       revision: ${{ steps.checkout.outputs.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         id: checkout
         with:
           ref: main
@@ -45,7 +45,7 @@ jobs:
       matrix:
         library: [hp, dna, ubs, etam, cam, mixed]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.resolve.outputs.revision }}
       - name: Install Apptainer
@@ -70,7 +70,7 @@ jobs:
           SHA: ${{ needs.resolve.outputs.data_sha }}
         run: bash tests/release/benchmark.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: stats-${{ matrix.library }}
           path: |
@@ -86,10 +86,10 @@ jobs:
     needs: [resolve, benchmark]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.resolve.outputs.revision }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: stats-*
           merge-multiple: true
@@ -105,7 +105,7 @@ jobs:
             cat results/*/stats.tsv results/mixed/lengths.tsv
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: library-benchmark
           path: results
