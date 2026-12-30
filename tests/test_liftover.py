@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import sys
 
+import pytest
 import pysam
 import yaml
 
@@ -93,7 +94,8 @@ def test_liftover():
             ] == [("transcript", 130, "20M100N20M"), ("genome", 400, "40M")]
 
 
-def test_negative_pair():
+@pytest.mark.parametrize("workers", [1, 3])
+def test_negative_pair(workers):
     script = ROOT / "src/project_bam.py"
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -133,6 +135,7 @@ def test_negative_pair():
                     "--annotations",
                     "tx.tsv",
                     "--paired",
+                    "--workers", str(workers),
                 ],
                 cwd=root,
                 stdout=out,

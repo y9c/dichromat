@@ -1,6 +1,9 @@
 """Stream direct and transcript-derived alignments in the genome coordinate system."""
 
 import argparse
+import multiprocessing
+from collections import deque
+from concurrent.futures import ProcessPoolExecutor
 import subprocess
 import tempfile
 from contextlib import contextmanager
@@ -77,6 +80,69 @@ def write_projected(reads, out, samtools):
                         out.write(read)
 
 
+def _init_projection(info, header):
+    global _annotation, _header
+    _annotation = transcript_lookup(load_annotation(info))
+    _header = pysam.AlignmentHeader.from_dict(header)
+
+
+def _project_shard(path):
+    target = path.with_suffix(".genome")
+    with (
+        pysam.AlignmentFile(str(path), "rb") as src,
+        pysam.AlignmentFile(str(target), "wb0", header=_header) as dest,
+    ):
+        for _, group in groupby(src, key=lambda r: r.query_name):
+            for r in project_group(group, _annotation, _header):
+                dest.write(r)
+    path.unlink()
+    return target
+
+
+def _shards(src, tmp, limit):
+    # Only split between collated names, including multi-hit pairs.
+    groups = groupby(src, key=lambda r: r.query_name)
+    for i, (_, first) in enumerate(groups):
+        path = Path(tmp) / f"{i}.bam"
+        with pysam.AlignmentFile(str(path), "wb0", template=src) as chunk:
+            count = 0
+            for r in first:
+                chunk.write(r)
+                count += 1
+            for _, group in groups:
+                for r in group:
+                    chunk.write(r)
+                    count += 1
+                if count >= limit:
+                    break
+        yield path
+
+
+def parallel_project(src, info, header, workers, limit=100000):
+    def consume(future):
+        path = future.result()
+        with pysam.AlignmentFile(str(path), "rb") as f:
+            yield from f
+        path.unlink()
+
+    with (
+        tempfile.TemporaryDirectory() as tmp,
+        ProcessPoolExecutor(
+            max_workers=workers,
+            initializer=_init_projection,
+            initargs=(info, header.to_dict()),
+            mp_context=multiprocessing.get_context("spawn"),
+        ) as pool,
+    ):
+        queue = deque()
+        for path in _shards(src, tmp, limit):
+            queue.append(pool.submit(_project_shard, path))
+            if len(queue) >= workers + 2:
+                yield from consume(queue.popleft())
+        while queue:
+            yield from consume(queue.popleft())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--genome", required=True)
@@ -85,7 +151,10 @@ def main():
     parser.add_argument("--paired", action="store_true")
     parser.add_argument("--samtools", default="samtools")
     parser.add_argument("--resolve", action="store_true")
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error("--workers must be positive")
     if len(args.bams) != len(args.annotations):
         parser.error("each transcript BAM requires its own annotation")
     with pysam.AlignmentFile(args.genome, "rb") as genome:
@@ -95,6 +164,12 @@ def main():
 
             def projected():
                 for path, info in zip(args.bams, args.annotations, strict=True):
+                    if args.workers > 1 and args.paired and not args.resolve:
+                        with source_bam(path, True, args.samtools) as src:
+                            yield from parallel_project(
+                                src, info, out.header, args.workers
+                            )
+                        continue
                     annotation = transcript_lookup(load_annotation(info))
                     moves = (
                         replacements(path, info[:-4] + ".fa")
