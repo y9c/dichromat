@@ -4,7 +4,7 @@
   <img src="docs/figures/litmus.svg" width="400" alt="A litmus strip turns blue in a base. A DNA duplex opens into a single strand and a quantitative trace.">
 </p>
 
-LITMUS (**Library-aware** **Integrated** **Toolkit** for RNA **Modification** quantification **Using** **Sequencing**) processes DNA and RNA reads from FASTQ to an indexed genome BAM and an interactive QC report. For conversion assays, it also quantifies strand-specific signals at individual sites.
+Turn DNA and RNA sequencing reads from FASTQ files into an indexed genome BAM and an interactive QC report. LITMUS (**L**ibrary-aware **I**ntegrated **T**oolkit for RNA **M**odification quantification **U**sing **S**equencing) also quantifies strand-specific signals at individual sites in conversion assays.
 
 ![One workflow for conventional RNA-seq and conversion assays](docs/figures/litmus-workflow.svg)
 
