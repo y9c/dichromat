@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .test_background import test_partition_names, test_background, test_sparse_site_probabilities, test_multilibrary_gate
+from .test_retained import test_retained
 from .test_resolve import test_exact_pair
 from .test_countmut import test_overlap
 from .test_overview import test_overview
@@ -33,6 +34,7 @@ if __name__ == "__main__":
     test_reference_pileups()
     test_liftover()
     test_negative_pair()
+    test_retained()
     test_map_to_genome()
     test_spike_counts()
     test_reports()
