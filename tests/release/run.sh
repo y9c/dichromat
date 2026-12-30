@@ -15,11 +15,11 @@ fi
 for sample in "${samples[@]}"; do
     mkdir "$out/$sample"
     cd "$out/$sample"
-    if [[ $sample == cam ]]; then
-        cp "$scripts/cam.yaml" config.yaml
-    else
-        cp "$root/$sample/config.yaml" .
+    if [[ $sample == cam ]] && ! cmp -s "$root/cam/config.yaml" "$scripts/cam.yaml"; then
+        echo "CAM configuration differs from the validated ECLIP10 preset" >&2
+        exit 1
     fi
+    cp "$root/$sample/config.yaml" .
     opts=(--cleanenv -B "$root:/benchmark:ro" -B "$scripts:/checks:ro" -B "$PWD:/run-data" --pwd /run-data)
     if [[ $sample == mixed ]]; then
         cp "$root/mixed/truth" .
