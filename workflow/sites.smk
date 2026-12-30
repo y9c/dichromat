@@ -30,13 +30,27 @@ _REVERSE_LIB = str(_mapping_cfg.get("library", "F")).upper() == "R"
 _PLUS = -1 if _REVERSE_LIB else 1
 
 
-rule run_countmut:
-    """Count reference (u) and converted (m) bases per strand with pileup.
+def _paired_counts(sample):
+    return any(is_pe(sample, run) for run in SAMPLE2DATA[sample])
 
-    NS above max_sub excludes the read. Group 1 passes the Yf/Zf,
-    base-quality and end-trim filters. Group 0 retains other bases.
-    Both A→G and C→T use Yf/Zf. Keep the 31-mer centered for motif_rate.
-    """
+
+def _count_expression(w):
+    keep = f"([NS] <= {COUNTMUT_MAX_SUB})"
+    gate = (
+        f"([Yf] >= {COUNTMUT_MIN_CON} and [Zf] <= {COUNTMUT_MAX_UNC}"
+        f" and bq >= {COUNTMUT_MIN_BASEQ} and qpos >= {COUNTMUT_TRIM}"
+        f" and qlen - qpos > {COUNTMUT_TRIM})"
+    )
+    if w.view == "all_bases":
+        return keep
+    # Slot 0 is a vote, not a rejection. Filter *before* overlap resolution.
+    if _paired_counts(w.sample):
+        return f"{keep} and {gate}"
+    return f"{keep} and ({gate} and 1 or 0)"
+
+
+rule run_countmut:
+    """Count one eligible base per fragment. Paired QC uses a separate untrimmed view."""
     input:
         # Site calling runs on the site reftype's BAM: the liftover target
         # (SITE_REF_KEY) on the lifted BAM (transcript reads lifted to genome
@@ -45,23 +59,9 @@ rule run_countmut:
         bai=lambda wildcards: _site_bam(wildcards.reftype, wildcards.sample) + ".bai",
         ref=lambda wildcards: REF_BY_LAYER[wildcards.reftype],
     output:
-        INTERNALDIR / f"pileup/per_sample/{{sample}}.{{reftype}}.tsv.gz",
+        INTERNALDIR / "pileup/{view,per_sample|all_bases}/{sample}.{reftype}.tsv.gz",
     params:
-        # 2-group router (countmut >= 0.2.2): group 1 = high-conversion bases
-        # (legacy 0.0.8 gate), group 0 = all other kept bases; NS > max_sub
-        # drops the read (nil).  With equal trims the legacy per-strand
-        # condition reduces to `qpos >= trim and qlen - qpos > trim`.
-        router=lambda wildcards: (
-            "([NS] <= {}) and (([Yf] >= {} and [Zf] <= {} and bq >= {}"
-            " and qpos >= {} and qlen - qpos > {}) and 1 or 0)"
-        ).format(
-            COUNTMUT_MAX_SUB,
-            COUNTMUT_MIN_CON,
-            COUNTMUT_MAX_UNC,
-            COUNTMUT_MIN_BASEQ,
-            COUNTMUT_TRIM,
-            COUNTMUT_TRIM,
-        ),
+        router=_count_expression,
         # countmut exposes reference-oriented counts, including on minus rows.
         target=({"A": "T", "C": "G"}[TARGET_BASE] if _REVERSE_LIB else TARGET_BASE),
         orient=str(Path(workflow.basedir) / "src/orient_sites.py"),
@@ -77,12 +77,14 @@ rule run_countmut:
             + [
                 f"{{strand_code == {_PLUS} and {plus}{group} or {minus}{group}}}"
                 for plus, minus in (("cg", "ta") if PILEUP_CT else ("at", "gc"))
-                for group in (0, 1)
+                # Boolean filters put kept bases in slot zero. Publish the
+                # eligible counts in u1/m1 for the existing merge contract.
+                for group in ((1, 0) if wildcards.view == "per_sample" and _paired_counts(wildcards.sample) else (0, 1))
             ]
         ),
     threads: 4
     benchmark:
-        BENCHDIR / "run_countmut_{sample}_{reftype}.benchmark.txt"
+        BENCHDIR / "run_countmut_{view}_{sample}_{reftype}.benchmark.txt"
     shell:
         """
         set -euo pipefail
@@ -101,29 +103,26 @@ rule run_countmut:
 
 
 rule motif_rate:
-    """Per-3-mer conversion rate around target-base sites from the 8-column
-    pileup (chrom pos strand motif u0 u1 m0 m1; motif 31-mer, center = 16th
-    base, so the 3-mer is substr($4,15,3)).  The first five columns keep the
-    legacy schema AND values (group 1 = the legacy gated set):
-    Motif/Count/Unconverted/Depth/Ratio.  The three *_all columns additionally
-    report the same per-motif stats over ALL kept groups (u0+u1 unconverted,
-    u0+u1+m0+m1 depth)."""
+    """Aggregate eligible and all-base counts independently for paired libraries."""
     input:
-        pileup=INTERNALDIR / f"pileup/per_sample/{{sample}}.{{reftype}}.tsv.gz",
+        pileup=INTERNALDIR / "pileup/per_sample/{sample}.{reftype}.tsv.gz",
+        raw=lambda w: (INTERNALDIR / f"pileup/all_bases/{w.sample}.{w.reftype}.tsv.gz"
+                       if _paired_counts(w.sample) else []),
     output:
         INTERNALDIR / f"stats/ratio/by_motif/{{sample}}.{{reftype}}.tsv",
     params:
         target_base=TARGET_BASE,
+        paired=lambda w: int(_paired_counts(w.sample)),
     benchmark:
         BENCHDIR / "motif_rate_{sample}_{reftype}.benchmark.txt"
     shell:
-        "gzip -dc {input.pileup:q} | awk -F '\\t' -v target=\"{params.target_base}\" "
+        "gzip -dc {input.pileup:q} {input.raw:q} | awk -v paired={params.paired} -F '\\t' -v target=\"{params.target_base}\" "
         '\'BEGIN{{OFS="\\t";print "Motif","Count","Unconverted","Depth","Ratio","Count_all","Unconverted_all","Depth_all","Ratio_all"}} '
-        "NR>1 && ($5+$6+$7+$8+0)>0{{ "
+        "($2 !~ /^[0-9]+$/){{view++;next}} ($5+$6+$7+$8+0)>0{{ "
         "m=toupper(substr($4,15,3)); "
         'if(m ~ "^[ATGC]+$" && substr(m,2,1) == target){{ '
-        "a=$5+$6;g=$7+$8;d=a+g;na[m]++;ua[m]+=a;da[m]+=d;ra[m]+=a/d;"
-        "if(($6+$8+0)>0){{n1[m]++;u1[m]+=$6;d1[m]+=$6+$8;r1[m]+=$6/($6+$8)}}}}}}"
+        "if(!paired || view==2){{a=$5+$6;g=$7+$8;d=a+g;na[m]++;ua[m]+=a;da[m]+=d;ra[m]+=a/d}}"
+        "if(view==1 && ($6+$8+0)>0){{n1[m]++;u1[m]+=$6;d1[m]+=$6+$8;r1[m]+=$6/($6+$8)}}}}}}"
         "END{{for(m in da) print m,(n1[m]+0),(u1[m]+0),(d1[m]+0),(n1[m]>0?r1[m]/n1[m]:0),na[m],ua[m],da[m],ra[m]/na[m]}}' > {output}"
 
 
