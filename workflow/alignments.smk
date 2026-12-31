@@ -126,13 +126,19 @@ rule rnaseq_qc:
     params:
         outdir=INTERNALDIR / "qc/rnaseq",
         layout=lambda w: "" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "--unpaired",
-    threads: 1
+    threads: 4
     benchmark:
         BENCHDIR / "rnaseq_qc_{sample}.benchmark.txt"
     shell:
-        "{PATH.coralsnake} qc --bam {input.bam:q} --gtf {input.gtf:q} "
-        "--outdir {params.outdir:q} --sample {wildcards.sample:q} {params.layout} "
-        "--mapping-quality 20"
+        """
+        set --
+        if [[ "$({PATH.coralsnake} qc --help)" == *--threads* ]]; then
+            set -- --threads {threads}
+        fi
+        {PATH.coralsnake} qc --bam {input.bam:q} --gtf {input.gtf:q} \
+            --outdir {params.outdir:q} --sample {wildcards.sample:q} {params.layout} \
+            --mapping-quality 20 "$@"
+        """
 
 
 rule liftover_bam:

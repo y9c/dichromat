@@ -50,3 +50,35 @@ def test_layer_stats():
                 if enabled
                 else b"existing stats\n"
             )
+
+
+def test_rnaseq_worker_budget(tmp_path):
+    """Exercise the rule with the pinned CLI and with parallel QC support."""
+    rules = (Path(__file__).parents[1] / "workflow/alignments.smk").read_text()
+    snippet = rules[rules.index("rule rnaseq_qc:") : rules.index("rule liftover_bam:")]
+    for supported in (False, True):
+        root = tmp_path / str(supported)
+        (root / "genome").mkdir(parents=True)
+        for path in ("genome/s.bam", "genome/s.bam.bai", "ref.gtf"):
+            (root / path).touch()
+        (root / "Snakefile").write_text(
+            "from pathlib import Path\nfrom types import SimpleNamespace\n"
+            "INTERNALDIR = Path('internal')\nBENCHDIR = Path('bench')\n"
+            "PATH = SimpleNamespace(coralsnake='bash mock.sh')\n"
+            "SITE_REF_KEY='genome'\nREF={'genome':{'gtf':'ref.gtf'}}\n"
+            "SAMPLE2DATA={'s':['run']}\ndef is_pe(*args): return True\n" + snippet
+        )
+        (root / "mock.sh").write_text(
+            'if [[ "$2" == --help ]]; then echo '
+            + ("--threads" if supported else "--sample")
+            + '; exit 0; fi\nprintf "%s\\n" "$@" >args\n'
+            'touch internal/qc/rnaseq/s.{metrics,gene_reads,gene_tpm,exon_reads}.tsv\n'
+        )
+        subprocess.run(
+            ["snakemake", "--cores", "2", "internal/qc/rnaseq/s.metrics.tsv"],
+            cwd=root, check=True,
+        )
+        args = (root / "args").read_text().splitlines()
+        assert ("--threads" in args) == supported
+        if supported:
+            assert args[args.index("--threads") + 1] == "2"

@@ -18,13 +18,13 @@ from resolve import replacements, resolve
 
 
 @contextmanager
-def source_bam(path, paired, samtools):
+def source_bam(path, paired, samtools, extra_threads=0):
     if not paired:
         with pysam.AlignmentFile(path, "rb") as src:
             yield src
         return
     with tempfile.TemporaryDirectory() as tmp:
-        cmd = [samtools, "collate", "-Ou", path, f"{tmp}/pairs"]
+        cmd = [samtools, "collate", "-@", str(extra_threads), "-Ou", path, f"{tmp}/pairs"]
         with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
             with pysam.AlignmentFile(proc.stdout, "rb") as src:
                 yield src
@@ -165,7 +165,8 @@ def main():
             def projected():
                 for path, info in zip(args.bams, args.annotations, strict=True):
                     if args.workers > 1 and args.paired and not args.resolve:
-                        with source_bam(path, True, args.samtools) as src:
+                        # The workers have no input during collate's initial partition pass.
+                        with source_bam(path, True, args.samtools, min(3, args.workers)) as src:
                             yield from parallel_project(
                                 src, info, out.header, args.workers
                             )
