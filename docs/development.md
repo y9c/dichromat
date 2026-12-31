@@ -61,8 +61,9 @@ the limit.
 
 Each layer is coordinate-sorted before indexing and merging. Paired projection
 groups mates by name and produces new genomic coordinates, so the output
-must be sorted again before indexing. Both sorts use 192 MiB per sorting
-thread. Four sorting threads budget about 768 MiB for records. Compression,
+must be sorted again before indexing. Layer sorting uses 128 MiB per sorting
+thread (about 512 MiB for four threads). The final sort after projection
+uses 192 MiB per thread to limit intermediate merge passes. Compression,
 merge buffers and concurrent projection workers require additional memory.
 Allow temporary disk space for sorted runs.
 

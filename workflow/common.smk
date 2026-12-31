@@ -25,9 +25,9 @@ for k, v in user_config.items():
 
 config = merged_config
 
-# samtools sort budgets memory per thread. Four workers share about 768 MiB
-# of record buffers, plus merge, compression and runtime overhead.
-SORT_MEMORY = "192M"
+# Per sorting thread. Projection can need another merge pass at smaller budgets.
+LAYER_SORT_MEMORY = "128M"
+PROJECTION_SORT_MEMORY = "192M"
 
 # Batch / sample metadata
 
