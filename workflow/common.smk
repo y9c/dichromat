@@ -25,9 +25,8 @@ for k, v in user_config.items():
 
 config = merged_config
 
-# Per sorting thread. Projection can need another merge pass at smaller budgets.
+# Per sorting thread for each reference layer.
 LAYER_SORT_MEMORY = "128M"
-PROJECTION_SORT_MEMORY = "192M"
 
 # Batch / sample metadata
 

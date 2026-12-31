@@ -156,7 +156,10 @@ rule liftover_bam:
         resolve="--resolve" if config.get("resolve_exact_pairs") is True else "",
         paired=lambda w: "--paired" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "",
         workers=lambda wildcards, threads: max(1, min(6, threads - 1)),
-        extra=lambda wildcards, threads: max(0, min(3, threads // 2)),
+        # The merge runs after projection workers exit. Keep the aggregate
+        # sort budget constant when a third sorting thread becomes available.
+        extra=lambda wildcards, threads: min(3, threads - 1),
+        sort_memory=lambda wildcards, threads: "128M" if threads >= 4 else "192M",
     threads: 8
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
@@ -165,7 +168,7 @@ rule liftover_bam:
         set -eo pipefail
         {PATH.python} {input.script:q} --genome {input.target:q} --samtools {PATH.samtools:q} \
             --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} {params.resolve} --workers {params.workers} | \
-            {PATH.samtools} sort -@ {params.extra} -m {PROJECTION_SORT_MEMORY} --write-index -O BAM \
+            {PATH.samtools} sort -@ {params.extra} -m {params.sort_memory} --write-index -O BAM \
             -o {output.bam:q}##idx##{output.bai:q} -
         """
 
