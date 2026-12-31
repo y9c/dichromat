@@ -304,18 +304,21 @@ def _module_key_figure(mods):
 # ---------------------------------------------------------------------------
 # rendering
 # ---------------------------------------------------------------------------
-def render_fastqc(dir_or_file, name):
+def load_fastqc(dir_or_file):
     p = Path(dir_or_file)
     data_path = p if p.name == "fastqc_data.txt" else p / "fastqc_data.txt"
     summary_path = data_path.parent / "summary.txt"
     mods = parse_fastqc_data(data_path)
-    sid = re.sub(r"[^A-Za-z0-9_-]", "_", name)
 
     # module status badges + basic stats
     counts = {"PASS": 0, "WARN": 0, "FAIL": 0}
     if summary_path.exists():
         for st, mod, _ in parse_summary_txt(summary_path):
             counts[st] = counts.get(st, 0) + 1
+    return data_path.parent.name, mods, counts
+
+
+def render_fastqc(name, mods, counts, sid):
     key = _module_key_figure(mods)
 
     head = f'<p>{badges(counts)}'
@@ -349,7 +352,9 @@ def render_fastqc(dir_or_file, name):
             pts = []
             for r in m["rows"]:
                 try:
-                    pts.append((float(r[xj]), float(r[j])))
+                    left, _, right = r[xj].partition("-")
+                    x = (float(left) + float(right or left)) / 2
+                    pts.append((x, float(r[j])))
                 except (ValueError, IndexError):
                     pass
             series.append((col, pts))
@@ -368,27 +373,12 @@ def render_fastqc(dir_or_file, name):
     return "".join(parts)
 
 
-def render_overview(files):
-    """MultiQC-style overview: one row per sample with key stats + badges."""
-    rows, header = [], ["Sample", "Total Sequences", "Sequence Length", "%GC",
-                        "Adapter", "Partial Status"]
-    for f in files:
-        p = Path(f)
-        data_path = p if p.name == "fastqc_data.txt" else p / "fastqc_data.txt"
-        summary_path = data_path.parent / "summary.txt"
-        name = data_path.parent.name
-        counts = {"PASS": 0, "WARN": 0, "FAIL": 0}
-        if summary_path.exists():
-            for st, mod, _ in parse_summary_txt(summary_path):
-                counts[st] = counts.get(st, 0) + 1
-        key = _module_key_figure(parse_fastqc_data(data_path)) or {}
-        rows.append([name,
-                     key.get("Total Sequences", "-"),
-                     key.get("Sequence length", "-"),
-                     key.get("%GC", "-"),
-                     key.get("Overrepresented sequences", "0"),
-                     " ".join(f"{st} {counts[st]}" for st in ("PASS", "WARN", "FAIL") if counts[st]) or "-"])
-    return table_html(header, rows, wrap_cols={5})
+def overview_row(name, mods, counts):
+    key = _module_key_figure(mods) or {}
+    status = mods.get("Adapter Content", {}).get("status", "")
+    return [name, key.get("Total Sequences", "-"), key.get("Sequence length", "-"),
+            key.get("%GC", "-"), status.upper() or "N/A",
+            " ".join(f"{st} {counts[st]}" for st in ("PASS", "WARN", "FAIL") if counts.get(st)) or "-"]
 
 
 def page(title, meta, nav, body_plain):
@@ -419,12 +409,17 @@ document.addEventListener('click',function(e){
 
 
 def cmd_qc(out, files):
-    overview = render_overview(files)
-    bodies = "".join(render_fastqc(f, Path(f).parent.name) for f in files)
-    nav = "".join(f'<a href="#{sid}">{esc(name)}</a>'
-                  for f in files
-                  for name, sid in [(Path(f).parent.name,
-                                     re.sub(r"[^A-Za-z0-9_-]", "_", Path(f).parent.name))])
+    rows, sections, links = [], [], []
+    for i, path in enumerate(files):
+        name, mods, counts = load_fastqc(path)
+        sid = f"qc-{i}"
+        rows.append(overview_row(name, mods, counts))
+        sections.append(render_fastqc(name, mods, counts, sid))
+        links.append(f'<a href="#{sid}">{esc(name)}</a>')
+    header = ["Sample", "Total Sequences", "Sequence Length", "%GC",
+              "Adapter Content status", "Module counts"]
+    overview = table_html(header, rows, wrap_cols={5})
+    nav, bodies = "".join(links), "".join(sections)
     body = (f'<section id="overview"><h2>Overview</h2>{overview}</section>'
             + bodies + "\n" + TINY_JS)
     Path(out).write_text(page(Path(out).stem, "", nav, body))

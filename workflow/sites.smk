@@ -239,5 +239,5 @@ rule group_sites:
         BENCHDIR / "group_sites_{group}.benchmark.txt"
     shell:
         """
-        {PATH.sum_groups} -i {input} -o {output} -n {params.names}
+        POLARS_MAX_THREADS={threads} {PATH.sum_groups} -i {input:q} -o {output:q} -n {params.names:q}
         """

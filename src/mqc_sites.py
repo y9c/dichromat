@@ -175,7 +175,7 @@ def main():
                 fh.write("\t".join(_fmt(v) for v in
                          [r[k] for k in cols]) + "\n")
 
-        # 3. Histograms (per library; one column at a time)
+        # 3. All histograms share a scan.
         logging.info("Building histograms...")
         ratio_bins = np.linspace(0, 1, 51)
         depth_bins = np.logspace(0, 5, 51)
@@ -183,16 +183,26 @@ def main():
         depth_keys = ["Depth"] + libraries
         ratio_hist = [[f"{(a + b) / 2:.2f}" for a, b in zip(ratio_bins[:-1], ratio_bins[1:])]]
         depth_hist = [[round((a + b) / 2, 4) for a, b in zip(depth_bins[:-1], depth_bins[1:])]]
+        # DuckDB bins are right-closed. Move internal edges one float down
+        # to preserve NumPy's [left, right) bins and inclusive last edge.
+        def edges(bins):
+            return np.nextafter(bins[1:-1], -np.inf).tolist() + [float(bins[-1])]
+
+        re, de = edges(ratio_bins), edges(depth_bins)
+        aggregates = []
         for lib in libraries:
-            dcol, ucol = f"Depth_{lib}", f"Uncon_{lib}"
-            pairs = con.execute(
-                f'SELECT "{dcol}", "{ucol}" FROM ({sites_sql}) WHERE "{dcol}" > 0'
-            ).fetchnumpy()
-            d_vals, u_vals = pairs[dcol], pairs[ucol]
-            r_c, _ = np.histogram(u_vals / d_vals, bins=ratio_bins)
-            d_c, _ = np.histogram(np.minimum(d_vals, depth_bins[-1]), bins=depth_bins)
-            ratio_hist.append(r_c.tolist())
-            depth_hist.append(d_c.tolist())
+            key = lib.replace('"', '""')
+            d, u = f'"Depth_{key}"', f'"Uncon_{key}"'
+            aggregates.extend([
+                f"histogram({u}::DOUBLE / NULLIF({d},0), $1::DOUBLE[]) "
+                f"FILTER (WHERE {d} > 0 AND {u} >= 0)",
+                f"histogram(least({d}::DOUBLE, 100000), $2::DOUBLE[]) "
+                f"FILTER (WHERE {d} >= 1)",
+            ])
+        counts = con.execute(f"SELECT {', '.join(aggregates)} FROM ({sites_sql})", [re, de]).fetchone()
+        for i in range(len(libraries)):
+            ratio_hist.append([(counts[2*i] or {}).get(b, 0) for b in re])
+            depth_hist.append([(counts[2*i+1] or {}).get(b, 0) for b in de])
 
         def _write_hist(path, keys, hist):
             with open(path, "w", newline="") as fh:

@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .test_streaming import test_grouped_counts, test_qc_boundaries, test_adapter_status_and_range
 from .test_site_models import test_controls, test_end_to_end
 from .test_background import test_partition_names, test_background, test_sparse_site_probabilities, test_multilibrary_gate
 from .test_retained import test_retained
@@ -18,6 +19,10 @@ from .test_mapping import test_mapping
 from .test_reports import test_motif_layers, test_assay_target, test_dependencies, test_reports, test_spike_counts
 
 if __name__ == "__main__":
+    with TemporaryDirectory() as tmp:
+        test_grouped_counts(Path(tmp))
+        test_qc_boundaries(Path(tmp))
+        test_adapter_status_and_range(Path(tmp))
     test_controls()
     with TemporaryDirectory() as tmp:
         test_end_to_end(Path(tmp))
