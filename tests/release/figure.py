@@ -23,6 +23,8 @@ ink, muted, teal = "#17354a", "#526f80", "#007e78"
 extra = 72
 if readme:
     (replay,) = table(docs / "data/replay.tsv")
+    # The archived panel has its own release provenance.
+    version = replay["version"]
     sweep = table(docs / "data/replay-lengths.tsv")
     archive = {r["sample"]: r for r in table(docs / "data/benchmark.tsv")}
     lengths = table(docs / "data/by-length.tsv")

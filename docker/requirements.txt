@@ -4,7 +4,7 @@ cutseq==0.0.76
 countmut==0.3.11
 bwa3==0.3.4
 prismalign==0.6.18
-coralsnake==0.4.1
+coralsnake==0.4.2
 duckdb==2.0.1
 polars==2.2.0
 scipy==1.18.1

@@ -66,8 +66,8 @@ thread (about 512 MiB for four threads). With four or more cores the final sort 
 sorting threads at 128 MiB each. Smaller jobs use 192 MiB per thread. Compression,
 merge buffers and concurrent projection workers require additional memory.
 Allow temporary disk space for sorted runs. RNA QC uses up to four workers
-when CoralSnake exposes the QC worker option and the BAM has a usable BAI.
-The pinned CoralSnake 0.4.1 runs QC on one core.
+on BAI-indexed BAMs. CoralSnake reconciles mate observations across scan
+boundaries before reporting fragment lengths.
 
 ## Private regression data
 
