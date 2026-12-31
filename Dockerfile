@@ -74,7 +74,7 @@ ENV VENV_PATH=/opt/venv
 COPY docker/requirements.txt /tmp/requirements.txt
 RUN python${PYTHON_VERSION_FOR_APP} -m venv ${VENV_PATH} && \
     uv pip install --python ${VENV_PATH}/bin/python --no-cache -r /tmp/requirements.txt && \
-    ${VENV_PATH}/bin/python -c 'from prismalign import seqops; from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert reverse_md("3A5") == "5T3"' && \
+    ${VENV_PATH}/bin/python -c 'from prismalign import seqops, _pair_buffer; from bwa3 import BwaIndex; assert hasattr(BwaIndex, "_visit_pairs"); from prismalign.backends.wfa2 import wrap; from coralsnake.tbam2gbam import project_group, transcript_lookup, reverse_md; assert reverse_md("3A5") == "5T3"' && \
     uv pip check --python ${VENV_PATH}/bin/python && \
     ${VENV_PATH}/bin/prismalign map --help > /dev/null && \
     for t in snakemake cutseq markdup countmut coralsnake prismalign; do \

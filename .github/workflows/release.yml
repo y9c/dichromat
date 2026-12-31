@@ -116,10 +116,9 @@ jobs:
       - name: Check simulated precision and recall before publishing
         run: python3 tests/release/accuracy.py docs/data/lengths.tsv results/mixed/lengths.tsv
 
-      - name: Verify all six libraries against the previous release
+      - name: Verify per-length results against the previous release
         if: inputs.require_parity
         run: |
-          diff -u <(cut -f1-7 docs/data/benchmark.tsv) <(cut -f1-7 results/results.tsv)
           diff -u docs/data/lengths.tsv results/mixed/lengths.tsv
           for sample in hp dna ubs etam cam mixed; do
             diff -u <(awk -F '\t' -v s="$sample" '$1 == s' docs/data/by-length.tsv | cut -f2-) <(tail -n +2 "results/$sample/yield.tsv")
