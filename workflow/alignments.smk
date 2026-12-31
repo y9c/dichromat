@@ -83,21 +83,27 @@ rule dedup_index:
 
 
 rule stat_dedup:
+    """Reuse the combined statistics when duplicate removal is a byte-for-byte copy."""
     input:
-        bam=INTERNALDIR / "bam/{sample}.{reftype}.bam",
+        bam=INTERNALDIR / "bam/{sample}.{reftype}.bam" if MARKDUP else [],
+        stat=[] if MARKDUP else INTERNALDIR / "stats/combined/{sample}.{reftype}.txt",
+        n=[] if MARKDUP else INTERNALDIR / "stats/combined/{sample}.{reftype}.count",
     output:
         stat=INTERNALDIR / "stats/dedup/{sample}.{reftype}.txt",
         n=INTERNALDIR / "stats/dedup/{sample}.{reftype}.count",
     params:
         extra=lambda wildcards, threads: max(0, threads - 1),
-    threads: 2
+    threads: 2 if MARKDUP else 1
     benchmark:
         BENCHDIR / "stat_dedup_{sample}_{reftype}.benchmark.txt"
     shell:
-        """
-        {PATH.samtools} flagstat -@ {params.extra} -O TSV {input} > {output.stat}
-        {PATH.samtools} view -@ {params.extra} -c -F 384 {input} > {output.n}
-        """
+        ("""
+        {PATH.samtools} flagstat -@ {params.extra} -O TSV {input.bam:q} > {output.stat:q}
+        {PATH.samtools} view -@ {params.extra} -c -F 384 {input.bam:q} > {output.n:q}
+        """ if MARKDUP else """
+        cp {input.stat:q} {output.stat:q}
+        cp {input.n:q} {output.n:q}
+        """)
 
 
 rule rnaseq_qc:
