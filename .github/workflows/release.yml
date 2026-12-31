@@ -89,7 +89,6 @@ jobs:
           echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v7
-        if: inputs.require_parity
         with:
           name: verified-sif
           path: litmus.sif
