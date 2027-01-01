@@ -159,7 +159,7 @@ rule liftover_bam:
         # The merge runs after projection workers exit. Keep the aggregate
         # sort budget constant when a third sorting thread becomes available.
         extra=lambda wildcards, threads: min(3, threads - 1),
-        sort_memory=lambda wildcards, threads: "128M" if threads >= 4 else "192M",
+        sort_memory=lambda wildcards, threads: "80M" if threads >= 4 else "120M",
     threads: 8
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"

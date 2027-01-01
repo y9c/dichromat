@@ -26,7 +26,7 @@ for k, v in user_config.items():
 config = merged_config
 
 # Per sorting thread for each reference layer.
-LAYER_SORT_MEMORY = "128M"
+LAYER_SORT_MEMORY = "96M"
 
 # Batch / sample metadata
 

@@ -61,9 +61,9 @@ the limit.
 
 Each layer is coordinate-sorted before indexing and merging. Paired projection
 groups mates by name and produces new genomic coordinates, so the output
-must be sorted again before indexing. Layer sorting uses 128 MiB per sorting
-thread (about 512 MiB for four threads). With four or more cores the final sort uses three
-sorting threads at 128 MiB each. Smaller jobs use 192 MiB per thread. Compression,
+must be sorted again before indexing. Layer sorting uses 96 MiB per sorting
+thread (about 384 MiB for four threads). With four or more cores the final sort uses three
+sorting threads at 80 MiB each. Smaller jobs use 120 MiB per thread. Compression,
 merge buffers and concurrent projection workers require additional memory.
 Allow temporary disk space for sorted runs. RNA QC uses up to four workers
 on BAI-indexed BAMs. CoralSnake reconciles mate observations across scan
