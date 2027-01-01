@@ -59,11 +59,18 @@ start with `-j 4`. To keep several libraries in flight with a larger budget, set
 `threads: 4` in the `mapping` block. Check overlapping jobs before raising
 the limit.
 
-Each layer is coordinate-sorted before indexing and merging. Paired projection
-groups mates by name and produces new genomic coordinates, so the output
-must be sorted again before indexing. Layer sorting uses 96 MiB per sorting
-thread (about 384 MiB for four threads). With four or more cores the final sort uses three
-sorting threads at 80 MiB each. Smaller jobs use 120 MiB per thread. Compression,
+With four cores, the paired MK screen splits regular FASTQ inputs into two
+ordered ranges when the intermediate layers use BWA3 and genome rescue uses
+HISAT-3N. The human template uses reverse ECLIP10 pairs. Set the library
+orientation and adapter to match the actual preparation. The archived CAM
+fixture retains its original HISAT-3N screen for comparisons across releases.
+
+For a single paired run without duplicate removal or exact-pair resolution,
+projection consumes adjacent mates directly from the mapper. Other paired
+inputs are collated by name after layer processing. Projected records are
+sorted in genome coordinates before indexing. Layer sorting uses 96 MiB per sorting
+thread (about 384 MiB for four threads). With four or more cores the final sort uses up to four
+sorting threads at 64 MiB each. Smaller jobs use 120 MiB per thread. Compression,
 merge buffers and concurrent projection workers require additional memory.
 Allow temporary disk space for sorted runs. RNA QC uses up to four workers
 on BAI-indexed BAMs. CoralSnake reconciles mate observations across scan

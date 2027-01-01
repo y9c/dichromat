@@ -1,6 +1,6 @@
 # Use ARGs for versions
-ARG SAMTOOLS_VERSION="1.24"
-ARG FALCO_VERSION="2.0.1"
+ARG SAMTOOLS_VERSION="1.25"
+ARG FALCO_VERSION="2.0.4"
 ARG PYTHON_VERSION_FOR_APP="3.13"
 
 # -------- Mirror toggles (China vs rest of world) --------

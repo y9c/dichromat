@@ -84,6 +84,7 @@ jobs:
           DOCKER_IMAGE_URI: docker://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.image.outputs.digest }}
         run: |
           make package-sif SIF_FILE=litmus.sif
+          apptainer exec --cleanenv litmus.sif falco --version
           apptainer exec --cleanenv litmus.sif prismalign --version
           apptainer exec --cleanenv litmus.sif samtools --version
           echo "SIF_SHA256=$(sha256sum litmus.sif | cut -d' ' -f1)" >> "$GITHUB_ENV"

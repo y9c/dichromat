@@ -63,23 +63,22 @@ mapping:
   threads: 8
   index_dir: internal_files/ref/map_index
   layers:
-    # ---- contamination removal (hisat3n, self-converting) ----
+    # Screen contaminants before small RNAs and transcript alignment.
     - key: contamination
       role: pre
-      engine: hisat3n
-      scheme: PLAIN              # hisat3n self-converts A->G; engine feeds original reads
+      engine: bwamem3
+      engine_kind: backend
+      scheme: MK
       mutation_classes:
-        - name: A_to_G
-          source: A
-          target: G
-        - name: C_to_T
-          source: C
-          target: T
+        - {name: A_to_G, source: A, target: G}
+        - {name: C_to_T, source: C, target: T}
       engine_kwargs:
-        no_splice: true
-        extra_args: "--np 0 --rdg 5,3 --rfg 5,3 --sp 9,3 --mp 3,1 --score-min L,-2,-0.8"
+        max_occ: 32
+        min_score: 30
+        min_seed_len: 32
       filter:
-        pre_gate: {}             # contamination gate (min_softclip=30, xm_factor=15)
+        min_mapping_ratio: 0.95
+        pre_gate: {require_pair: true}
 
     # ---- main map - genes (bwamem3, MK; masking layer, claims first) ----
     - key: genes

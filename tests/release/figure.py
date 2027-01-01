@@ -37,7 +37,8 @@ height = 958 if readme else 765 + extra
 svg = [
     f'<svg xmlns="http://www.w3.org/2000/svg" width="1390" height="{height}" viewBox="0 0 1390 {height}">',
     "<title>LITMUS mapping yield, resources and paired-end simulation accuracy</title>",
-    "<desc>Heatmap of target mapping by clean read length. Paired mapping by read length and site detection by depth and fraction.</desc>",
+    ("<desc>Target mapping by length and site detection by depth and fraction.</desc>"
+     if readme else "<desc>Target mapping by length, time and memory per library, and simulated pair precision and recall.</desc>"),
     f'<rect width="1390" height="{height}" fill="white" rx="16"/>',
 ]
 

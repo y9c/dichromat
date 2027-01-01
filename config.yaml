@@ -1,46 +1,50 @@
-# Human transcript and genome mapping
+# Human paired CAM-seq with reverse library orientation and ECLIP10
 container: "./litmus.sif"
 batch: "human_m6a"
 
 # Mapping layers (order = priority).  Each ``key`` auto-associates with the
 # matching ``reference:`` entry below.
 mapping:
-  threads: 8
+  library: R
+  threads: 4
   index_dir: internal_files/ref/map_index
   layers:
-    # ---- premap: contamination removal (hisat3n, self-converting) ----
+    # Screen contaminants before small RNAs and transcript alignment.
     - key: contamination
       role: pre
-      engine: hisat3n
-      scheme: PLAIN              # hisat3n self-converts A->G; engine feeds original reads
-      mutation_classes: &conversions
+      engine: bwamem3
+      engine_kind: backend
+      scheme: MK
+      mutation_classes:
         - {name: A_to_G, source: A, target: G}
         - {name: C_to_T, source: C, target: T}
       engine_kwargs:
-        no_splice: true
-        extra_args: "--np 0 --rdg 5,3 --rfg 5,3 --sp 9,3 --mp 3,1 --score-min L,-2,-0.8"
+        max_occ: 32
+        min_score: 30
+        min_seed_len: 32
       filter:
-        pre_gate: {}             # contamination gate (min_softclip=30, xm_factor=15)
+        min_mapping_ratio: 0.95
+        pre_gate: {require_pair: true}
 
-    # ---- mainmap: genes (bwamem3, MK; masking layer, claims first) ----
+    # ---- mainmap: genes (bwamem3, CAM; masking layer, claims first) ----
     - key: genes
       role: main
       engine: bwamem3
       engine_kind: backend
-      scheme: MK
+      scheme: CAM
       ref_strand: fwd
       filter:
         min_mapping_ratio: 0.8
         max_conversion_rates: [1.0, 0.33]
       em: true
 
-    # ---- mainmap: transcript (bwamem3, MK) ----
+    # ---- mainmap: transcript (bwamem3, CAM) ----
     - key: transcript
       role: main
       site: true
       engine: bwamem3
       engine_kind: backend
-      scheme: MK
+      scheme: CAM
       ref_strand: fwd
       filter:
         min_mapping_ratio: 0.8
@@ -53,7 +57,9 @@ mapping:
       engine: hisat3n
       scheme: PLAIN
       splice: true
-      mutation_classes: *conversions
+      mutation_classes:
+        - {name: A_to_G, source: A, target: G}
+        - {name: C_to_T, source: C, target: T}
       engine_kwargs:
         extra_args: "--avoid-pseudogene --np 0 --rdg 5,3 --rfg 5,3 --sp 9,3 --mp 3,1 --score-min L,-3,-0.5"
       filter:
@@ -89,4 +95,5 @@ samples:
   sample1:
     data:
       - R1: /data/sample1_R1.fq.gz
-    adapter: "GACGTGTGCTCTTCCGATCTNNNNNNNNXXXXXX-XXXAGATCGGAAGAGCGTCGTGT"
+        R2: /data/sample1_R2.fq.gz
+    adapter: ECLIP10

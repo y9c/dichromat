@@ -12,21 +12,21 @@ Five examples show how the same workflow handles DNA and RNA, including both for
 
 ## Run with one command
 
-Download the [standalone SIF](https://github.com/y9c/litmus/releases/latest/download/litmus.sif), edit the [human](config.yaml) or [bacterial](config_ecoli.yaml) template and save it as `config.yaml`. With Apptainer on x86-64 Linux (AVX2), mount your data directory and run:
+Download the [standalone SIF](https://github.com/y9c/litmus/releases/latest/download/litmus.sif), edit the [paired human CAM-seq](config.yaml) or [bacterial](config_ecoli.yaml) template and save it as `config.yaml`. With Apptainer on x86-64 Linux (AVX2), mount your data directory and run:
 
 ```bash
-apptainer run -B /data litmus.sif -c config.yaml -j 8
+apptainer run -B /data litmus.sif -c config.yaml -j 4
 ```
 
 Open `report.html` offline to inspect quality by cycle, fragment retention, job resources and candidate sites by depth and unconverted fraction.
 
 ## Performance
 
-![Mapping yield, time and memory, plus mapping and site detection precision and recall](docs/figures/performance.svg)
+[![Mapping yield, time, memory and paired mapping accuracy for the latest tested SIF](https://yech.xyz/litmus/performance.svg)](https://yech.xyz/litmus/)
 
-The LITMUS 0.6.0 benchmark replays 263,626 pairs from 100 chr22 genes enriched for higher coverage (median read length 55 nt). The curves vary the read length cap. Mapping totals and m⁶A heatmaps use the original lengths. Precision includes all site calls. Recall covers true sites with at least 20 simulated molecules.
+The [release benchmark](https://yech.xyz/litmus/) runs five experimental libraries and one paired simulation on four cores with the archived data-v1 configurations. The figure updates after the published SIF completes all six runs. Mapping yield measures the fraction of clean reads reaching the target. The simulation tests both mates against known coordinates.
 
-[Explore data-v1 reports](https://yech.xyz/litmus/) · [Accuracy by read length](docs/data/replay-lengths.tsv) · [Site counts](docs/data/replay-sites.tsv) · [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
+[Site precision and recall by depth and modification level](docs/figures/performance.svg) come from a separate [archived replay](docs/data/README.md#independent-chr22-replay) of 263,626 pairs from 100 genes. [Download data-v1](https://github.com/y9c/litmus/releases/download/data-v1/litmus-data-v1.tar.xz) · [Scoring](docs/development.md#release-benchmark)
 
 ### Site confidence
 

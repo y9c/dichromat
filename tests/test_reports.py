@@ -125,6 +125,13 @@ def test_assay_target():
                 out.write("chrom\tpos\tstrand\tmotif\tu0\tu1\tm0\tm1\n")
                 for i, base in enumerate("AC", 1):
                     out.write(f"chr1\t{i}\t+\t{'G' * 15}{base}{'G' * 15}\t0\t3\t0\t1\n")
+            paired = "R2" in config["samples"]["sample1"]["data"][0]
+            if paired:
+                raw = data.parent.parent / "all_bases" / data.name
+                raw.parent.mkdir()
+                with gzip.open(raw, "wt") as out:
+                    out.write("chrom\tpos\tstrand\tmotif\tu0\tu1\tm0\tm1\n")
+                    out.write(f"chr1\t1\t+\t{'G' * 15}C{'G' * 15}\t2\t3\t0\t1\n")
             target = "internal_files/stats/ratio/by_motif/sample1.genome.tsv"
             subprocess.run(
                 [
@@ -143,7 +150,10 @@ def test_assay_target():
                 check=True,
             )
             header, row = (root / target).read_text().splitlines()
-            assert row.split("\t")[0] == ("GCG" if ct else "GAG")
+            fields = row.split("\t")
+            assert fields[0] == ("GCG" if ct else "GAG")
+            assert int(fields[3]) == 4
+            assert int(fields[7]) == (6 if paired else 4)
 
 
 def test_dependencies():
