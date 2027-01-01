@@ -43,7 +43,7 @@ rule trim_reads:
         """
         if [ "{params.trim}" = "false" ]; then
             # trim: false -> passthrough (reads already trimmed/UMI-extracted upstream)
-            {PATH.python} {params.counter:q} copy {output.report:q} {input.r1:q} {output.c1:q} {params.mate:q}
+            {PATH.python} {params.counter:q} copy-mates {threads} {output.report:q} {input.r1:q} {output.c1:q} {params.mate:q}
             gzip -n -c /dev/null > {output.s1:q}
             {params.pe_cp} gzip -n -c /dev/null > {output.s2:q}
         else
