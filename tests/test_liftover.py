@@ -93,6 +93,41 @@ def test_liftover():
             ] == [("transcript", 130, "20M100N20M"), ("genome", 400, "40M")]
 
 
+        # A coordinate sort interleaves the mates. The direct path must consume
+        # the original query groups, while the deduplicated path must collate.
+        config["samples"]["s"]["data"][0]["R2"] = "mate.fq"
+        config["tempdir"] = "scratch"
+        raw = root / "scratch/map/PE/s_run1.transcript.bam"
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        with pysam.AlignmentFile(raw, "wb", header=header) as out:
+            for name, offset in [("a", 0), ("b", 5)]:
+                for flag, start, mate in [(99, 50, 75), (147, 75, 50)]:
+                    read = pysam.AlignedSegment(out.header)
+                    read.query_name = name
+                    read.query_sequence = "A" * 40
+                    read.flag = flag
+                    read.reference_id = read.next_reference_id = 0
+                    read.reference_start = start + offset
+                    read.next_reference_start = mate + offset
+                    read.mapping_quality = 50
+                    read.cigarstring = "40M"
+                    out.write(read)
+        pysam.sort("-o", str(bam / "s.transcript.bam"), str(raw))
+        for markdup in (False, True):
+            config["markdup"] = markdup
+            (root / "config.yaml").write_text(yaml.safe_dump(config))
+            (root / "genome/s.bam").unlink()
+            (root / "genome/s.bam.bai").unlink()
+            run("genome/s.bam")
+            with pysam.AlignmentFile(root / "genome/s.bam") as result:
+                paired = [r for r in result if r.is_paired]
+                assert len(paired) == 4
+                for name in ("a", "b"):
+                    left, right = [r for r in paired if r.query_name == name]
+                    assert not left.mate_is_unmapped and not right.mate_is_unmapped
+                    assert (left.pnext, right.pnext) == (right.pos, left.pos)
+
+
 def test_negative_pair():
     for workers in (1, 3):
         for grouped in (False, True):

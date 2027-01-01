@@ -160,7 +160,7 @@ rule liftover_bam:
     """Project the transcript layers and sort once in genome space."""
     input:
         target=INTERNALDIR / f"bam/{{sample}}.{SITE_REF_KEY}.bam",
-        lifted=[INTERNALDIR / f"bam/{{sample}}.{k}.bam" for k, _ in _lifted_refs()],
+        lifted=_projection_inputs,
         infos=[INTERNALDIR / f"ref/{k}.tsv" for k, _ in _lifted_refs()],
         script=str(Path(workflow.basedir) / "src/project_bam.py"),
         resolver=str(Path(workflow.basedir) / "src/resolve.py"),
