@@ -141,6 +141,21 @@ rule rnaseq_qc:
         """
 
 
+def _project_direct(sample):
+    # Only the untouched output of a single paired run is still in query order.
+    runs = SAMPLE2DATA[sample]
+    return (not MARKDUP and not config.get("resolve_exact_pairs")
+            and len(runs) == 1 and is_pe(sample, next(iter(runs))))
+
+
+def _projection_inputs(w):
+    if _project_direct(w.sample):
+        run = next(iter(SAMPLE2DATA[w.sample]))
+        return [TEMPDIR / f"map/PE/{w.sample}_{run}.{_bam_suffix(k)}.bam"
+                for k, _ in _lifted_refs()]
+    return [INTERNALDIR / f"bam/{w.sample}.{k}.bam" for k, _ in _lifted_refs()]
+
+
 rule liftover_bam:
     """Project the transcript layers and sort once in genome space."""
     input:
@@ -153,13 +168,14 @@ rule liftover_bam:
         bam="genome/{sample}.bam",
         bai="genome/{sample}.bam.bai",
     params:
+        grouped=lambda w: "--grouped" if _project_direct(w.sample) else "",
         resolve="--resolve" if config.get("resolve_exact_pairs") is True else "",
         paired=lambda w: "--paired" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "",
         workers=lambda wildcards, threads: max(1, min(6, threads - 1)),
         # The merge runs after projection workers exit. Keep the aggregate
         # sort budget constant when a third sorting thread becomes available.
         extra=lambda wildcards, threads: min(3, threads - 1),
-        sort_memory=lambda wildcards, threads: "80M" if threads >= 4 else "120M",
+        sort_memory=lambda wildcards, threads: "64M" if threads >= 4 else "120M",
     threads: 8
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
@@ -167,7 +183,7 @@ rule liftover_bam:
         """
         set -eo pipefail
         {PATH.python} {input.script:q} --genome {input.target:q} --samtools {PATH.samtools:q} \
-            --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} {params.resolve} --workers {params.workers} | \
+            --bams {input.lifted:q} --annotations {input.infos:q} {params.paired} {params.resolve} {params.grouped} --workers {params.workers} | \
             {PATH.samtools} sort -@ {params.extra} -m {params.sort_memory} --write-index -O BAM \
             -o {output.bam:q}##idx##{output.bai:q} -
         """

@@ -149,6 +149,7 @@ def main():
     parser.add_argument("--bams", nargs="*", default=[])
     parser.add_argument("--annotations", nargs="*", default=[])
     parser.add_argument("--paired", action="store_true")
+    parser.add_argument("--grouped", action="store_true", help="Input mates are already adjacent")
     parser.add_argument("--samtools", default="samtools")
     parser.add_argument("--resolve", action="store_true")
     parser.add_argument("--workers", type=int, default=1)
@@ -166,7 +167,7 @@ def main():
                 for path, info in zip(args.bams, args.annotations, strict=True):
                     if args.workers > 1 and args.paired and not args.resolve:
                         # The workers have no input during collate's initial partition pass.
-                        with source_bam(path, True, args.samtools, min(3, args.workers)) as src:
+                        with source_bam(path, not args.grouped, args.samtools, min(3, args.workers)) as src:
                             yield from parallel_project(
                                 src, info, out.header, args.workers
                             )
@@ -177,7 +178,7 @@ def main():
                         if args.resolve and args.paired
                         else {}
                     )
-                    with source_bam(path, args.paired, args.samtools) as src:
+                    with source_bam(path, args.paired and not args.grouped, args.samtools) as src:
                         for _, group in groupby(src, key=lambda r: r.query_name):
                             records = group
                             if moves:

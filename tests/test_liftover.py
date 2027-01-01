@@ -95,10 +95,11 @@ def test_liftover():
 
 def test_negative_pair():
     for workers in (1, 3):
-        check_negative_pair(workers)
+        for grouped in (False, True):
+            check_negative_pair(workers, grouped)
 
 
-def check_negative_pair(workers):
+def check_negative_pair(workers, grouped):
     script = ROOT / "src/project_bam.py"
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -139,6 +140,7 @@ def check_negative_pair(workers):
                     "tx.tsv",
                     "--paired",
                     "--workers", str(workers),
+                    *(["--grouped"] if grouped else []),
                 ],
                 cwd=root,
                 stdout=out,

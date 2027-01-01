@@ -22,6 +22,12 @@ rule map_cascade:
     benchmark:
         BENCHDIR / "map_cascade_{libmode}_{sample}_{rn}.benchmark.txt"
     params:
+        lanes=lambda w, threads: 2 if (
+            threads == 4 and is_pe(w.sample, w.rn)
+            and _pipeline_layers[0].get("scheme") == "MK"
+            and _pipeline_layers[-1].get("engine") == "hisat3n"
+            and all(l.get("engine") == "bwamem3" for l in _pipeline_layers[:-1])
+        ) else 1,
         mismatch_args=MISMATCH_ARGS,
         min_mapping_ratio=MIN_MAPPING_RATIO,
         # Build the -r key=path bindings from the active layers.  The genome
@@ -43,7 +49,7 @@ rule map_cascade:
             -1 {input.fq1:q} {params.r2:q} \
             {params.out_bindings:q} \
             -u {output.unmap:q} -R {output.summary:q} \
-            -t {threads} --processes 1 {params.mismatch_args:q} \
+            -t {threads} --processes {params.lanes} {params.mismatch_args:q} \
             --min-mapping-ratio {params.min_mapping_ratio}
         """
 
