@@ -10,7 +10,7 @@ rule combine_bams:
     params:
         runs=lambda wildcards, input: len(input),
         extra=lambda wildcards, threads: max(0, threads - 1),
-    threads: 4
+    threads: max(4, min(8, workflow.cores // 2))
     benchmark:
         BENCHDIR / "combine_bams_{sample}_{reftype}.benchmark.txt"
     shell:
@@ -33,7 +33,7 @@ rule stat_combined:
         n=INTERNALDIR / "stats/combined/{sample}.{reftype}.count",
     params:
         extra=lambda wildcards, threads: max(0, threads - 1),
-    threads: 2
+    threads: max(2, workflow.cores // 4)
     benchmark:
         BENCHDIR / "stat_combined_{sample}_{reftype}.benchmark.txt"
     shell:
@@ -126,7 +126,7 @@ rule rnaseq_qc:
     params:
         outdir=INTERNALDIR / "qc/rnaseq",
         layout=lambda w: "" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "--unpaired",
-    threads: 4
+    threads: max(4, min(8, workflow.cores // 2))
     benchmark:
         BENCHDIR / "rnaseq_qc_{sample}.benchmark.txt"
     shell:
@@ -171,12 +171,12 @@ rule liftover_bam:
         grouped=lambda w: "--grouped" if _project_direct(w.sample) else "",
         resolve="--resolve" if config.get("resolve_exact_pairs") is True else "",
         paired=lambda w: "--paired" if any(is_pe(w.sample, rn) for rn in SAMPLE2DATA[w.sample]) else "",
-        workers=lambda wildcards, threads: max(1, min(6, threads - 1)),
-        # The merge runs after projection workers exit. Keep the aggregate
-        # sort budget constant when a third sorting thread becomes available.
-        extra=lambda wildcards, threads: min(3, threads - 1),
-        sort_memory=lambda wildcards, threads: "64M" if threads >= 4 else "120M",
-    threads: 8
+        workers=lambda wildcards, threads: max(1, min(threads - 1, max(6, threads - 2 - threads // 4))),
+        # Reserve a stream coordinator and sorting capacity on larger jobs.
+        # Keep the nominal sort buffer near 256 MiB across thread budgets.
+        extra=lambda wildcards, threads: threads // 4 if threads > 8 else min(3, threads - 1),
+        sort_memory=lambda wildcards, threads: f"{max(16, 256 // (threads // 4 + 1))}M" if threads > 8 else ("64M" if threads >= 4 else "120M"),
+    threads: min(16, workflow.cores)
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
     shell:

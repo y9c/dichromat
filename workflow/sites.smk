@@ -82,7 +82,7 @@ rule run_countmut:
                 for group in ((1, 0) if wildcards.view == "per_sample" and _paired_counts(wildcards.sample) else (0, 1))
             ]
         ),
-    threads: 4
+    threads: max(4, workflow.cores // 4)
     benchmark:
         BENCHDIR / "run_countmut_{view}_{sample}_{reftype}.benchmark.txt"
     shell:
@@ -138,12 +138,12 @@ rule join_pileup:
         requires=" ".join(
             [("0" if s in SKIP_SAMPLES else "1") for s in SAMPLE2DATA.keys()]
         ),
-    threads: 4
+    threads: max(4, min(16, workflow.cores // 2))
     benchmark:
         BENCHDIR / "join_pileup_{reftype}.benchmark.txt"
     shell:
         """
-        {PATH.merge_samples} --files {input} --names {params.samples} --output {output} --requires {params.requires}
+        OMP_NUM_THREADS={threads} {PATH.merge_samples} --files {input} --names {params.samples} --output {output} --requires {params.requires}
         """
 
 
@@ -162,14 +162,14 @@ rule merge_sites:
         ),
     output:
         "report_sites/sites.tsv.gz",
-    threads: 4
+    threads: max(4, min(16, workflow.cores // 2))
     benchmark:
         BENCHDIR / "merge_sites.benchmark.txt"
     resources:
         runtime=720
     shell:
         """
-        {PATH.remap_genome} -b {input.pileups:q} -o {output} --min-depth {config[min_merged_depth]}
+        OMP_NUM_THREADS={threads} {PATH.remap_genome} -b {input.pileups:q} -o {output} --min-depth {config[min_merged_depth]}
         """
 
 
@@ -197,7 +197,7 @@ rule filter_sites:
     params:
         models=json.dumps(SITE_MODELS),
         shortlist="" if PILEUP_CT else "--priority --adaptive",
-    threads: 4
+    threads: max(4, min(16, workflow.cores // 2))
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"
     shell:

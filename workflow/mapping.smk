@@ -66,12 +66,14 @@ rule finalize_map_bam:
         ),
     output:
         INTERNALDIR / "bam/per_run/{sample}_{rn}.{reftype}.bam",
-    threads: 4
+    threads: max(4, min(8, workflow.cores // 2))
+    params:
+        memory=lambda w, threads: f"{384 // threads}M" if threads > 4 else LAYER_SORT_MEMORY,
     priority: 4
     benchmark:
         BENCHDIR / "finalize_map_bam_{sample}_{rn}_{reftype}.benchmark.txt"
     shell:
-        "{PATH.samtools} sort -@ {threads} -m {LAYER_SORT_MEMORY} -O BAM -o {output:q} {input:q}"
+        "{PATH.samtools} sort -@ {threads} -m {params.memory} -O BAM -o {output:q} {input:q}"
 
 
 rule finalize_unmapped_fq:

@@ -4,6 +4,8 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pytest
+
 
 def test_layer_stats():
     rules = (Path(__file__).parents[1] / "workflow/alignments.smk").read_text()
@@ -52,7 +54,8 @@ def test_layer_stats():
             )
 
 
-def test_rnaseq_worker_budget(tmp_path):
+@pytest.mark.parametrize(("cores", "budget"), [(2, 2), (4, 4), (16, 8)])
+def test_rnaseq_worker_budget(tmp_path, cores, budget):
     """Exercise the rule with the pinned CLI and with parallel QC support."""
     rules = (Path(__file__).parents[1] / "workflow/alignments.smk").read_text()
     snippet = rules[rules.index("rule rnaseq_qc:") : rules.index("rule liftover_bam:")]
@@ -75,10 +78,10 @@ def test_rnaseq_worker_budget(tmp_path):
             'touch internal/qc/rnaseq/s.{metrics,gene_reads,gene_tpm,exon_reads}.tsv\n'
         )
         subprocess.run(
-            ["snakemake", "--cores", "2", "internal/qc/rnaseq/s.metrics.tsv"],
+            ["snakemake", "--cores", str(cores), "internal/qc/rnaseq/s.metrics.tsv"],
             cwd=root, check=True,
         )
         args = (root / "args").read_text().splitlines()
         assert ("--threads" in args) == supported
         if supported:
-            assert args[args.index("--threads") + 1] == "2"
+            assert args[args.index("--threads") + 1] == str(budget)

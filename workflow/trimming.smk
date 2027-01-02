@@ -36,7 +36,7 @@ rule trim_reads:
             else f"-o {output.c1} -d {output.s1} "
                  f"--json-file {output.report} {input.r1}"
         ),
-    threads: 4
+    threads: min(16, workflow.cores)
     benchmark:
         BENCHDIR / "trim_reads_{libmode}_{sample}_{rn}.benchmark.txt"
     shell:
