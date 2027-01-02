@@ -193,10 +193,10 @@ rule filter_sites:
         audit="report_sites/filtered.tsv.audit.json",
         model="report_sites/filtered.background.json",
         hits="report_sites/filtered.q05.tsv",
-        priority=[] if PILEUP_CT else ["report_sites/filtered.priority.tsv"],
+        priority=[] if PILEUP_CT else ["report_sites/filtered.priority.tsv", "report_sites/filtered.adaptive.tsv"],
     params:
         models=json.dumps(SITE_MODELS),
-        shortlist="" if PILEUP_CT else "--priority",
+        shortlist="" if PILEUP_CT else "--priority --adaptive",
     threads: 4
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"

@@ -31,3 +31,5 @@ The [release benchmark](https://yech.xyz/litmus/) runs five experimental librari
 ### Site confidence
 
 `report_sites/filtered.tsv` gives the observed fraction, motif and GC background, fit status, one-sided [beta-binomial P](docs/site-model.md) and BH-adjusted q per library. `filtered.q05.tsv` retains sites passing q ≤ 0.05 in at least one library. Correction covers all positions with depth >10 per library. Screened-out sites count as P = 1 and fallback fits have no q. These model-based estimates depend on background calibration.
+
+A-based runs also produce two tables for validation. `filtered.adaptive.tsv` uses motif weights estimated from other genomic blocks and a weighted BH threshold of 0.01. This experimental selection can gain or lose sites relative to discovery. `filtered.priority.tsv` applies a fixed high-retention screen to discoveries. For low-occupancy analyses, keep the discovery table and check the [library-specific scores](docs/site-model.md).

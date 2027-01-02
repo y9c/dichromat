@@ -525,6 +525,7 @@ if __name__ == "__main__":
         for dest in (output_file, q_output):
             empty.write_csv(dest, separator="\t")
         if args.adaptive:
+            audit["adaptive"] = 0
             empty.with_columns([
                 pl.lit(None, dtype=pl.Float64).alias(f"{key}_{lib}")
                 for lib in libraries for key in ("WeightedQ", "Weight")
@@ -635,6 +636,7 @@ if __name__ == "__main__":
         selected = df_sites.with_columns(scores).filter(pl.any_horizontal([
             pl.col(f"WeightedQ_{lib}") <= 0.01 for lib in libraries
         ]))
+        audit["adaptive"] = len(selected)
         selected.write_csv(output_file.removesuffix(".tsv") + ".adaptive.tsv", separator="\t")
     # Candidate reporting is separate from the full BH family.
     retained = df_sites.filter(
