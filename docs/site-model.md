@@ -29,6 +29,22 @@ qualify. This fixed rule retains the original q values and favors stronger
 signals. It can miss low-occupancy sites. Use the complete q ≤ 0.05 table
 for discovery. The shortlist has no separate empirical precision guarantee.
 
+For experimental calibration, run `src/filter_sites.py --adaptive` with
+the usual input and output arguments. The separate `filtered.adaptive.tsv`
+contains rows with a library-specific `WeightedQ` ≤ 0.01. This set may
+recover sites outside the unweighted discoveries. Check the per-library
+columns before attributing a call to a sample.
+
+The score uses the same depth, background and dispersion model as discovery.
+Five folds cycle over 100 kb blocks by one-based position. For each held-out
+fold, the other four estimate the frequency of P ≤ 10⁻⁶ among all eligible
+positions per trinucleotide, with two prior events at the pooled rate.
+Weights average one across eligible sites within each held-out fold. BH
+uses P divided by weight and the full library family. Screened positions
+remain at P = 1. Background fitting still uses the whole library and
+neighboring sites can be dependent. The threshold is a selection rule
+without a guarantee of 99% precision.
+
 filtered.background.json records fitted rates, local effective support,
 library mean and dispersion. The audit records the test family and counts.
 The parametric null can be misspecified under widespread retention or
