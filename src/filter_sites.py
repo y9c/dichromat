@@ -353,6 +353,22 @@ def matched_tail(u, d, a, n):
     return p
 
 
+def priority_sites(hits, libraries):
+    """Rank validation candidates without refitting or changing the BH family."""
+    if not libraries:
+        return hits.head(0)
+    flags = []
+    for lib in libraries:
+        a, n, q = (pl.col(f"{key}_{lib}") for key in ("Uncon", "Depth", "q"))
+        flags.append(
+            ((q >= 0) & (q < 0.005) & (n >= 15) & (a >= 5) & (10 * a >= n))
+            .fill_null(False).alias(f"Priority_{lib}")
+        )
+    return hits.with_columns(flags).filter(
+        pl.any_horizontal([pl.col(f"Priority_{lib}") for lib in libraries])
+    )
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("-i", "--input", required=True, help="Input file")
@@ -364,6 +380,8 @@ if __name__ == "__main__":
         default={},
         help="Per-library assay and optional matched IVT in JSON",
     )
+    ap.add_argument("--priority", action="store_true",
+                    help="Also emit the A-based validation shortlist")
     args = ap.parse_args()
     input_file = args.input
     output_file = args.output
@@ -434,6 +452,12 @@ if __name__ == "__main__":
         "min_support": MIN_SUPPORT,
     }
 
+    def write_priority(hits):
+        if args.priority:
+            short = priority_sites(hits, libraries)
+            short.write_csv(output_file.removesuffix(".tsv") + ".priority.tsv", separator="\t")
+            audit["priority"] = len(short)
+
     def write_audit():
         with open(output_file + ".audit.json", "w") as f:
             json.dump(audit, f)
@@ -465,6 +489,7 @@ if __name__ == "__main__":
         )
         for dest in (output_file, q_output):
             empty.write_csv(dest, separator="\t")
+        write_priority(empty)
         write_audit()
         exit(0)
 
@@ -576,6 +601,7 @@ if __name__ == "__main__":
         pl.any_horizontal([pl.col(f"q_{lib}") <= 0.05 for lib in libraries])
     )
     audit["significant"] = len(hits)
+    write_priority(hits)
     hits.write_csv(q_output, separator="\t")
     retained.write_csv(output_file, separator="\t")
     write_audit()
