@@ -4,8 +4,6 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import pytest
-
 
 def test_layer_stats():
     rules = (Path(__file__).parents[1] / "workflow/alignments.smk").read_text()
@@ -54,8 +52,12 @@ def test_layer_stats():
             )
 
 
-@pytest.mark.parametrize(("cores", "budget"), [(2, 2), (4, 4), (16, 8)])
-def test_rnaseq_worker_budget(tmp_path, cores, budget):
+def test_rnaseq_worker_budget(tmp_path):
+    for cores, budget in [(2, 2), (4, 4), (16, 8)]:
+        _check_worker_budget(tmp_path / str(cores), cores, budget)
+
+
+def _check_worker_budget(tmp_path, cores, budget):
     """Exercise the rule with the pinned CLI and with parallel QC support."""
     rules = (Path(__file__).parents[1] / "workflow/alignments.smk").read_text()
     snippet = rules[rules.index("rule rnaseq_qc:") : rules.index("rule liftover_bam:")]
