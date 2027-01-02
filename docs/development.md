@@ -47,7 +47,8 @@ rules together and scales each request down to the available budget.
 | Task | 4 cores | 16 cores |
 | --- | ---: | ---: |
 | PrismAlign with default mapping block | 4 | 16 |
-| CutSeq | 4 | 16 |
+| CutSeq | 4 | 8 |
+| Pretrimmed input copy per mate | 1 | 1 |
 | Per-layer sort or combine | 4 | 8 |
 | Combined BAM statistics | 2 | 4 |
 | Direct paired projection alongside transcript sorting | 4 | 8 |

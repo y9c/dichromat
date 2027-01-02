@@ -36,7 +36,12 @@ rule trim_reads:
             else f"-o {output.c1} -d {output.s1} "
                  f"--json-file {output.report} {input.r1}"
         ),
-    threads: min(16, workflow.cores)
+    # Passthrough only has one copy stream per mate. Let reference jobs run alongside.
+    threads: lambda w: (
+        (2 if is_pe(w.sample, w.rn) else 1)
+        if str(config.get("trim", True)).lower() == "false"
+        else max(4, min(16, workflow.cores // 2))
+    )
     benchmark:
         BENCHDIR / "trim_reads_{libmode}_{sample}_{rn}.benchmark.txt"
     shell:
