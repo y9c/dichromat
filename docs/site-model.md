@@ -29,7 +29,7 @@ qualify. This fixed rule retains the original q values and favors stronger
 signals. It can miss low-occupancy sites. Use the complete q ≤ 0.05 table
 for discovery. The shortlist has no separate empirical precision guarantee.
 
-A-based workflows also write an experimental `filtered.adaptive.tsv`
+For high-confidence A-based calls, use `filtered.adaptive.tsv`
 (standalone flag `--adaptive`). This table
 contains rows with a library-specific `WeightedQ` ≤ 0.01. This set may
 recover sites outside the unweighted discoveries. Check the per-library
