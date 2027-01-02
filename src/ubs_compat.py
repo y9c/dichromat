@@ -5,9 +5,10 @@ from collections import defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import numpy as np
 import polars as pl
 import yaml
-from scipy.stats import binom
+from scipy.special import betainc
 
 KEY = ["ref", "pos", "strand"]
 
@@ -65,7 +66,11 @@ def call(table, selected):
     hits = selected.join(sites, on=KEY, how="left").with_columns(
         pl.col("u", "d").fill_null(0)
     )
-    p = binom.sf(hits["u"].to_numpy() - 1, hits["d"].to_numpy(), bg)
+    # P(X >= u) = I_bg(u, d-u+1) for u > 0. Zero support has tail 1.
+    u, d = hits["u"].to_numpy(), hits["d"].to_numpy()
+    p = np.ones(len(u))
+    positive = u > 0
+    p[positive] = betainc(u[positive], (d - u)[positive] + 1, bg)
     return bg, hits.with_columns(pl.Series("pval", p)).with_columns(
         passed=(pl.col("pval") < 0.001)
         & (pl.col("u") >= 2)
