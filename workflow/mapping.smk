@@ -22,8 +22,8 @@ rule map_cascade:
     benchmark:
         BENCHDIR / "map_cascade_{libmode}_{sample}_{rn}.benchmark.txt"
     params:
-        lanes=lambda w, threads: 2 if (
-            threads == 4 and is_pe(w.sample, w.rn)
+        lanes=lambda w, threads: min(8, threads // 2) if (
+            threads >= 4 and is_pe(w.sample, w.rn)
             and _pipeline_layers[0].get("scheme") == "MK"
             and _pipeline_layers[-1].get("engine") == "hisat3n"
             and all(l.get("engine") == "bwamem3" for l in _pipeline_layers[:-1])
