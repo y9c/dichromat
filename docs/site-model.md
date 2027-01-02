@@ -21,6 +21,14 @@ fraction ≥ 10%. That display threshold does not exclude significant low
 fractions. For discoveries use filtered.q05.tsv and check the library-specific
 q column in multi-library analyses. The union is not a joint FDR guarantee.
 
+For A-based workflows, `filtered.priority.tsv` is an additional shortlist for
+experimental validation. Each `Priority_<library>` flag requires q < 0.005,
+depth ≥ 15, at least five retained observations and at least 10% retention
+in that same library. A row needs one qualifying library. Controls cannot
+qualify. This fixed rule retains the original q values and favors stronger
+signals. It can miss low-occupancy sites. Use the complete q ≤ 0.05 table
+for discovery. The shortlist has no separate empirical precision guarantee.
+
 filtered.background.json records fitted rates, local effective support,
 library mean and dispersion. The audit records the test family and counts.
 The parametric null can be misspecified under widespread retention or

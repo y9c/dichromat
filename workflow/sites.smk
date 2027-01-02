@@ -193,14 +193,16 @@ rule filter_sites:
         audit="report_sites/filtered.tsv.audit.json",
         model="report_sites/filtered.background.json",
         hits="report_sites/filtered.q05.tsv",
+        priority=[] if PILEUP_CT else ["report_sites/filtered.priority.tsv"],
     params:
         models=json.dumps(SITE_MODELS),
+        shortlist="" if PILEUP_CT else "--priority",
     threads: 4
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"
     shell:
         """
-        POLARS_MAX_THREADS={threads} {PATH.filter_sites} -i {input:q} -o {output.fl:q} --site-models {params.models:q}
+        POLARS_MAX_THREADS={threads} {PATH.filter_sites} -i {input:q} -o {output.fl:q} --site-models {params.models:q} {params.shortlist}
         """
 
 

@@ -74,6 +74,7 @@ def test_end_to_end(tmp_path):
                 path,
                 "-o",
                 out,
+                "--priority",
                 "--site-models",
                 json.dumps({"s": assay}),
             ],
@@ -82,7 +83,11 @@ def test_end_to_end(tmp_path):
         audit = json.loads((tmp_path / "filtered.tsv.audit.json").read_text())
         hits = pl.read_csv(tmp_path / "filtered.q05.tsv", separator="\t")
         assert audit["tested"]["s"] == n and 1 in hits["Pos"]
+        short = pl.read_csv(tmp_path / "filtered.priority.tsv", separator="\t")
+        assert len(short) == audit["priority"]
+        assert set(short["Pos"]) <= set(hits["Pos"])
         if isinstance(assay, dict):
+            assert "Priority_i" not in short
             assert audit["tested"] == {"s": n}
             assert "q_i" not in hits and "Depth_i" not in hits
             assert hits["Pos"].to_list() == [1]
@@ -108,3 +113,20 @@ def test_paired_offset_and_minimum_support():
     assert min(p[:-1]) > 0.45 and p[-1] < 1e-8
     assert np.all(paired_null(sites.tail(99), "t", "c") == 1)
     np.testing.assert_allclose(p, paired_null(sites.reverse(), "t", "c")[::-1])
+
+
+
+def test_priority_requires_same_library():
+    from src.filter_sites import priority_sites
+
+    hits = pl.DataFrame({
+        "Depth_x": [50, 51, 15, 15, 14, 15],
+        "Uncon_x": [5, 5, 4, 5, 5, 5],
+        "q_x": [0.004, 0.001, 0.001, 0.005, 0.001, None],
+        "Depth_y": [15] * 6, "Uncon_y": [5] * 6,
+        "q_y": [None, 0.02, 0.03, 0.03, 0.02, 0.001],
+    })
+    out = priority_sites(hits, ["x", "y"])
+    assert out["Priority_x"].to_list() == [True, False]
+    assert out["Priority_y"].to_list() == [False, True]
+    assert priority_sites(hits.head(0), ["x", "y"]).schema == out.schema
