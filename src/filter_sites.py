@@ -417,7 +417,13 @@ if __name__ == "__main__":
                     help="Also emit the A-based validation shortlist")
     ap.add_argument("--adaptive", action="store_true",
                     help="Write experimental cross-fitted motif scores separately")
+    ap.add_argument("--adaptive-q", type=float, default=None,
+                    help="Weighted BH threshold for --adaptive (default 0.01)")
     args = ap.parse_args()
+    if args.adaptive_q is not None and (not args.adaptive or not 0 < args.adaptive_q < 1):
+        ap.error("--adaptive-q requires --adaptive and a value between zero and one")
+    if args.adaptive_q is None:
+        args.adaptive_q = 0.01
     input_file = args.input
     output_file = args.output
 
@@ -525,6 +531,7 @@ if __name__ == "__main__":
         for dest in (output_file, q_output):
             empty.write_csv(dest, separator="\t")
         if args.adaptive:
+            audit["adaptive_q"] = args.adaptive_q
             audit["adaptive"] = 0
             empty.with_columns([
                 pl.lit(None, dtype=pl.Float64).alias(f"{key}_{lib}")
@@ -634,8 +641,9 @@ if __name__ == "__main__":
     df_sites = df_sites.drop(control_cols)
     if args.adaptive:
         selected = df_sites.with_columns(scores).filter(pl.any_horizontal([
-            pl.col(f"WeightedQ_{lib}") <= 0.01 for lib in libraries
+            pl.col(f"WeightedQ_{lib}") <= args.adaptive_q for lib in libraries
         ]))
+        audit["adaptive_q"] = args.adaptive_q
         audit["adaptive"] = len(selected)
         selected.write_csv(output_file.removesuffix(".tsv") + ".adaptive.tsv", separator="\t")
     # Candidate reporting is separate from the full BH family.

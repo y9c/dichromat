@@ -176,6 +176,11 @@ rule merge_sites:
 import json
 
 SITE_MODELS = config.get("site_models", {})
+ADAPTIVE_Q = float(config.get("adaptive_q", 0.01))
+if not 0 < ADAPTIVE_Q < 1:
+    raise ValueError("adaptive_q must be between zero and one")
+if "adaptive_q" in config and PILEUP_CT:
+    raise ValueError("adaptive_q is only available for A-based assays")
 if SITE_MODELS and PILEUP_CT:
     raise ValueError("site_models are only available for A-based assays")
 
@@ -196,7 +201,7 @@ rule filter_sites:
         priority=[] if PILEUP_CT else ["report_sites/filtered.priority.tsv", "report_sites/filtered.adaptive.tsv"],
     params:
         models=json.dumps(SITE_MODELS),
-        shortlist="" if PILEUP_CT else "--priority --adaptive",
+        shortlist="" if PILEUP_CT else f"--priority --adaptive --adaptive-q {ADAPTIVE_Q}",
     threads: max(4, min(16, workflow.cores // 2))
     benchmark:
         BENCHDIR / "filter_sites.benchmark.txt"

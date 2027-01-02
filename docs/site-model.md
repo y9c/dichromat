@@ -31,7 +31,10 @@ for discovery. The shortlist has no separate empirical precision guarantee.
 
 For high-confidence A-based calls, use `filtered.adaptive.tsv`
 (standalone flag `--adaptive`). This table
-contains rows with a library-specific `WeightedQ` ≤ 0.01. This set may
+contains rows with a library-specific `WeightedQ` ≤ 0.01 by default.
+Set the top-level YAML key `adaptive_q` or pass `--adaptive --adaptive-q 0.015`
+to the standalone filter to reproduce the exploratory benchmark threshold.
+The audit records the threshold. This setting leaves discovery calls unchanged. This set may
 recover sites outside the unweighted discoveries. Check the per-library
 columns before attributing a call to a sample.
 

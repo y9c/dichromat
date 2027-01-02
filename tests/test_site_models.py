@@ -76,6 +76,7 @@ def test_end_to_end(tmp_path):
                 out,
                 "--priority",
                 "--adaptive",
+                *(["--adaptive-q", "0.015"] if assay == "cam" else []),
                 "--site-models",
                 json.dumps({"s": assay}),
             ],
@@ -87,11 +88,13 @@ def test_end_to_end(tmp_path):
         short = pl.read_csv(tmp_path / "filtered.priority.tsv", separator="\t")
         assert len(short) == audit["priority"]
         adaptive = pl.read_csv(tmp_path / "filtered.adaptive.tsv", separator="\t")
+        cutoff = 0.015 if assay == "cam" else 0.01
+        assert audit["adaptive_q"] == cutoff
         assert len(adaptive) == audit["adaptive"]
         assert 1 in adaptive["Pos"]
         assert ("WeightedQ_i" in adaptive) == (not isinstance(assay, dict))
         assert adaptive.select(pl.any_horizontal([
-            pl.col(c) <= 0.01 for c in adaptive.columns if c.startswith("WeightedQ_")
+            pl.col(c) <= cutoff for c in adaptive.columns if c.startswith("WeightedQ_")
         ]).all()).item()
         assert set(short["Pos"]) <= set(hits["Pos"])
         if isinstance(assay, dict):
