@@ -18,7 +18,7 @@ rule map_cascade:
         genome=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.genome.bam"),
         unmap=temp(TEMPDIR / "map/{libmode}/{sample}_{rn}.final_unmap.bam"),
         summary=INTERNALDIR / "stats/map/{libmode}/{sample}_{rn}.summary",
-    threads: int(_mapping_cfg.get("threads", 8))
+    threads: int(_mapping_cfg.get("threads", workflow.cores))
     benchmark:
         BENCHDIR / "map_cascade_{libmode}_{sample}_{rn}.benchmark.txt"
     params:

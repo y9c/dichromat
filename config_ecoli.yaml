@@ -5,7 +5,6 @@ batch: "ecoli_genome"
 # Mapping layers (single genome layer; the Snakefile generates the prismalign
 # pipeline YAML from this block).
 mapping:
-  threads: 8
   index_dir: internal_files/ref/map_index
   layers:
     - key: genome

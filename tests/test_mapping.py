@@ -59,6 +59,23 @@ def _run_mapping(limits, accepted, *, container_defaults=False):
         configs = (
             [str(snakefile.with_name("default.yaml"))] if container_defaults else []
         )
+        if not limits and not container_defaults:
+            for cores, limit, expected in [(4, None, 4), (8, None, 8), (16, None, 16),
+                                           (16, 6, 6), (4, 8, 4)]:
+                if limit is None:
+                    config["mapping"].pop("threads", None)
+                else:
+                    config["mapping"]["threads"] = limit
+                (root / "budget.yaml").write_text(yaml.safe_dump(config))
+                result = subprocess.run(
+                    ["snakemake", *targets, "-s", str(snakefile), "--cores", str(cores),
+                     "-np", "--configfiles", str(ROOT / "default.yaml"), "budget.yaml",
+                     "--allowed-rules", "prepare_reference", "prepare_mapping",
+                     "map_cascade", "finalize_unmapped_fq"],
+                    cwd=root, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                )
+                assert result.returncode == 0, result.stdout
+                assert result.stdout.count(f"-t {expected} --processes") == 2, result.stdout
         subprocess.run(
             [
                 "snakemake",

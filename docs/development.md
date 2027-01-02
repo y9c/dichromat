@@ -46,7 +46,7 @@ rules together and scales each request down to the available budget.
 
 | Task | 4 cores | 16 cores |
 | --- | ---: | ---: |
-| PrismAlign with default mapping block | 4 | 8 |
+| PrismAlign with default mapping block | 4 | 16 |
 | CutSeq | 4 | 16 |
 | Per-layer sort or combine | 4 | 8 |
 | Combined BAM statistics | 2 | 4 |
@@ -58,7 +58,7 @@ rules together and scales each request down to the available budget.
 
 The paired QC and filtered count views can run alongside RNA QC (4 + 4 + 8).
 A single input stream, uneven genomic coverage and the final merge can limit
-parallelism. The mapping block respects an explicit `threads` setting.
+parallelism. By default PrismAlign requests the Snakemake core budget. Set `mapping.threads` to limit each mapping job. Snakemake caps requests at the overall budget.
 These are scheduling requests. Helper threads, subprocesses and library thread pools
 can make observed thread counts differ. For paired reads on a memory-limited node,
 start with `-j 4`. To keep several libraries in flight with a larger budget, set

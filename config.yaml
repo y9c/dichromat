@@ -6,7 +6,6 @@ batch: "human_m6a"
 # matching ``reference:`` entry below.
 mapping:
   library: R
-  threads: 4
   index_dir: internal_files/ref/map_index
   layers:
     # Screen contaminants before small RNAs and transcript alignment.

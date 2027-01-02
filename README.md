@@ -18,6 +18,8 @@ Download the [standalone SIF](https://github.com/y9c/litmus/releases/latest/down
 apptainer run -B /data litmus.sif -c config.yaml -j 4
 ```
 
+Set `-j` to the total number of cores for the run. Snakemake shares this budget across concurrent steps. Omit `mapping.threads` for automatic allocation or set it to limit each mapping job. See the [CPU budget](docs/development.md#cpu-budget).
+
 Open `report.html` offline to inspect quality by cycle, fragment retention, job resources and candidate sites by depth and unconverted fraction.
 
 ## Performance
