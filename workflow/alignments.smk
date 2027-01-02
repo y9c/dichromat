@@ -176,7 +176,8 @@ rule liftover_bam:
         # Keep the nominal sort buffer near 256 MiB across thread budgets.
         extra=lambda wildcards, threads: threads // 4 if threads > 8 else min(3, threads - 1),
         sort_memory=lambda wildcards, threads: f"{max(16, 256 // (threads // 4 + 1))}M" if threads > 8 else ("64M" if threads >= 4 else "120M"),
-    threads: min(16, workflow.cores)
+    # Direct projection can start alongside the transcript sort and statistics.
+    threads: lambda w: 8 if _project_direct(w.sample) else min(16, workflow.cores)
     benchmark:
         BENCHDIR / "liftover_bam_{sample}.benchmark.txt"
     shell:

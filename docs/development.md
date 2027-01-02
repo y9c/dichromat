@@ -50,7 +50,8 @@ rules together and scales each request down to the available budget.
 | CutSeq | 4 | 16 |
 | Per-layer sort or combine | 4 | 8 |
 | Combined BAM statistics | 2 | 4 |
-| Paired projection including final sorting | 4 | 16 |
+| Direct paired projection alongside transcript sorting | 4 | 8 |
+| Projection after layer processing | 4 | 16 |
 | RNA QC | 4 | 8 |
 | CountMut per view | 4 | 4 |
 | Sample join, site merge or filtering | 4 | 8 |
@@ -74,9 +75,9 @@ For a single paired run without duplicate removal or exact-pair resolution,
 projection consumes adjacent mates directly from the mapper. Other paired
 inputs are collated by name after layer processing. Projected records are
 sorted in genome coordinates before indexing. Layer sorting targets 384 MiB for four to eight threads.
-With 16 cores the paired projection uses ten workers, a stream coordinator
+With 16 cores, projection after layer processing uses ten workers, a stream coordinator
 and a final sort with four extra threads. The final sort requests 51 MiB
-per thread at 16 cores, 64 MiB at four to eight cores and 120 MiB below four. Compression,
+per thread at 16 allocated sorting and projection cores, 64 MiB at four to eight cores and 120 MiB below four. Compression,
 merge buffers and concurrent projection workers require additional memory.
 Allow temporary disk space for sorted runs. RNA QC uses up to eight workers
 on BAI-indexed BAMs. CoralSnake reconciles mate observations across scan
