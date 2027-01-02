@@ -130,3 +130,30 @@ def test_priority_requires_same_library():
     assert out["Priority_x"].to_list() == [True, False]
     assert out["Priority_y"].to_list() == [False, True]
     assert priority_sites(hits.head(0), ["x", "y"]).schema == out.schema
+
+
+def test_adaptive_weights_exclude_own_fold_and_preserve_family():
+    from src.filter_sites import adaptive_family, adaptive_scores
+
+    sites = pl.DataFrame({
+        "Pos": [10, 20, 30, 100010, 100020, 100030, 200000],
+        "Motif3": ["AAC", "AAC", "AAA", "AAC", "AAC", "AAA", "GAG"],
+        "Depth_s": [20] * 6 + [10],
+    })
+    family = adaptive_family(sites, "s")
+    p = np.array([0.01, 1., 0.01, 1e-9, 1e-10, 1., 1.])
+    q, w = adaptive_scores(sites, p, family)
+    assert w[0] > w[2] and q[0] < q[2]
+    assert np.allclose(w[:6].reshape(2, 3).sum(axis=1), 3)
+    assert np.all(q[p == 1] == 1)
+    p[2] = 1e-12
+    _, other = adaptive_scores(sites, p, family)
+    assert np.allclose(other[:3], w[:3])
+    assert other[5] > w[5]
+
+
+def test_adaptive_empty_family():
+    from src.filter_sites import adaptive_scores
+
+    q, w = adaptive_scores(pl.DataFrame(), np.ones(2), pl.DataFrame({"Motif3": []}))
+    assert np.all(q == 1) and np.all(w == 1)

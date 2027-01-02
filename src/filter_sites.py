@@ -353,6 +353,39 @@ def matched_tail(u, d, a, n):
     return p
 
 
+def adaptive_family(frame, lib):
+    """Count all eligible sites, including those screened before tail testing."""
+    return frame.filter(pl.col(f"Depth_{lib}") > MIN_DEPTH).group_by(
+        "Motif3", (pl.col("Pos") // 100000 % 5).alias("fold")
+    ).len()
+
+
+def adaptive_scores(frame, p, family):
+    """Estimate motif weights outside held-out 100 kb blocks, then run weighted BH."""
+    motifs = sorted(family["Motif3"].unique().to_list())
+    count = np.zeros((5, len(motifs)))
+    for motif, fold, size in family.iter_rows():
+        count[fold, motifs.index(motif)] = size
+    if not motifs:
+        return np.ones_like(p), np.ones_like(p)
+    block = frame["Pos"].to_numpy() // 100000 % 5
+    group = frame["Motif3"].replace_strict(
+        dict(zip(motifs, range(len(motifs)))), default=0, return_dtype=pl.Int64
+    ).to_numpy()
+    signal = np.zeros_like(count)
+    np.add.at(signal, (block, group), p <= 1e-6)
+    train = count.sum(axis=0) - count
+    strong = signal.sum(axis=0) - signal
+    # Shrink sparse motifs toward the training frequency with two prior events.
+    pooled = (strong.sum(axis=1, keepdims=True) + 1) / (train.sum(axis=1, keepdims=True) + 2)
+    rate = (strong + 2) / (train + 2 / pooled)
+    mass = (rate * count).sum(axis=1, keepdims=True)
+    weights = rate * count.sum(axis=1, keepdims=True) / np.where(mass > 0, mass, 1)
+    w = weights[block, group]
+    scaled = np.divide(p, w, out=np.ones_like(p), where=(w > 0) & (p < 1))
+    return adjust_bh(scaled, int(count.sum())), w
+
+
 def priority_sites(hits, libraries):
     """Rank validation candidates without refitting or changing the BH family."""
     if not libraries:
@@ -382,6 +415,8 @@ if __name__ == "__main__":
     )
     ap.add_argument("--priority", action="store_true",
                     help="Also emit the A-based validation shortlist")
+    ap.add_argument("--adaptive", action="store_true",
+                    help="Write experimental cross-fitted motif scores separately")
     args = ap.parse_args()
     input_file = args.input
     output_file = args.output
@@ -489,6 +524,11 @@ if __name__ == "__main__":
         )
         for dest in (output_file, q_output):
             empty.write_csv(dest, separator="\t")
+        if args.adaptive:
+            empty.with_columns([
+                pl.lit(None, dtype=pl.Float64).alias(f"{key}_{lib}")
+                for lib in libraries for key in ("WeightedQ", "Weight")
+            ]).write_csv(output_file.removesuffix(".tsv") + ".adaptive.tsv", separator="\t")
         write_priority(empty)
         write_audit()
         exit(0)
@@ -531,6 +571,8 @@ if __name__ == "__main__":
         ok.sum().alias(lib) for lib, ok in zip(libraries, deep)
     ).row(0, named=True)
     audit.update(tested=family, significant=0, bh_by_library={})
+    families = {lib: adaptive_family(df_sites, lib) for lib in libraries} if args.adaptive else {}
+    scores = []
     paired = {}
     floors = {}
     for lib in libraries:
@@ -573,6 +615,9 @@ if __name__ == "__main__":
             valid &= n > MIN_DEPTH
         fitted = ~df_sites["Motif3"].is_in(fallback[lib]).to_numpy() & np.isfinite(b)
         q = adjust_bh(np.where(fitted, p, 1.0), family[lib])
+        if args.adaptive:
+            score, weight = adaptive_scores(df_sites, np.where(valid & fitted, p, 1.0), families[lib])
+            scores.extend([pl.Series(f"WeightedQ_{lib}", score), pl.Series(f"Weight_{lib}", weight)])
         q[~fitted] = np.nan
         audit["bh_by_library"][lib] = int((q <= 0.05).sum())
         p[~valid] = np.nan
@@ -586,6 +631,11 @@ if __name__ == "__main__":
             pl.Series(f"q_{lib}", q, nan_to_null=True),
         )
     df_sites = df_sites.drop(control_cols)
+    if args.adaptive:
+        selected = df_sites.with_columns(scores).filter(pl.any_horizontal([
+            pl.col(f"WeightedQ_{lib}") <= 0.01 for lib in libraries
+        ]))
+        selected.write_csv(output_file.removesuffix(".tsv") + ".adaptive.tsv", separator="\t")
     # Candidate reporting is separate from the full BH family.
     retained = df_sites.filter(
         pl.any_horizontal(
